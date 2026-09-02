@@ -2,8 +2,8 @@
 /**
  * Plugin Name: Mozzy Assistance
  * Plugin URI: https://mozzy.au/wordpress
- * Description: Private WordPress monitoring plus verified, optionally encrypted local and Google Drive backups.
- * Version: 3.1.1
+ * Description: Monitor, back up and safely maintain WordPress with health checks, protected updates and rollback through Mozzy.
+ * Version: 3.1.2
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Mozzy
@@ -14,7 +14,7 @@
  */
 defined('ABSPATH') || exit;
 
-define('MOZZY_ASSISTANCE_VERSION', '3.1.1');
+define('MOZZY_ASSISTANCE_VERSION', '3.1.2');
 define('MOZZY_ASSISTANCE_ENDPOINT', 'https://mozzy.au/api/v1/assistance/events');
 define('MOZZY_ASSISTANCE_CONNECT_URL', 'https://mozzy.au/connect/wordpress');
 define('MOZZY_ASSISTANCE_EXCHANGE_URL', 'https://mozzy.au/api/v1/wordpress/pairings/exchange');
@@ -119,7 +119,7 @@ function mozzy_assistance_send($payload)
         'platform_version' => get_bloginfo('version'),
         'runtime_version' => PHP_VERSION,
         'connector_version' => MOZZY_ASSISTANCE_VERSION,
-        'capabilities' => ['heartbeat', 'error_reporting', 'inventory', 'scheduled_tasks', 'protected_maintenance', 'automatic_rollback'],
+        'capabilities' => ['heartbeat', 'error_reporting', 'inventory', 'remote_inventory_sync', 'scheduled_tasks', 'protected_maintenance', 'automatic_rollback'],
         'connection_id' => (string) $settings['connection_id'],
     ];
 
@@ -192,6 +192,7 @@ function mozzy_assistance_heartbeat()
     ]);
     mozzy_assistance_backup_apply_control_response($response);
     mozzy_assistance_protected_update_apply_control_response($response);
+    mozzy_assistance_inventory_apply_control_response($response);
 
     return $response;
 }
@@ -228,7 +229,7 @@ function mozzy_assistance_update_version($update)
         : null;
 }
 
-function mozzy_assistance_inventory()
+function mozzy_assistance_inventory($command_id = null)
 {
     if (! function_exists('get_plugins')) {
         require_once ABSPATH.'wp-admin/includes/plugin.php';
@@ -284,7 +285,7 @@ function mozzy_assistance_inventory()
     }
     $response = mozzy_assistance_send([
         'event' => 'inventory',
-        'inventory' => [
+        'inventory' => array_filter([
             'wordpress_version' => get_bloginfo('version'),
             'wordpress_update_version' => $wordpress_update_version,
             'php_version' => PHP_VERSION,
@@ -296,7 +297,10 @@ function mozzy_assistance_inventory()
             ],
             'plugins' => $plugins,
             'captured_at' => gmdate('c'),
-        ],
+            'command_id' => $command_id ? sanitize_text_field($command_id) : null,
+        ], function ($value) {
+            return $value !== null;
+        }),
     ]);
 
     if (mozzy_assistance_response_ok($response)) {
@@ -304,6 +308,31 @@ function mozzy_assistance_inventory()
     }
 
     return $response;
+}
+
+function mozzy_assistance_inventory_apply_control_response($response)
+{
+    if (is_wp_error($response) || ! function_exists('wp_remote_retrieve_body')) {
+        return;
+    }
+
+    $payload = json_decode(wp_remote_retrieve_body($response), true);
+    $command = is_array($payload) && isset($payload['inventory_control']['command']) && is_array($payload['inventory_control']['command'])
+        ? $payload['inventory_control']['command']
+        : null;
+    if (! $command || ($command['type'] ?? '') !== 'inventory_sync' || empty($command['id'])) {
+        return;
+    }
+
+    $command_id = sanitize_text_field($command['id']);
+    if (get_option('mozzy_assistance_last_inventory_command', '') === $command_id) {
+        return;
+    }
+
+    $inventory_response = mozzy_assistance_inventory($command_id);
+    if (mozzy_assistance_response_ok($inventory_response)) {
+        update_option('mozzy_assistance_last_inventory_command', $command_id, false);
+    }
 }
 
 function mozzy_assistance_schedule_inventory_sync()
