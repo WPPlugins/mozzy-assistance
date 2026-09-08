@@ -3,7 +3,7 @@
  * Plugin Name: Mozzy Assistance
  * Plugin URI: https://mozzy.au/wordpress
  * Description: Monitor, back up and safely maintain WordPress with health checks, protected updates and rollback through Mozzy.
- * Version: 3.1.2
+ * Version: 3.1.3
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Mozzy
@@ -14,7 +14,7 @@
  */
 defined('ABSPATH') || exit;
 
-define('MOZZY_ASSISTANCE_VERSION', '3.1.2');
+define('MOZZY_ASSISTANCE_VERSION', '3.1.3');
 define('MOZZY_ASSISTANCE_ENDPOINT', 'https://mozzy.au/api/v1/assistance/events');
 define('MOZZY_ASSISTANCE_CONNECT_URL', 'https://mozzy.au/connect/wordpress');
 define('MOZZY_ASSISTANCE_EXCHANGE_URL', 'https://mozzy.au/api/v1/wordpress/pairings/exchange');
@@ -26,6 +26,10 @@ require_once MOZZY_ASSISTANCE_DIR.'includes/backup.php';
 
 function mozzy_assistance_enqueue_admin_assets($hook_suffix)
 {
+    if (current_user_can('manage_options') && mozzy_assistance_is_enabled()) {
+        wp_enqueue_script('heartbeat');
+    }
+
     if (! in_array($hook_suffix, ['toplevel_page_mozzy-assistance', 'mozzy-assistance_page_mozzy-assistance-backups'], true)) {
         return;
     }
@@ -34,6 +38,28 @@ function mozzy_assistance_enqueue_admin_assets($hook_suffix)
     wp_enqueue_script('mozzy-assistance-admin', MOZZY_ASSISTANCE_URL.'assets/admin.js', [], MOZZY_ASSISTANCE_VERSION, true);
 }
 add_action('admin_enqueue_scripts', 'mozzy_assistance_enqueue_admin_assets');
+
+// Check for commands while an administrator is actively working in WordPress.
+// The shared transient limits multiple open tabs to one request every 30 seconds.
+add_filter('heartbeat_settings', function ($settings) {
+    if (current_user_can('manage_options') && mozzy_assistance_is_enabled()) {
+        $settings['interval'] = 30;
+    }
+
+    return $settings;
+});
+add_filter('heartbeat_received', function ($response) {
+    if (! current_user_can('manage_options') || ! mozzy_assistance_is_enabled()
+        || get_transient('mozzy_assistance_admin_command_check')) {
+        return $response;
+    }
+
+    set_transient('mozzy_assistance_admin_command_check', 1, 30);
+    mozzy_assistance_heartbeat();
+
+    return $response;
+});
+
 
 function mozzy_assistance_settings()
 {

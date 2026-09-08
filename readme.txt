@@ -4,7 +4,7 @@ Tags: wordpress monitoring, wordpress maintenance, wordpress backup, health chec
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.1.2
+Stable tag: 3.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -160,6 +160,10 @@ When connected, data sent to Mozzy can include health heartbeats; WordPress/PHP 
 Mozzy does not intentionally receive passwords, cookies, form contents, database records, WordPress users, visitor IPs, backup archives, storage credentials, or recovery keys. Review https://mozzy.au/privacy and https://mozzy.au/terms before connecting.
 
 == Changelog ==
+
+= 3.1.3 =
+* Check for maintenance commands approximately every 30 seconds while an administrator is active in WordPress.
+* Retain five-minute background checks and throttle checks across multiple admin tabs.
 
 = 3.1.2 =
 * Improved the WordPress.org description, installation, FAQ, and external-service disclosures.
