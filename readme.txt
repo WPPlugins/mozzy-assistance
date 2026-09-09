@@ -4,7 +4,7 @@ Tags: wordpress monitoring, wordpress maintenance, wordpress backup, health chec
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.1.3
+Stable tag: 3.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -160,6 +160,11 @@ When connected, data sent to Mozzy can include health heartbeats; WordPress/PHP 
 Mozzy does not intentionally receive passwords, cookies, form contents, database records, WordPress users, visitor IPs, backup archives, storage credentials, or recovery keys. Review https://mozzy.au/privacy and https://mozzy.au/terms before connecting.
 
 == Changelog ==
+
+= 3.1.4 =
+* Start requested maintenance scans through signed, on-demand wake-ups from Mozzy.
+* Reject expired and replayed wake-ups, rate-limit requests, and prevent concurrent remote inventory scans.
+* Keep regular heartbeat checks as a fallback when an immediate wake-up is unavailable.
 
 = 3.1.3 =
 * Check for maintenance commands approximately every 30 seconds while an administrator is active in WordPress.

@@ -3,7 +3,7 @@
  * Plugin Name: Mozzy Assistance
  * Plugin URI: https://mozzy.au/wordpress
  * Description: Monitor, back up and safely maintain WordPress with health checks, protected updates and rollback through Mozzy.
- * Version: 3.1.3
+ * Version: 3.1.4
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Mozzy
@@ -14,7 +14,7 @@
  */
 defined('ABSPATH') || exit;
 
-define('MOZZY_ASSISTANCE_VERSION', '3.1.3');
+define('MOZZY_ASSISTANCE_VERSION', '3.1.4');
 define('MOZZY_ASSISTANCE_ENDPOINT', 'https://mozzy.au/api/v1/assistance/events');
 define('MOZZY_ASSISTANCE_CONNECT_URL', 'https://mozzy.au/connect/wordpress');
 define('MOZZY_ASSISTANCE_EXCHANGE_URL', 'https://mozzy.au/api/v1/wordpress/pairings/exchange');
@@ -23,6 +23,7 @@ define('MOZZY_ASSISTANCE_DIR', plugin_dir_path(__FILE__));
 define('MOZZY_ASSISTANCE_URL', plugin_dir_url(__FILE__));
 
 require_once MOZZY_ASSISTANCE_DIR.'includes/backup.php';
+require_once MOZZY_ASSISTANCE_DIR.'includes/inventory-wakeup.php';
 
 function mozzy_assistance_enqueue_admin_assets($hook_suffix)
 {
@@ -145,7 +146,7 @@ function mozzy_assistance_send($payload)
         'platform_version' => get_bloginfo('version'),
         'runtime_version' => PHP_VERSION,
         'connector_version' => MOZZY_ASSISTANCE_VERSION,
-        'capabilities' => ['heartbeat', 'error_reporting', 'inventory', 'remote_inventory_sync', 'scheduled_tasks', 'protected_maintenance', 'automatic_rollback'],
+        'capabilities' => ['heartbeat', 'error_reporting', 'inventory', 'remote_inventory_sync', 'inventory_wakeup', 'scheduled_tasks', 'protected_maintenance', 'automatic_rollback'],
         'connection_id' => (string) $settings['connection_id'],
     ];
 
@@ -355,9 +356,20 @@ function mozzy_assistance_inventory_apply_control_response($response)
         return;
     }
 
-    $inventory_response = mozzy_assistance_inventory($command_id);
-    if (mozzy_assistance_response_ok($inventory_response)) {
-        update_option('mozzy_assistance_last_inventory_command', $command_id, false);
+    // An atomic lock prevents the wake-up and a heartbeat scanning simultaneously.
+    if (! mozzy_assistance_inventory_lock('scan', 120)) {
+        return;
+    }
+    try {
+        if (get_option('mozzy_assistance_last_inventory_command', '') === $command_id) {
+            return;
+        }
+        $inventory_response = mozzy_assistance_inventory($command_id);
+        if (mozzy_assistance_response_ok($inventory_response)) {
+            update_option('mozzy_assistance_last_inventory_command', $command_id, false);
+        }
+    } finally {
+        delete_option('mozzy_assistance_inventory_lock_scan');
     }
 }
 
