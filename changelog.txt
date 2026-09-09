@@ -1,5 +1,11 @@
 === Mozzy Assistance Changelog ===
 
+= 3.1.5 =
+* Let connected maintenance requests update directly or create a verified backup first.
+* Advertise optional-backup support to Mozzy through the connector heartbeat.
+* Keep backups enabled for existing requests and local WordPress protected updates.
+* Clarify failure messages when a run did not create a safety backup.
+
 = 3.1.1 =
 * Store new local backups under the WordPress uploads directory while retaining read access to legacy archives.
 * Require explicit object-storage endpoint entry and clarify the optional Amazon S3 account requirements, transmitted data, and activation behavior.

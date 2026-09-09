@@ -4,7 +4,7 @@ Tags: wordpress monitoring, wordpress maintenance, wordpress backup, health chec
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.1.4
+Stable tag: 3.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -34,7 +34,7 @@ Optional encryption creates authenticated XChaCha20-Poly1305 MZB archives when P
 
 = Protected WordPress Updates =
 
-For safe WordPress updates, select pending plugin, theme, or core versions. Mozzy Assistance first verifies a new full safety backup and every connected remote upload, then applies approved versions one at a time. Maintenance Autopilot lets an authorized Mozzy user approve exact versions; it does not provide a remote shell or arbitrary file editor.
+Select pending plugin, theme, or core versions in Mozzy. Choose Back up first to verify a new full safety backup and every connected remote upload before applying approved versions one at a time, or leave it unchecked to update without creating a backup. Automatic rollback requires the verified backup from that update run. Local WordPress protected-update controls continue to require a backup. Maintenance Autopilot lets an authorized Mozzy user approve exact versions; it does not provide a remote shell or arbitrary file editor.
 
 = Verify After Updating =
 
@@ -125,7 +125,7 @@ After connection: health, software inventory and update availability, supported 
 
 = Does Mozzy modify WordPress core? =
 
-It does not patch core or intercept normal automatic updates. For an explicitly approved core update, it uses WordPress's upgrader after a verified backup. A confirmed restore can replace files while preserving `wp-config.php` and the active recovery component.
+It does not patch core or intercept normal automatic updates. For an explicitly approved core update, it uses WordPress's upgrader and follows the backup choice approved in Mozzy. A confirmed restore can replace files while preserving `wp-config.php` and the active recovery component.
 
 = How do I disconnect Mozzy? =
 
@@ -160,6 +160,12 @@ When connected, data sent to Mozzy can include health heartbeats; WordPress/PHP 
 Mozzy does not intentionally receive passwords, cookies, form contents, database records, WordPress users, visitor IPs, backup archives, storage credentials, or recovery keys. Review https://mozzy.au/privacy and https://mozzy.au/terms before connecting.
 
 == Changelog ==
+
+= 3.1.5 =
+* Let connected maintenance requests update directly or create a verified backup first.
+* Advertise optional-backup support to Mozzy through the connector heartbeat.
+* Keep backups enabled for existing requests and local WordPress protected updates.
+* Clarify failure messages when a run did not create a safety backup.
 
 = 3.1.4 =
 * Start requested maintenance scans through signed, on-demand wake-ups from Mozzy.

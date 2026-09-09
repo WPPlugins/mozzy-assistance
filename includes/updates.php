@@ -182,7 +182,7 @@ function mozzy_assistance_protected_update_after_backup($state, $backup_job, $me
     mozzy_assistance_protected_update_schedule(1);
 }
 
-function mozzy_assistance_protected_update_begin($targets, $command_id = '', $requested_by = 0)
+function mozzy_assistance_protected_update_begin($targets, $command_id = '', $requested_by = 0, $backup_first = true)
 {
     if (mozzy_assistance_protected_update_job() || mozzy_assistance_backup_job() || mozzy_assistance_restore_job() || (function_exists('mozzy_assistance_recovery_job') && mozzy_assistance_recovery_job())) {
         return new WP_Error('mozzy_update_busy', 'Wait for the current backup, recovery, restore, or protected update to finish.');
@@ -204,6 +204,17 @@ function mozzy_assistance_protected_update_begin($targets, $command_id = '', $re
         'backup_filename' => '',
     ];
     mozzy_assistance_protected_update_save($job);
+    if (! $backup_first) {
+        $job['state'] = 'updating';
+        mozzy_assistance_protected_update_save($job);
+        mozzy_assistance_protected_update_status('running', 'Applying approved updates without creating a backup…', [
+            'progress' => 50,
+            'command_id' => sanitize_text_field($command_id),
+        ]);
+        mozzy_assistance_protected_update_schedule(1);
+
+        return $job;
+    }
     $backup = mozzy_assistance_backup_run([
         'purpose' => 'protected_update',
         'protected_update_job_id' => $job['id'],
@@ -332,7 +343,7 @@ function mozzy_assistance_protected_update_apply_control_response($response)
         $targets[] = $match;
     }
 
-    $result = mozzy_assistance_protected_update_begin($targets, $command_id, 0);
+    $result = mozzy_assistance_protected_update_begin($targets, $command_id, 0, ($command['backup_first'] ?? true) !== false);
     if (is_wp_error($result)) {
         mozzy_assistance_protected_update_status('rejected', $result->get_error_message(), [
             'progress' => 0,
@@ -455,13 +466,13 @@ function mozzy_assistance_protected_update_process()
         }
         $result = mozzy_assistance_protected_update_apply($target);
         if (is_wp_error($result)) {
-            mozzy_assistance_protected_update_end($job, 'error', $target['name'].' update failed. Restore safety backup '.$job['backup_filename'].' if the site is unhealthy. '.$result->get_error_message());
+            mozzy_assistance_protected_update_end($job, 'error', $target['name'].' update failed. '.($job['backup_filename'] ? 'Restore safety backup '.$job['backup_filename'].' if the site is unhealthy. ' : 'No safety backup was created for this run. ').$result->get_error_message());
 
             return;
         }
         $installed = mozzy_assistance_protected_update_installed_version($target);
         if ($installed === '' || version_compare($installed, $target['to_version'], '<')) {
-            mozzy_assistance_protected_update_end($job, 'error', $target['name'].' did not reach approved version '.$target['to_version'].'. Restore safety backup '.$job['backup_filename'].' if needed.');
+            mozzy_assistance_protected_update_end($job, 'error', $target['name'].' did not reach approved version '.$target['to_version'].'. '.($job['backup_filename'] ? 'Restore safety backup '.$job['backup_filename'].' if needed.' : 'No safety backup was created for this run.'));
 
             return;
         }
@@ -486,7 +497,7 @@ function mozzy_assistance_protected_update_process()
 
     $health = mozzy_assistance_protected_update_health();
     if (is_wp_error($health)) {
-        mozzy_assistance_protected_update_end($job, 'error', $health->get_error_message().' Restore safety backup '.$job['backup_filename'].'.');
+        mozzy_assistance_protected_update_end($job, 'error', $health->get_error_message().($job['backup_filename'] ? ' Restore safety backup '.$job['backup_filename'].'.' : ' No safety backup was created for this run.'));
 
         return;
     }
