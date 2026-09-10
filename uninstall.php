@@ -52,6 +52,7 @@ wp_clear_scheduled_hook('mozzy_assistance_recovery_process');
 
 delete_option('mozzy_assistance_settings');
 delete_option('mozzy_assistance_last_inventory_sync');
+delete_option('mozzy_assistance_last_successful_upload');
 delete_option('mozzy_assistance_last_inventory_command');
 delete_option('mozzy_assistance_inventory_lock_scan');
 delete_option('mozzy_assistance_inventory_lock_wakeup');

@@ -1,5 +1,11 @@
 === Mozzy Assistance Changelog ===
 
+= 3.1.6 =
+* Show connection and inventory failures with transport or HTTP error details, and keep error notices visible.
+* Allow 15 seconds for manual connection tests and inventory uploads.
+* Distinguish enabled monitoring from confirmed uploads and website availability.
+* Treat paused responses as unaccepted uploads and track the last successful upload.
+
 = 3.1.5 =
 * Let connected maintenance requests update directly or create a verified backup first.
 * Advertise optional-backup support to Mozzy through the connector heartbeat.

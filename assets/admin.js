@@ -1,5 +1,5 @@
 (function () {
-    var notices = document.querySelectorAll("[data-mozzy-notice]");
+    var notices = document.querySelectorAll("[data-mozzy-notice]:not(.is-error)");
     if (!notices.length) return;
     window.setTimeout(function () {
         Array.prototype.forEach.call(notices, function (notice) {

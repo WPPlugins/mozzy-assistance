@@ -4,7 +4,7 @@ Tags: wordpress monitoring, wordpress maintenance, wordpress backup, health chec
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.1.5
+Stable tag: 3.1.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -160,6 +160,12 @@ When connected, data sent to Mozzy can include health heartbeats; WordPress/PHP 
 Mozzy does not intentionally receive passwords, cookies, form contents, database records, WordPress users, visitor IPs, backup archives, storage credentials, or recovery keys. Review https://mozzy.au/privacy and https://mozzy.au/terms before connecting.
 
 == Changelog ==
+
+= 3.1.6 =
+* Show connection and inventory failures with transport or HTTP error details, and keep error notices visible.
+* Allow 15 seconds for manual connection tests and inventory uploads.
+* Distinguish enabled monitoring from confirmed uploads and website availability.
+* Treat paused responses as unaccepted uploads and track the last successful upload.
 
 = 3.1.5 =
 * Let connected maintenance requests update directly or create a verified backup first.

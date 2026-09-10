@@ -3,7 +3,7 @@
  * Plugin Name: Mozzy Assistance
  * Plugin URI: https://mozzy.au/wordpress
  * Description: Monitor, back up and safely maintain WordPress with health checks, protected updates and rollback through Mozzy.
- * Version: 3.1.5
+ * Version: 3.1.6
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Mozzy
@@ -14,7 +14,7 @@
  */
 defined('ABSPATH') || exit;
 
-define('MOZZY_ASSISTANCE_VERSION', '3.1.5');
+define('MOZZY_ASSISTANCE_VERSION', '3.1.6');
 define('MOZZY_ASSISTANCE_ENDPOINT', 'https://mozzy.au/api/v1/assistance/events');
 define('MOZZY_ASSISTANCE_CONNECT_URL', 'https://mozzy.au/connect/wordpress');
 define('MOZZY_ASSISTANCE_EXCHANGE_URL', 'https://mozzy.au/api/v1/wordpress/pairings/exchange');
@@ -75,7 +75,12 @@ function mozzy_assistance_settings()
 
 function mozzy_assistance_update_settings($values)
 {
-    $settings = array_merge(mozzy_assistance_settings(), $values);
+    $previous = mozzy_assistance_settings();
+    if (isset($values['token']) && $values['token'] !== $previous['token']) {
+        delete_option('mozzy_assistance_last_successful_upload');
+        delete_option('mozzy_assistance_last_inventory_sync');
+    }
+    $settings = array_merge($previous, $values);
 
     if (get_option('mozzy_assistance_settings', null) === null) {
         add_option('mozzy_assistance_settings', $settings, '', 'no');
@@ -129,7 +134,7 @@ function mozzy_assistance_clear_events()
     wp_clear_scheduled_hook('mozzy_assistance_recovery_process');
 }
 
-function mozzy_assistance_send($payload)
+function mozzy_assistance_send($payload, $timeout = 4)
 {
     if (! mozzy_assistance_is_enabled() || ! function_exists('wp_remote_post')) {
         return new WP_Error('mozzy_disabled', 'Mozzy Assistance is not connected or is paused.');
@@ -150,7 +155,7 @@ function mozzy_assistance_send($payload)
         'connection_id' => (string) $settings['connection_id'],
     ];
 
-    return wp_remote_post(MOZZY_ASSISTANCE_ENDPOINT, [
+    $response = wp_remote_post(MOZZY_ASSISTANCE_ENDPOINT, [
         'headers' => [
             'Authorization' => 'Bearer '.$settings['token'],
             'Content-Type' => 'application/json',
@@ -158,10 +163,16 @@ function mozzy_assistance_send($payload)
             'X-Mozzy-Protocol-Version' => '1',
         ],
         'body' => wp_json_encode($payload),
-        'timeout' => 4,
+        'timeout' => $timeout,
         'blocking' => true,
         'data_format' => 'body',
     ]);
+
+    if (mozzy_assistance_response_ok($response)) {
+        update_option('mozzy_assistance_last_successful_upload', time(), false);
+    }
+
+    return $response;
 }
 
 function mozzy_assistance_response_ok($response)
@@ -172,7 +183,56 @@ function mozzy_assistance_response_ok($response)
 
     $status = wp_remote_retrieve_response_code($response);
 
-    return $status >= 200 && $status < 300;
+    $body = json_decode(wp_remote_retrieve_body($response), true);
+
+    return $status >= 200 && $status < 300
+        && (! is_array($body) || ! array_key_exists('accepted', $body) || $body['accepted'] === true);
+}
+
+function mozzy_assistance_response_error($response)
+{
+    if (is_wp_error($response)) {
+        $message = $response->get_error_message();
+        // Classify transport errors without displaying URLs, credentials or response bodies.
+        if (stripos($message, 'cURL error 28') !== false || stripos($message, 'timed out') !== false) {
+            return 'The request timed out before Mozzy confirmed receipt. Try again; if it repeats, check the host connection to Mozzy.';
+        }
+        if (stripos($message, 'cURL error 6:') !== false || stripos($message, 'resolve host') !== false) {
+            return 'DNS lookup failed. The host could not resolve the Mozzy server address.';
+        }
+        if (preg_match('/cURL error (35|51|58|60|77):/i', $message) || stripos($message, 'certificate') !== false) {
+            return 'The HTTPS connection failed during TLS or certificate verification. Check the host certificate configuration.';
+        }
+        if (stripos($message, 'cURL error 7:') !== false) {
+            return 'The host could not connect to Mozzy. Check outbound HTTPS access and firewall rules.';
+        }
+        if ($response->get_error_code() === 'mozzy_disabled') {
+            return 'Monitoring is paused or no connector token is saved.';
+        }
+
+        return 'WordPress could not complete the request. Check the host HTTP transport logs for details.';
+    }
+
+    $status = (int) wp_remote_retrieve_response_code($response);
+    $body = json_decode(wp_remote_retrieve_body($response), true);
+    if ($status >= 200 && $status < 300 && is_array($body) && isset($body['accepted']) && $body['accepted'] === false) {
+        return isset($body['status']) && $body['status'] === 'paused'
+            ? 'Mozzy has paused this connection. Resume monitoring in Mozzy and try again.'
+            : 'Mozzy responded but did not accept the upload.';
+    }
+
+    $guidance = [
+        401 => 'Mozzy rejected the connector token. Reconnect this website.',
+        403 => 'Access was denied. Check Mozzy account access and firewall rules.',
+        404 => 'The connector endpoint was not found. Check the configured Mozzy address.',
+        413 => 'The upload was too large for the server to accept.',
+        422 => 'Mozzy rejected the submitted data. Check the connector version and server validation logs.',
+        429 => 'Too many requests. Wait a minute before trying again.',
+    ];
+
+    return 'HTTP '.$status.'. '.(isset($guidance[$status]) ? $guidance[$status]
+        : ($status >= 500 ? 'The server returned an error. Check Mozzy and proxy logs, then try again.'
+            : 'Mozzy did not confirm the upload. Check the server response in the host logs.'));
 }
 
 function mozzy_assistance_current_url()
@@ -209,14 +269,14 @@ function mozzy_assistance_allowed_redirect_hosts($hosts)
 
 add_filter('allowed_redirect_hosts', 'mozzy_assistance_allowed_redirect_hosts');
 
-function mozzy_assistance_heartbeat()
+function mozzy_assistance_heartbeat($timeout = 4)
 {
     $started = microtime(true);
 
     $response = mozzy_assistance_send([
         'event' => 'heartbeat',
         'response_ms' => max(1, (int) round((microtime(true) - $started) * 1000)),
-    ]);
+    ], $timeout);
     mozzy_assistance_backup_apply_control_response($response);
     mozzy_assistance_protected_update_apply_control_response($response);
     mozzy_assistance_inventory_apply_control_response($response);
@@ -328,7 +388,7 @@ function mozzy_assistance_inventory($command_id = null)
         ], function ($value) {
             return $value !== null;
         }),
-    ]);
+    ], 15);
 
     if (mozzy_assistance_response_ok($response)) {
         update_option('mozzy_assistance_last_inventory_sync', time(), false);
@@ -530,8 +590,13 @@ add_action('admin_init', function () {
         'enabled' => 'yes',
     ]);
     mozzy_assistance_schedule_events();
-    mozzy_assistance_heartbeat();
-    mozzy_assistance_set_notice('success', 'WordPress is securely connected to Mozzy.');
+    $response = mozzy_assistance_heartbeat(15);
+    mozzy_assistance_set_notice(
+        mozzy_assistance_response_ok($response) ? 'success' : 'error',
+        mozzy_assistance_response_ok($response)
+            ? 'WordPress is securely connected to Mozzy.'
+            : 'Connection saved, but the connection test failed. '.mozzy_assistance_response_error($response),
+    );
     mozzy_assistance_redirect_to_settings();
 });
 // phpcs:enable WordPress.Security.NonceVerification.Recommended
@@ -557,12 +622,12 @@ add_action('admin_post_mozzy_assistance_manual_connect', function () {
         'enabled' => 'yes',
     ]);
     mozzy_assistance_schedule_events();
-    $response = mozzy_assistance_heartbeat();
+    $response = mozzy_assistance_heartbeat(15);
     mozzy_assistance_set_notice(
         mozzy_assistance_response_ok($response) ? 'success' : 'error',
         mozzy_assistance_response_ok($response)
             ? 'Connection test passed. WordPress is connected to Mozzy.'
-            : 'The token was saved, but Mozzy did not accept the connection test.',
+            : 'The token was saved, but the connection test failed. '.mozzy_assistance_response_error($response),
     );
     mozzy_assistance_redirect_to_settings();
 });
@@ -578,6 +643,8 @@ add_action('admin_post_mozzy_assistance_action', function () {
     if ($action === 'disconnect') {
         mozzy_assistance_clear_events();
         delete_option('mozzy_assistance_settings');
+        delete_option('mozzy_assistance_last_successful_upload');
+        delete_option('mozzy_assistance_last_inventory_sync');
         mozzy_assistance_set_notice('success', 'Mozzy credentials were removed from this WordPress website.');
     } elseif ($action === 'toggle') {
         $enabled = mozzy_assistance_is_enabled();
@@ -590,15 +657,15 @@ add_action('admin_post_mozzy_assistance_action', function () {
             mozzy_assistance_response_ok($response) ? 'success' : 'error',
             mozzy_assistance_response_ok($response)
                 ? 'Software inventory synced with Mozzy.'
-                : 'Mozzy could not receive the software inventory.',
+                : 'Software inventory sync failed. '.mozzy_assistance_response_error($response),
         );
     } else {
-        $response = mozzy_assistance_heartbeat();
+        $response = mozzy_assistance_heartbeat(15);
         mozzy_assistance_set_notice(
             mozzy_assistance_response_ok($response) ? 'success' : 'error',
             mozzy_assistance_response_ok($response)
                 ? 'Connection test passed. Mozzy received the heartbeat.'
-                : 'Connection test failed. Reconnect this website and try again.',
+                : 'Connection test failed. '.mozzy_assistance_response_error($response),
         );
     }
 
@@ -740,6 +807,7 @@ function mozzy_assistance_render_admin_screen($screen)
     $settings = mozzy_assistance_settings();
     $configured = mozzy_assistance_is_configured();
     $enabled = mozzy_assistance_is_enabled();
+    $last_successful_upload = (int) get_option('mozzy_assistance_last_successful_upload', 0);
     $last_inventory_sync = (int) get_option('mozzy_assistance_last_inventory_sync', 0);
     $notice = get_transient('mozzy_assistance_notice_'.get_current_user_id());
     delete_transient('mozzy_assistance_notice_'.get_current_user_id());
@@ -755,7 +823,7 @@ function mozzy_assistance_render_admin_screen($screen)
                     <span class="mozzy-assistance-mark" aria-hidden="true"><svg viewBox="0 0 128 128" fill="none"><path d="M25 25 58 55M103 25 70 55" stroke="#ffb89d" stroke-width="18" stroke-linecap="round"/><path d="M24 98V58l40 31 40-31v40" stroke="#ff6b35" stroke-width="19" stroke-linecap="round"/><circle cx="64" cy="109" r="8" fill="#ff6b35"/></svg></span>
                     <div><span><?php echo $screen === 'backups' ? 'Mozzy Assistance' : 'Mozzy'; ?></span><div class="mozzy-assistance-title"><?php echo $screen === 'backups' ? 'Backups' : 'Assistance'; ?></div></div>
                 </div>
-                <div class="mozzy-assistance-status <?php echo $enabled ? 'is-enabled' : 'is-disabled'; ?>"><?php echo $enabled ? '● Connected' : ($configured ? '● Paused' : '○ Not connected'); ?></div>
+                <div class="mozzy-assistance-status <?php echo $enabled ? 'is-enabled' : 'is-disabled'; ?>"><?php echo $enabled ? '● Monitoring enabled' : ($configured ? '● Paused' : '○ Not connected'); ?></div>
                 <p class="mozzy-assistance-intro"><?php echo $screen === 'backups'
                     ? 'Create, protect, store, recover, and verify website backups independently from Mozzy monitoring.'
                     : 'A private connection for WordPress health, software inventory and supported application errors. Monitoring begins only after you approve the connection.'; ?></p>
@@ -786,10 +854,12 @@ function mozzy_assistance_render_admin_screen($screen)
                     </details>
                 <?php } elseif ($screen === 'overview') { ?>
                     <section class="mozzy-assistance-overview" aria-label="Connection details">
-                        <div class="mozzy-assistance-stat"><span>Status</span><strong><?php echo $enabled ? 'Connected' : 'Paused'; ?></strong></div>
+                        <div class="mozzy-assistance-stat"><span>Monitoring</span><strong><?php echo $enabled ? 'Enabled' : 'Paused'; ?></strong></div>
                         <div class="mozzy-assistance-stat"><span>Connection</span><strong title="<?php echo esc_attr($settings['connection_name']); ?>"><?php echo esc_html($settings['connection_name'] ?: 'Mozzy connection'); ?></strong></div>
                         <div class="mozzy-assistance-stat"><span>Last inventory sync</span><strong><?php echo $last_inventory_sync ? esc_html(wp_date('j M Y, g:i a', $last_inventory_sync)) : 'Waiting for first sync'; ?></strong></div>
+                        <div class="mozzy-assistance-stat"><span>Last successful upload</span><strong><?php echo $last_successful_upload ? esc_html(wp_date('j M Y, g:i a', $last_successful_upload)) : 'No confirmed upload recorded'; ?></strong></div>
                     </section>
+                    <p>Mozzy checks website availability separately. A healthy website can still have a failed heartbeat or inventory upload.</p>
                     <section class="mozzy-assistance-privacy"><strong>Private by design</strong>Sends heartbeats, WordPress, PHP, theme and plugin versions, active plugin status, backup progress and destination labels, fatal error messages and file locations, the affected URL, database failures, failed email events, and supported scheduled-task failures. It does not send passwords, cookies, form contents, database records, users, visitor IP addresses, backup archives, storage credentials or recovery keys.</section>
                     <div class="mozzy-assistance-actions">
                         <?php foreach (['test' => 'Test connection', 'inventory' => 'Sync software inventory', 'toggle' => ($enabled ? 'Pause connection' : 'Resume connection'), 'disconnect' => 'Disconnect'] as $action => $label) { ?>
