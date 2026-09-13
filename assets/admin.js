@@ -37,8 +37,8 @@
             backup_themes: true,
             backup_wordpress_core: false,
             backup_other_content: true,
-            plugin: "active",
-            theme: "active",
+            plugin: "all",
+            theme: "all",
         },
     };
     function syncScopeSelects() {
@@ -88,7 +88,7 @@
         childControls.forEach(function (child) {
             var category = child.dataset.backupChild;
             child.checked = !!values['backup_' + category] &&
-                (!['plugins', 'themes'].includes(category) || selected.value === 'full' || child.dataset.backupActive === 'yes');
+                (!['plugins', 'themes'].includes(category) || values[category === 'plugins' ? 'plugin' : 'theme'] === 'all' || child.dataset.backupActive === 'yes');
         });
         syncScopeSelects();
         syncCustom();
@@ -1112,3 +1112,100 @@ document.addEventListener('click', function (event) {
     refresh();
 }());
 
+
+(function () {
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var closers = new WeakMap();
+    var rowRequest = 0;
+    function animate(box, open, done) {
+        if (reduced.matches || !box.animate) { if (done) done(); return; }
+        var height = box.getBoundingClientRect().height;
+        var padding = getComputedStyle(box);
+        box.animate([{height: (open ? 0 : height) + 'px', paddingTop: open ? '0px' : padding.paddingTop, paddingBottom: open ? '0px' : padding.paddingBottom, opacity: open ? 0 : 1}, {height: (open ? height : 0) + 'px', paddingTop: open ? padding.paddingTop : '0px', paddingBottom: open ? padding.paddingBottom : '0px', opacity: open ? 1 : 0}], {duration:260,easing:'cubic-bezier(0.22,1,0.36,1)'}).onfinish = function () { if(done) done(); };
+    }
+    document.addEventListener('click', async function (event) {
+        var trigger = event.target.closest('[data-backup-download-row]');
+        if (!trigger) return;
+        event.preventDefault();
+        var request = ++rowRequest;
+        var parent = trigger.closest('tr');
+        if (!parent) return;
+        var next = parent.nextElementSibling;
+        if (next && next.classList.contains('mozzy-download-row')) {
+            var closeExisting = closers.get(next); if (closeExisting) closeExisting(); return;
+        }
+        var previousRows = Array.from(document.querySelectorAll('.mozzy-download-row'));
+        await Promise.all(previousRows.map(function (previous) { var close = closers.get(previous); return close ? close() : Promise.resolve(previous.remove()); }));
+        if (request !== rowRequest || !parent.isConnected) return;
+        var row = document.createElement('tr'); row.className = 'mozzy-download-row';
+        var cell = document.createElement('td'); cell.colSpan = parent.cells.length; row.appendChild(cell);
+        var box = document.createElement('div'); box.className = 'mozzy-download-panel'; cell.appendChild(box);
+        var closing = false;
+        var closePromise = null;
+        var pendingController = null;
+        var closeButton = document.createElement('button'); closeButton.type = 'button'; closeButton.className = 'mozzy-download-close'; closeButton.setAttribute('aria-label', 'Close downloads');
+        var closeIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); closeIcon.setAttribute('viewBox', '0 0 24 24'); closeIcon.setAttribute('aria-hidden', 'true');
+        var closePath = document.createElementNS('http://www.w3.org/2000/svg', 'path'); closePath.setAttribute('d', 'M6 6l12 12M18 6 6 18'); closeIcon.appendChild(closePath); closeButton.appendChild(closeIcon); box.appendChild(closeButton);
+        function closeRow() {
+            if (closing) return closePromise;
+            var finishClose;
+            closePromise = new Promise(function (resolve) { finishClose = resolve; });
+            closing = true;
+            if (pendingController) pendingController.abort();
+            trigger.setAttribute('aria-expanded', 'false');
+            if (row.contains(document.activeElement)) trigger.focus();
+            closeButton.disabled = true;
+            var cards = box.querySelector('.mozzy-download-groups') || status;
+            function collapse() { animate(box, false, function () { row.remove(); closers.delete(row); finishClose(); }); }
+            if (!reduced.matches && cards && cards.animate) {
+                cards.style.pointerEvents = 'none';
+                cards.animate([{opacity:1, filter:'blur(0)'}, {opacity:0, filter:'blur(5px)'}], {duration:180, easing:'ease-in', fill:'forwards'}).onfinish = collapse;
+            } else { collapse(); }
+            return closePromise;
+        }
+        closers.set(row, closeRow); closeButton.addEventListener('click', closeRow);
+        parent.after(row); trigger.setAttribute('aria-expanded','true');
+        var status = document.createElement('p'); status.setAttribute('role','status'); status.className = 'mozzy-download-status'; box.appendChild(status);
+        var spinner = document.createElement('span'); spinner.className = 'mozzy-button-spinner'; spinner.setAttribute('aria-hidden','true'); status.append(spinner,document.createTextNode('Preparing downloads…'));
+        box.setAttribute('aria-busy','true'); animate(box,true);
+        async function prepare() {
+            var revealStartedAt = Date.now();
+            var controller = new AbortController(); pendingController = controller; var timeout = setTimeout(function () {controller.abort();},20000);
+            try {
+                var response = await fetch(trigger.dataset.url,{method:'POST',credentials:'same-origin',signal:controller.signal,body:new URLSearchParams({action:'mozzy_assistance_prepare_downloads',nonce:trigger.dataset.nonce,file:trigger.dataset.file})});
+                var result = await response.json();
+                if (!response.ok || !result.success) throw new Error(result.data && result.data.message || 'Downloads could not be prepared.');
+                var revealDelay = Math.max(0, 2000 - (Date.now() - revealStartedAt));
+                if (revealDelay) await new Promise(function (resolve) { window.setTimeout(resolve, revealDelay); });
+                if (!row.isConnected || closing) return;
+                box.replaceChildren(closeButton);
+                var links = document.createElement('div'); links.className = 'mozzy-download-groups';
+                var icons = {
+                    complete: 'M4 7h16v14H4z M3 3h18v4H3z M9 11h6',
+                    database: 'M4 5c0-4 16-4 16 0s-16 4-16 0 M4 5v14c0 4 16 4 16 0V5 M4 12c0 4 16 4 16 0',
+                    plugins: 'M8 3v5m8-5v5 M6 8h12v4a6 6 0 0 1-12 0z M12 18v4',
+                    themes: 'M4 3h16v7H4z M8 10v4h8v-4 M12 14v7',
+                    uploads: 'M3 4h18v16H3z M3 16l6-6 5 5 3-3 4 4 M16 8h.01',
+                    core: 'M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18',
+                    other: 'M3 6h7l2 3h9v12H3z'
+                };
+                result.data.groups.forEach(function (group,index) {
+                    var link=document.createElement('a'); link.className='button '+(index===0?'button-primary':'button-secondary'); link.href=group.url;
+                    var key=new URL(group.url,window.location.href).searchParams.get('group');
+                    var icon=document.createElementNS('http://www.w3.org/2000/svg','svg'); icon.setAttribute('viewBox','0 0 24 24'); icon.setAttribute('aria-hidden','true');
+                    var path=document.createElementNS('http://www.w3.org/2000/svg','path'); path.setAttribute('d',icons[key] || icons.other); icon.appendChild(path);
+                    if (key === 'core') { var logo=document.createElement('img'); logo.src=trigger.dataset.coreLogo; logo.alt=''; logo.width=20; logo.height=20; logo.className='mozzy-download-wordpress-logo'; icon=logo; }
+                    var label=document.createElement('span'); label.textContent=group.label; link.append(icon,label); links.appendChild(link);
+                });
+                box.append(links);
+                if (!reduced.matches && links.animate) links.animate([{opacity:0,filter:'blur(5px)',transform:'translateY(5px)'},{opacity:1,filter:'blur(0)',transform:'translateY(0)'}],{duration:350,easing:'ease-out'});
+            } catch (error) {
+                if (!row.isConnected || closing) return;
+                status.replaceChildren(document.createTextNode(error.name==='AbortError'?'Preparation timed out. Please try again.':(error instanceof SyntaxError?'The server returned an unexpected response. Please try again.':error.message)));
+                var retry=document.createElement('button'); retry.type='button'; retry.className='button button-secondary'; retry.textContent='Retry'; box.appendChild(retry);
+                retry.addEventListener('click',function () {retry.remove(); status.replaceChildren(spinner,document.createTextNode('Preparing downloads…')); box.setAttribute('aria-busy','true'); prepare();});
+            } finally {clearTimeout(timeout); box.removeAttribute('aria-busy');}
+        }
+        prepare();
+    });
+}());

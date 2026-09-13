@@ -4,7 +4,7 @@ Tags: monitoring, backup, google drive, health check, wordpress maintenance
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.1.149
+Stable tag: 3.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -225,6 +225,14 @@ and securely retain every recovery-key file, including older keys kept after a
 rotation. Importing the matching key makes its encrypted archives restorable.
 
 == Changelog ==
+
+= 3.2.0 =
+* Replace multipart download dialogs with animated inline download rows and retry handling.
+* Stream complete and component ZIP wrappers without recompressing or duplicating backups on disk.
+* Preserve original manifest, part checksums and encrypted files for recovery after extraction.
+* Show one download row at a time with grouped cards, loading feedback and an animated close control.
+* Include all plugins and themes in Essential files while excluding WordPress core; Custom remains configurable.
+
 
 = 3.1.149 =
 * Add resumable multipart backups, component archives and manifest-based recovery with adaptive processing.

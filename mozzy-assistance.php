@@ -3,7 +3,7 @@
  * Plugin Name: Mozzy Assistance
  * Plugin URI: https://mozzy.au/wordpress
  * Description: Private WordPress monitoring plus verified, optionally encrypted local and Google Drive backups.
- * Version: 3.1.149
+ * Version: 3.2.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Mozzy
@@ -14,7 +14,7 @@
  */
 defined('ABSPATH') || exit;
 
-define('MOZZY_ASSISTANCE_VERSION', '3.1.149');
+define('MOZZY_ASSISTANCE_VERSION', '3.2.0');
 define('MOZZY_ASSISTANCE_ENDPOINT', 'https://mozzy.au/api/v1/assistance/events');
 define('MOZZY_ASSISTANCE_CONNECT_URL', 'https://mozzy.au/connect/wordpress');
 define('MOZZY_ASSISTANCE_EXCHANGE_URL', 'https://mozzy.au/api/v1/wordpress/pairings/exchange');
@@ -23,6 +23,7 @@ define('MOZZY_ASSISTANCE_DIR', plugin_dir_path(__FILE__));
 define('MOZZY_ASSISTANCE_URL', plugin_dir_url(__FILE__));
 
 require_once MOZZY_ASSISTANCE_DIR.'includes/backup.php';
+require_once MOZZY_ASSISTANCE_DIR.'includes/downloads.php';
 require_once MOZZY_ASSISTANCE_DIR.'includes/inventory-wakeup.php';
 require_once MOZZY_ASSISTANCE_DIR.'includes/support.php';
 require_once MOZZY_ASSISTANCE_DIR.'includes/license.php';

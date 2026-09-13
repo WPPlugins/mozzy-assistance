@@ -1200,3 +1200,28 @@ body.toplevel_page_mozzy-assistance:has(.mozzy-connected-scene) #wpfooter { disp
 .mozzy-integration-preview-note { color: #8b451f; font-size: 12px; }
 @media (max-width: 1100px) { .mozzy-integration-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .mozzy-integration-grid { grid-template-columns: 1fr; } }
+
+.mozzy-download-row > td { padding: 0 !important; }
+.mozzy-download-panel { padding: 18px 20px; overflow: hidden; background: linear-gradient(135deg, #292722, #1e1d1a); color: #f9f6ef; border-radius: 0; text-align: left; }
+.mozzy-download-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mozzy-assistance-admin .mozzy-download-panel .mozzy-download-status { display: flex; align-items: center; gap: 10px; margin: 0; color: #e5e5e5; font-size: 14px; font-weight: 500; line-height: 1.5; }
+.mozzy-download-status .mozzy-button-spinner { border-color: #efd9cd; border-top-color: #e85c2f; }
+.mozzy-download-panel .mozzy-assistance-help { margin: 12px 0 0; font-size: 12px; }
+
+.mozzy-download-panel .mozzy-assistance-help { color: #c6c0b7; }
+.mozzy-assistance-admin .mozzy-download-groups .button { display: inline-flex; align-items: center; gap: 9px; border-radius: 0 12px 0 12px; padding: 10px 14px; min-height: 48px; justify-content: flex-start; text-align: left; white-space: normal; line-height: 1.4; }
+.mozzy-assistance-admin .mozzy-download-groups .button-secondary { background: #36332e; border-color: #696158; color: #f9f6ef; }
+.mozzy-assistance-admin .mozzy-download-groups .button-secondary:hover { background: #4b3830; border-color: #ffb89d; color: #ffd3be; }
+.mozzy-download-groups svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+.mozzy-download-panel { position: relative; padding-right: 58px; }
+.mozzy-assistance-admin .mozzy-download-close { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 5px; border: 0; border-radius: 5px; background: transparent; color: #c6c0b7; cursor: pointer; }
+.mozzy-assistance-admin .mozzy-download-close:hover { background: #4b3830; color: #ffb89d; }
+.mozzy-assistance-admin .mozzy-download-close:focus-visible { outline: 2px solid #ffb89d; outline-offset: 2px; }
+.mozzy-download-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+.mozzy-download-wordpress-logo { width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; }
+
+.mozzy-assistance-admin .mozzy-download-groups > .button-primary { grid-column: 1 / -1; justify-self: start; margin-bottom: 4px; }
+@media (max-width: 782px) { .mozzy-download-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .mozzy-download-groups { grid-template-columns: minmax(0, 1fr); } }
