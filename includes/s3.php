@@ -230,27 +230,32 @@ function mozzy_assistance_s3_upload($provider, $path)
     return ['id' => mozzy_assistance_s3_remote_id($key), 'key' => $key];
 }
 
-function mozzy_assistance_s3_list($provider, $limit = 100)
+function mozzy_assistance_s3_list($provider, $limit = 100, $include_parts = false)
 {
     $config = mozzy_assistance_s3_config($provider);
-    $response = mozzy_assistance_s3_request($provider, 'GET', '', [
-        'list-type' => '2',
-        'max-keys' => max(1, min(100, (int) $limit)),
-        'prefix' => $config['object_prefix'],
-    ]);
-    if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200) {
-        return mozzy_assistance_s3_error($provider, 'list remote backups', $response);
+    $body = ''; $token = '';
+    for ($page = 0; $page < 50; $page++) {
+        $args = ['list-type' => '2', 'max-keys' => 1000, 'prefix' => $config['object_prefix']];
+        if ($token !== '') { $args['continuation-token'] = $token; }
+        $response = mozzy_assistance_s3_request($provider, 'GET', '', $args);
+        if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200) { return mozzy_assistance_s3_error($provider, 'list remote backups', $response); }
+        $part = wp_remote_retrieve_body($response); $body .= $part;
+        $token = mozzy_assistance_s3_xml_value($part, 'NextContinuationToken');
+        if ($token === '') {
+            if (mozzy_assistance_s3_xml_value($part, 'IsTruncated') === 'true') { return new WP_Error('mozzy_set_list', 'Incomplete object-storage listing; retention was not applied.'); }
+            break;
+        }
     }
-
-    $body = wp_remote_retrieve_body($response);
+    if ($token !== '') { return new WP_Error('mozzy_set_list', 'The object-storage listing exceeded the supported number of pages.'); }
     preg_match_all('/<Contents>(.*?)<\/Contents>/s', $body, $matches);
     $items = [];
     foreach ($matches[1] ?? [] as $object) {
         $key = mozzy_assistance_s3_xml_value($object, 'Key');
         $name = sanitize_file_name(basename($key));
-        if (strpos($key, $config['object_prefix']) !== 0 || ! preg_match('/^mozzy-[A-Za-z0-9._-]+\.(?:zip|mzb)$/i', $name)) {
+        if (strpos($key, $config['object_prefix']) !== 0 || ! mozzy_assistance_set_safe_name($name)) {
             continue;
         }
+        if (! $include_parts && mozzy_assistance_set_is_part($name)) { continue; }
         $etag = trim(mozzy_assistance_s3_xml_value($object, 'ETag'), '" ');
         $items[] = [
             'id' => mozzy_assistance_s3_remote_id($key),
@@ -270,12 +275,12 @@ function mozzy_assistance_s3_list($provider, $limit = 100)
 function mozzy_assistance_s3_cleanup($provider)
 {
     $settings = mozzy_assistance_backup_settings();
-    $items = mozzy_assistance_s3_list($provider, 100);
+    $items = mozzy_assistance_s3_list($provider, 100, true);
     if (is_wp_error($items)) {
         return;
     }
     usort($items, function ($first, $second) { return $second['created_at'] - $first['created_at']; });
-    foreach (array_slice($items, max(1, min(30, (int) $settings['retention']))) as $item) {
+    foreach (mozzy_assistance_set_expired_files($items, max(1, min(30, (int) $settings['retention']))) as $item) {
         $key = mozzy_assistance_s3_remote_key($provider, $item['id']);
         if ($key !== false) {
             mozzy_assistance_s3_request($provider, 'DELETE', $key);

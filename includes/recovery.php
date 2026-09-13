@@ -40,6 +40,7 @@ function mozzy_assistance_recovery_schedule($delay = 5)
 
 function mozzy_assistance_recovery_progress($job)
 {
+    if (($job['phase'] ?? '') === 'set_parts') { return 5 + (int) (90 * ($job['set_index'] ?? 0) / max(1, count($job['set_manifest']['parts'] ?? []))); }
     if (($job['phase'] ?? '') === 'verify') {
         return 95;
     }
@@ -56,7 +57,7 @@ function mozzy_assistance_recovery_safe_file_id($id)
 function mozzy_assistance_recovery_local_filename($filename, $job_id = '')
 {
     $filename = sanitize_file_name($filename);
-    if (! preg_match('/^mozzy-[A-Za-z0-9._-]+\.(?:zip|mzb)$/i', $filename)) {
+    if (! mozzy_assistance_set_safe_name($filename)) {
         $filename = 'mozzy-recovered-'.sanitize_key($job_id).'.zip';
     }
 
@@ -73,27 +74,17 @@ function mozzy_assistance_backup_google_list()
     if (is_wp_error($token)) {
         return $token;
     }
-    $query = "'".str_replace("'", "\\'", $settings['google_folder_id'])."' in parents and trashed = false";
-    $response = mozzy_assistance_backup_google_request('GET', add_query_arg([
-        'q' => $query,
-        'spaces' => 'drive',
-        'orderBy' => 'createdTime desc',
-        'fields' => 'files(id,name,size,createdTime,md5Checksum,appProperties)',
-        'pageSize' => 100,
-    ], 'https://www.googleapis.com/drive/v3/files'), $token);
-    $code = is_wp_error($response) ? 0 : wp_remote_retrieve_response_code($response);
-    $payload = is_wp_error($response) ? null : json_decode(wp_remote_retrieve_body($response), true);
-    if ($code !== 200 || ! is_array($payload)) {
-        return new WP_Error('mozzy_recovery_google_list', 'Google Drive could not list remote Mozzy backups.');
-    }
+    $files = mozzy_assistance_set_google_files($token, $settings['google_folder_id']);
+    if (is_wp_error($files)) { return $files; }
 
     $site_hash = hash('sha256', strtolower((string) wp_parse_url(home_url('/'), PHP_URL_HOST)));
     $site_prefix = 'mozzy-'.sanitize_title((string) wp_parse_url(home_url('/'), PHP_URL_HOST)).'-';
     $backups = [];
-    foreach ((array) ($payload['files'] ?? []) as $file) {
+    foreach ($files as $file) {
         $name = sanitize_file_name($file['name'] ?? '');
+        if (mozzy_assistance_set_is_part($name)) { continue; }
         $properties = isset($file['appProperties']) && is_array($file['appProperties']) ? $file['appProperties'] : [];
-        if (! mozzy_assistance_recovery_safe_file_id($file['id'] ?? '') || ! preg_match('/^mozzy-[A-Za-z0-9._-]+\.(?:zip|mzb)$/i', $name)) {
+        if (! mozzy_assistance_recovery_safe_file_id($file['id'] ?? '') || ! mozzy_assistance_set_safe_name($name)) {
             continue;
         }
         if (! empty($properties['mozzySiteHash']) && ! hash_equals($site_hash, (string) $properties['mozzySiteHash'])) {
@@ -259,6 +250,7 @@ function mozzy_assistance_recovery_catalog_item($provider_key, $remote_id)
 
 function mozzy_assistance_recovery_cleanup($job, $remove_completed = false)
 {
+    foreach (array_merge(glob(mozzy_assistance_backup_directory().'/.set-recovery-'.$job['id'].'-*.tmp') ?: [], [mozzy_assistance_backup_directory().'/.recovery-manifest-'.$job['id'].'.zip']) as $temp) { if (is_file($temp)) { wp_delete_file($temp); } }
     $directory = realpath(mozzy_assistance_backup_directory());
     if ($directory === false) {
         return;
@@ -347,13 +339,24 @@ function mozzy_assistance_recovery_verify(&$job)
         throw new RuntimeException($validation->get_error_message());
     }
 
+    if (! empty($validation['encrypted']) || ($validation['manifest']['format'] ?? '') === 'mozzy-backup-set') {
+        $job['phase'] = 'set_parts'; $job['set_validation'] = $validation; $job['set_sha256'] = $sha256;
+        mozzy_assistance_recovery_job_save($job); mozzy_assistance_recovery_schedule(1); return;
+    }
+    mozzy_assistance_recovery_publish_verified($job, $validation, $sha256);
+}
+
+function mozzy_assistance_recovery_publish_verified($job, $validation, $sha256)
+{
+    $filename = $job['filename']; $final_path = $job['final_path'];
     $history = (array) get_option('mozzy_assistance_backup_history', []);
     $history = array_values(array_filter($history, function ($item) use ($filename) {
         return ! is_array($item) || ($item['filename'] ?? '') !== $filename;
     }));
     array_unshift($history, [
         'filename' => $filename,
-        'bytes' => filesize($final_path),
+        'bytes' => filesize($final_path) + array_sum(array_column($job['set_manifest']['parts'] ?? [], 'bytes')),
+        'parts' => $job['set_manifest']['parts'] ?? [],
         'sha256' => $sha256,
         'created_at' => time(),
         'drive_id' => $job['provider'] === 'google_drive' ? $job['remote_id'] : '',
@@ -405,6 +408,11 @@ function mozzy_assistance_recovery_process()
         @set_time_limit(120);
     }
     try {
+        if (($job['phase'] ?? '') === 'set_parts') {
+            mozzy_assistance_set_recovery_step($job);
+            if (mozzy_assistance_recovery_job()) { mozzy_assistance_recovery_job_save($job); mozzy_assistance_recovery_status('running', 'Downloading and verifying all parts of the backup set…', ['progress' => mozzy_assistance_recovery_progress($job), 'filename' => $job['filename']]); mozzy_assistance_recovery_schedule(1); }
+            return;
+        }
         if (($job['phase'] ?? '') === 'download') {
             $providers = (array) mozzy_assistance_backup_providers();
             $provider = $providers[$job['provider']] ?? null;

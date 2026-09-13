@@ -1,191 +1,412 @@
 === Mozzy Assistance ===
 Contributors: mozzzy
-Tags: wordpress monitoring, wordpress maintenance, wordpress backup, health check, google drive
+Tags: monitoring, backup, google drive, health check, wordpress maintenance
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.1.6
+Stable tag: 3.1.149
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Monitor, back up and safely maintain WordPress with health checks, protected updates and rollback through Mozzy.
+Connect WordPress to Mozzy for monitoring and protected local, Google Drive, Backblaze B2, and S3-compatible backups.
 
 == Description ==
 
-Mozzy Assistance is a WordPress monitoring and maintenance assistant for people who want a safer way to look after a website. It connects WordPress to Mozzy, reports website health and software inventory, monitors supported application errors, and tracks backup and maintenance activity.
+Mozzy Assistance connects a WordPress website to the Mozzy monitoring service.
+A Mozzy account is required for hosted monitoring and remote management. Local backups, downloads and restoration remain available without an account. To connect, open Mozzy > Overview and
+select Connect to Mozzy. Sign in, choose or create a project, and approve the
+website. WordPress exchanges a short-lived authorization code directly with
+Mozzy; the permanent connector token is never placed in a browser URL.
 
-Mozzy can create a verified WordPress backup before selected plugin, theme, or core updates, apply those updates one at a time, and check the database, required files, installed versions, and inventory afterward. If a Mozzy-authorized protected update needs recovery, the verified pre-update archive can be used for automatic rollback. Normal WordPress automatic updates are not intercepted.
+The plugin contacts https://mozzy.au to authorize the connection and send the
+monitoring information described in the Privacy section. Nothing is sent until
+an administrator approves or manually configures a connection.
 
-Backups are built on your website and kept in protected local storage. Optional off-site destinations include Google Drive backup, Backblaze B2, Amazon S3, Cloudflare R2, Wasabi, DigitalOcean Spaces, and other S3-compatible storage. Archives and destination credentials go directly between WordPress and your provider; they do not pass through Mozzy. Optional encrypted backups use a recovery key held by the WordPress site.
+Mozzy Assistance can also create complete database and file archives, retain
+protected local copies, and upload them directly to a Google Drive account using
+Google's least-privilege drive.file permission. Backup contents upload directly
+to Google. With easy connection, Mozzy securely manages Google authorization.
+Advanced setup can keep your own Google application credentials in WordPress.
 
-A Mozzy account is required for connected WordPress health monitoring and remote maintenance. Local backup, protected-update, and guided website recovery controls remain in WordPress.
+Administrators can instead send backups directly to Backblaze B2, Amazon S3,
+Cloudflare R2, Wasabi, DigitalOcean Spaces, or another service with an
+S3-compatible HTTPS endpoint. Credentials and archive contents are sent directly
+from WordPress to the destination selected and configured by the administrator;
+they never pass through Mozzy.
 
-Mozzy follows a practical workflow: **Monitor -> Backup -> Update -> Verify -> Rollback**.
+Protected updates let an administrator select pending plugin, theme, and
+WordPress core updates. Mozzy Assistance creates and verifies a new full safety
+backup first, requires any connected remote upload to succeed, applies updates
+one at a time, refreshes inventory, and runs database and filesystem checks.
+Normal WordPress automatic updates are not intercepted.
 
-= Monitor Your WordPress Website =
+Maintenance Autopilot lets an authorized Mozzy user approve specific update
+versions in Mozzy. The connected plugin receives those maintenance commands in
+heartbeat responses and performs the same backup-gated updates locally. If
+post-update verification fails, Mozzy can request an automatic rollback using
+the verified pre-update archive. WordPress creates a failed-state safety backup
+before restoring that archive; this rollback does not require a separate
+confirmation in WordPress.
 
-After connection, the plugin sends a health heartbeat every five minutes and software inventory twice daily. It provides a public endpoint that checks the connector and database, and reports versions, available updates, fatal PHP and database errors, failed email, and supported Action Scheduler failures. This focused WordPress health monitoring supports practical website monitoring and maintenance decisions.
+Remote recovery can browse Mozzy-created Google Drive, Backblaze B2, and
+S3-compatible archives and download a selected copy into protected local storage
+in resumable chunks. Transport and archive checks run before the existing
+explicit guided-restore confirmation is enabled.
 
-= Back Up Before Changes =
+Optional encrypted backups use authenticated XChaCha20-Poly1305 chunks in a
+Mozzy .mzb container. Encryption and decryption are resumable, plaintext working
+archives are removed after encryption, and weak cryptographic fallbacks are not
+used. Administrators can export offline recovery-key files and rotate to a new
+key while retaining previous keys for older archives. Existing ZIP archives
+remain fully supported.
 
-Create manual or scheduled database and file backups using full, essential, or custom scopes. Every verified archive starts in protected local storage and can upload directly to Google Drive, Backblaze B2, or S3-compatible storage. Local schedules are daily or weekly; Mozzy-managed policies can also run monthly or quarterly and provide WordPress backup monitoring in Mozzy.
-
-Optional encryption creates authenticated XChaCha20-Poly1305 MZB archives when PHP sodium is available. Recovery keys stay in WordPress and can be exported for offline storage.
-
-= Protected WordPress Updates =
-
-Select pending plugin, theme, or core versions in Mozzy. Choose Back up first to verify a new full safety backup and every connected remote upload before applying approved versions one at a time, or leave it unchecked to update without creating a backup. Automatic rollback requires the verified backup from that update run. Local WordPress protected-update controls continue to require a backup. Maintenance Autopilot lets an authorized Mozzy user approve exact versions; it does not provide a remote shell or arbitrary file editor.
-
-= Verify After Updating =
-
-Mozzy Assistance confirms installed versions, checks database access and required WordPress files, and refreshes inventory. These are focused workflow checks, not a general security, SEO, performance, or visual regression scan.
-
-= Automatic Rollback and Recovery =
-
-If verification fails during Mozzy-managed maintenance, Mozzy can request WordPress rollback using the exact verified pre-update archive. WordPress validates it and creates a failed-state safety backup first. Administrators can also confirm a guided restore of a verified same-site local or recovered remote archive. Restores run in background batches and finish with database and filesystem checks.
-
-= WordPress Maintenance From Mozzy =
-
-WordPress performs the backup, update, verification, and recovery work. Mozzy receives health, inventory, and supported maintenance status so an authorized user can monitor the site and approve limited commands. Nothing is sent until an administrator connects the site or saves a connector token. The connection can be paused or disconnected.
+New backups contain a small manifest archive and numbered component parts. Keep
+all files in a set together: the manifest alone cannot restore the website.
+Recent backups offers separate downloads for the manifest and every part.
+Connected cloud destinations receive the parts before the final manifest.
 
 == Installation ==
 
-1. In WordPress, go to Plugins > Add New.
-2. Search for Mozzy Assistance.
-3. Install and activate the plugin.
-4. Open Mozzy Assistance > Overview and select Connect to Mozzy.
-5. Sign in, choose or create a Mozzy project, and approve the website.
-6. Return to WordPress and confirm the connection test passes.
+1. Install and activate Mozzy Assistance.
+2. Open Mozzy > Overview.
+3. Select Connect to Mozzy.
+4. Sign in to Mozzy and choose or create a project.
+5. Confirm the connection test in WordPress.
 
-The normal connection exchanges a short-lived authorization code directly for a connector token; the permanent token is never placed in a browser URL. An administrator can instead paste a connector token created in Mozzy.
+Administrators can alternatively paste a connector token from Mozzy. Monitoring
+can be paused and local credentials can be removed from the settings page.
 
-Backup destinations are optional under Mozzy Assistance > Backups. Google Drive requires your own Google OAuth web-application credentials and the displayed redirect URI. Object storage requires provider-supplied endpoint, region, bucket, and restricted credentials.
+Verified local backups can be restored from Mozzy > Backups. Manual
+guided restore requires explicit administrator confirmation, creates a fresh safety
+backup first, preserves wp-config.php and the active Mozzy recovery component,
+restores in background batches, and finishes with database and filesystem checks.
 
-== Frequently Asked Questions ==
+= Website activation =
 
-= What is Mozzy Assistance? =
-
-A WordPress monitoring and maintenance plugin with local backup, protected update, verification, rollback, recovery, and restore workflows.
-
-= Does Mozzy Assistance monitor my WordPress website? =
-
-Yes. Once connected, it sends health heartbeats and inventory and reports supported fatal PHP, database, email, and scheduled-task errors. It is not a general security or performance scanner.
-
-= Does Mozzy monitor WordPress site health? =
-
-Within a defined scope. Its public endpoint checks the enabled connector and database. Protected updates and restores also check the database and required files. It does not replace WordPress Site Health.
-
-= Can Mozzy back up WordPress? =
-
-Yes. It builds ZIP or optionally encrypted MZB archives from the database and selected site files. Backups can run manually, by schedule, before protected changes, or through a Mozzy-managed policy.
-
-= Can I back up WordPress to Google Drive? =
-
-Yes. Supply your own Google OAuth credentials and choose a folder. The plugin uses Google's `drive.file` permission for files it creates or you open with the app.
-
-= Does Mozzy support Backblaze B2? =
-
-Yes, through Backblaze's S3-compatible API. Enter its regional HTTPS endpoint, bucket, region, and a suitably restricted application key.
-
-= Does Mozzy support S3-compatible storage? =
-
-Yes. Configure Amazon S3, Cloudflare R2, Wasabi, DigitalOcean Spaces, or another HTTPS provider compatible with AWS Signature Version 4.
-
-= What happens before Mozzy updates WordPress software? =
-
-The plugin creates and verifies a new full backup, requires connected remote uploads to succeed, and rechecks each approved version before applying updates one at a time.
-
-= How does Mozzy verify an update? =
-
-It confirms installed versions, tests the database, checks required core files, and refreshes inventory. It does not visually test every page.
-
-= Can Mozzy roll back a failed WordPress update? =
-
-Mozzy-managed maintenance can request automatic rollback to its verified pre-update archive. For administrator-run protected updates, the archive is retained for an administrator-started restore.
-
-= Is Mozzy Assistance a standalone plugin? =
-
-Local backup, protected updates, and guided restore run in WordPress. Connected monitoring, managed policies, remote approvals, and automatic rollback commands use Mozzy.
-
-= Do I need a Mozzy account? =
-
-Yes for monitoring and Mozzy-managed maintenance. No active Mozzy connection is needed for local backup and administrator-controlled restore tools.
-
-= Where are my backups stored? =
-
-New backups start under the uploads directory in `mozzy-assistance/backups`, with supplied rules blocking direct web access where supported. Optional copies go directly to your configured provider. Retention can remove older copies.
-
-= Are backups encrypted? =
-
-Optionally. New MZB archives use authenticated XChaCha20-Poly1305 chunks when PHP sodium is available. Mozzy never receives recovery keys, so keep exported keys safe.
-
-= What information does Mozzy send to its service? =
-
-After connection: health, software inventory and update availability, supported error details, managed backup status and metadata, and maintenance progress/results. See Privacy for the complete summary.
-
-= Does Mozzy modify WordPress core? =
-
-It does not patch core or intercept normal automatic updates. For an explicitly approved core update, it uses WordPress's upgrader and follows the backup choice approved in Mozzy. A confirmed restore can replace files while preserving `wp-config.php` and the active recovery component.
-
-= How do I disconnect Mozzy? =
-
-Use Disconnect under Mozzy Assistance > Overview to remove local Mozzy credentials, or pause without removing them. Deactivation stops scheduled events; uninstall removes options and protected local backups.
+Connecting to Mozzy activates this website against its project using a private
+connection token. Each project can activate one WordPress website. Your account's
+project allowance controls new activations. Existing connections remain active
+when a plan limit is lowered. Remove a connection in Mozzy to revoke its token;
+disconnecting in WordPress removes the local credentials. Local backup and restore
+features remain available without a Mozzy activation. Activation status and plan
+allowances refresh with successful monitoring heartbeats. Existing clients remain
+compatible; upgrading adds website-URL checks to monitoring requests.
 
 == External services ==
 
 = Mozzy =
 
-After administrator connection, the plugin contacts https://mozzy.au to provide monitoring, inventory, managed backup status, and maintenance progress. Authenticated responses can include backup policies/requests, inventory requests, exact-version maintenance, or rollback commands. Mozzy does not receive archives, destination credentials, or recovery keys.
+The plugin contacts https://mozzy.au only after an administrator connects the
+site or manually saves a connector token. It sends the monitoring and backup
+status and maintenance progress listed in the Privacy section to provide the
+Mozzy monitoring and maintenance service. Heartbeat responses can contain managed
+backup settings and requests, approved maintenance updates, or automatic rollback
+commands as described in the FAQ. Easy Google Drive connection also sends authorization
+requests and the selected folder ID/name to Mozzy. Mozzy stores an encrypted Google
+refresh token and issues short-lived access tokens to the authenticated website.
+Mozzy does not receive backup archives, object-storage secrets, or recovery keys.
 
-Privacy: https://mozzy.au/privacy
-Terms: https://mozzy.au/terms
+When you submit Contact Mozzy, your topic, message and reply email are saved in
+Mozzy's support inbox and linked to your connected project. An email notification
+is sent by Mozzy, not by WordPress. WordPress, PHP and Mozzy version numbers are
+included only if you select the optional technical-details checkbox.
+
+Mozzy privacy policy: https://mozzy.au/privacy
+Mozzy terms: https://mozzy.au/terms
 
 = Google Drive =
 
-After an administrator saves OAuth credentials and connects Drive, the plugin uses `accounts.google.com`, `oauth2.googleapis.com`, and `www.googleapis.com`. OAuth data, tokens, archives, filenames, sizes, checksums, and folder metadata go directly to Google as needed to store, list, download, and delete plugin-created backups.
+After an administrator selects Connect Google Drive, Mozzy handles Google consent
+and folder selection. Authorization codes and tokens pass through Mozzy; backup
+files upload directly from WordPress to Google. Disconnect removes this website's
+Mozzy grant without deleting Drive files or disconnecting other websites. You can
+also revoke Mozzy in your Google account permissions.
 
-Privacy: https://policies.google.com/privacy
-Terms: https://policies.google.com/terms
+Advanced setup uses your own Google application with tokens held in WordPress.
+Both modes use
+https://accounts.google.com for authorization, https://oauth2.googleapis.com for
+OAuth token exchange and revocation, and https://www.googleapis.com for Drive
+file operations. OAuth identifiers, authorization codes, access and refresh
+tokens, backup archives, filenames, sizes, checksums, and plugin-created folder
+metadata are sent directly to Google as required to store, list, download, and
+remove retained backups in the administrator's Drive account.
+
+Google privacy policy: https://policies.google.com/privacy
+Google terms: https://policies.google.com/terms
 
 = Backblaze B2 and S3-compatible storage =
 
-After an administrator saves an HTTPS endpoint and credentials, the plugin sends signed S3 requests, the access-key identifier, archives, filenames, sizes, checksums, and storage metadata directly to that provider. The secret is stored encrypted in WordPress and used locally to sign requests. No provider is contacted merely by activating the plugin or viewing settings.
+The plugin contacts an object-storage service only after an administrator saves
+its HTTPS endpoint and credentials. It sends signed S3 API requests, the access
+key identifier, backup archives, filenames, sizes, and storage metadata directly
+to that endpoint to test the connection and to store, list, download, and remove
+retained backups. The secret key remains stored encrypted in WordPress and is
+used locally to sign requests. Supported services include Backblaze B2, Amazon
+S3, Cloudflare R2, Wasabi, DigitalOcean Spaces, and other administrator-selected
+S3-compatible services. Use of a configured service is governed by that
+provider's terms and privacy policy.
 
-Provider policies: [Backblaze privacy](https://www.backblaze.com/company/policy/privacy) and [terms](https://www.backblaze.com/company/policy/terms-of-service); [AWS privacy](https://aws.amazon.com/privacy/) and [terms](https://aws.amazon.com/service-terms/); [Cloudflare privacy](https://www.cloudflare.com/privacypolicy/) and [terms](https://www.cloudflare.com/terms/); [Wasabi privacy](https://wasabi.com/legal/privacy-policy) and [terms](https://wasabi.com/legal/terms-of-use); [DigitalOcean privacy](https://www.digitalocean.com/legal/privacy-policy) and [terms](https://www.digitalocean.com/legal/terms-of-service-agreement).
+For Amazon S3, the standard API endpoint is https://s3.amazonaws.com. An Amazon
+Web Services account, an S3 bucket, an access key ID, and a secret access key are
+required. Administrators must explicitly enter their provider's HTTPS endpoint;
+the plugin does not prefill or contact one merely by being activated or viewed.
+Requests begin only after an administrator saves the destination and explicitly
+tests it or runs a backup, recovery, retention, or restore operation. This is an
+optional storage API integration, not a source of remotely loaded JavaScript,
+CSS, images, fonts, or executable code.
+
+Backblaze privacy: https://www.backblaze.com/company/policy/privacy
+Backblaze terms: https://www.backblaze.com/company/policy/terms-of-service
+AWS privacy: https://aws.amazon.com/privacy/
+AWS service terms: https://aws.amazon.com/service-terms/
+Cloudflare privacy: https://www.cloudflare.com/privacypolicy/
+Cloudflare terms: https://www.cloudflare.com/terms/
+Wasabi privacy: https://wasabi.com/legal/privacy-policy
+Wasabi terms: https://wasabi.com/legal/terms-of-use
+DigitalOcean privacy: https://www.digitalocean.com/legal/privacy-policy
+DigitalOcean terms: https://www.digitalocean.com/legal/terms-of-service-agreement
 
 == Privacy ==
 
-When connected, data sent to Mozzy can include health heartbeats; WordPress/PHP versions; theme and plugin names, slugs, versions, active state, and available versions; fatal error messages, file locations, line numbers, and affected URL; database errors; managed backup state, progress, filename, size, purpose, destinations, and errors; maintenance identifiers, progress, results, and backup filenames; failed email; and supported scheduled-task failures.
+When connected and enabled, the plugin sends data to https://mozzy.au. Data can
+include health heartbeats; WordPress, PHP, theme and plugin names and versions;
+active plugin status; fatal error messages, file locations, line numbers and the
+affected URL; database error messages; backup state, progress, filenames, sizes
+and destination labels; maintenance command identifiers, update and rollback
+progress, results and backup filenames; failed email events; and supported
+scheduled-task failures.
 
-Mozzy does not intentionally receive passwords, cookies, form contents, database records, WordPress users, visitor IPs, backup archives, storage credentials, or recovery keys. Review https://mozzy.au/privacy and https://mozzy.au/terms before connecting.
+The plugin does not intentionally send passwords, cookies, form contents,
+database records, WordPress users, visitor IP addresses, backup archives, object-storage
+credentials or recovery keys. Easy Google Drive connection stores encrypted Google
+authorization credentials and destination metadata on Mozzy. Review Mozzy's privacy policy at
+https://mozzy.au/privacy and terms at https://mozzy.au/terms.
+
+== Frequently Asked Questions ==
+
+= When does the plugin start contacting Mozzy? =
+
+Only after a WordPress administrator approves the connection or saves a connector
+token. Deactivating the plugin stops its scheduled events. The connection can also
+be paused or disconnected from Mozzy > Overview.
+
+= What can Mozzy remotely control? =
+
+When an administrator enables managed backups, Mozzy can supply the schedule,
+retention and backup preset and request a new backup through the authenticated
+heartbeat. WordPress performs every backup locally and uploads directly to the
+configured destination.
+
+Maintenance Autopilot also lets an authorized Mozzy user approve specific plugin,
+theme, and WordPress core update versions. Mozzy sends these limited maintenance
+commands through heartbeat responses. WordPress checks that the requested
+versions are still available and creates and verifies a full safety backup before
+applying updates; connected remote backup uploads must also succeed.
+
+If post-update verification fails, Mozzy can request an automatic rollback using
+the verified pre-update archive. WordPress validates that archive against its
+protected-update history and creates a failed-state safety backup before
+restoring it. Automatic rollback does not require a separate confirmation in
+WordPress. Manual guided restores still require explicit confirmation from a
+logged-in WordPress administrator.
+
+These commands are limited to the plugin's backup, update, and rollback workflows;
+they do not provide a general-purpose remote shell or arbitrary file editor.
+Recovery keys and object-storage credentials remain in WordPress. Easy Google Drive
+connection keeps the Google refresh token encrypted on Mozzy; WordPress requests
+short-lived access for direct uploads. Advanced Google setup keeps its credentials
+in WordPress. Recovery keys and archives are not sent to Mozzy. Any archive
+decryption required for restoration happens locally.
+
+= What happens if I lose an encrypted backup recovery key? =
+
+Mozzy cannot decrypt the archive and does not receive a copy of the key. Download
+and securely retain every recovery-key file, including older keys kept after a
+rotation. Importing the matching key makes its encrypted archives restorable.
 
 == Changelog ==
 
+= 3.1.149 =
+* Add resumable multipart backups, component archives and manifest-based recovery with adaptive processing.
+* Cache source-size estimates and improve backup progress, diagnostics and recovery controls.
+* Refresh account plans automatically and verify activations for Mozzy-hosted services while preserving local recovery.
+* Add private support messaging through Mozzy with clearer delivery errors.
+* Detect supported active applications and provide native export entry points with bundled product icons.
+* Refine Overview, accordion animations, accessibility labels and backup selection controls.
+
+
+= 3.1.131 =
+* Add visible warm-coloured scrollbars and an overflow-aware bottom fade to backup-selection lists.
+
+
+= 3.1.130 =
+* Apply logo-peach styling to Overview actions and preserve confirmed project metadata across incomplete responses.
+* Read project identity from successful API responses and accept both nested and legacy pairing metadata.
+
+
+= 3.1.129 =
+* Sanitize backup control inputs, use WordPress deletion APIs and document required native streaming/atomic restore operations.
+* Update tested WordPress version and release metadata.
+
+
+= 3.1.128 =
+* Use readable website/CMS/component filenames with UTC date, time and unique backup ID. Older backup names remain supported.
+* Tune archive sizes independently per component, avoid shrinking on small final parts, and raise the per-part file limit.
+* Use more available request time for checkpointed work and record upload and phase timing separately.
+
+
+= 3.1.126 =
+* Group file inventories by component using bounded, resumable passes to reduce small backup parts and upload requests.
+* Restore accessible Download, Restore and Delete tooltips after recent-backup rows refresh.
+
+
+= 3.1.125 =
+* Add a saved per-user Show diagnostics switch under Advanced, off by default. Backup progress and errors remain visible.
+
+
+= 3.1.124 =
+* Show backup identity, result and timestamps beside a dismissible diagnostics download button. Export filenames include the backup ID and export time.
+
+
+= 3.1.123 =
+* Create bounded, immutable backup parts for database, core, uploads, plugins, themes and other content, with a manifest describing the complete set.
+* Verify and stage every part before restoring files; retain support for existing single-file ZIP and encrypted backups.
+* Encrypt, transfer, download and retain multipart backups as one logical backup set.
+* Cache source-size estimates persistently and refresh them in background after WordPress content and extension changes.
+* Respect the host PHP execution limit and record runtime capabilities in diagnostics.
+
+
+= 3.1.122 =
+* Bound repeated worker crashes and archive rebuilds, preserve valid ZIP checkpoints on retry, and report worker delays.
+* Add downloadable backup timings and reduce compression work for already-compressed media.
+
+
+= 3.1.8 =
+* Show Check connection only after Google Drive is connected, replacing the confusing Test Google Drive label.
+
+= 3.1.7 =
+* Connect Google Drive through Mozzy without entering developer credentials in WordPress.
+* Create or select a backup destination folder and preserve Advanced Google application setup.
+* Keep backup uploads direct and explain how managed Google authorization is stored.
+
 = 3.1.6 =
-* Show connection and inventory failures with transport or HTTP error details, and keep error notices visible.
+* Explain connection and inventory failures with transport or HTTP error details.
 * Allow 15 seconds for manual connection tests and inventory uploads.
 * Distinguish enabled monitoring from confirmed uploads and website availability.
-* Treat paused responses as unaccepted uploads and track the last successful upload.
 
 = 3.1.5 =
 * Let connected maintenance requests update directly or create a verified backup first.
-* Advertise optional-backup support to Mozzy through the connector heartbeat.
-* Keep backups enabled for existing requests and local WordPress protected updates.
-* Clarify failure messages when a run did not create a safety backup.
+* Keep backups enabled by default for existing update requests.
 
 = 3.1.4 =
-* Start requested maintenance scans through signed, on-demand wake-ups from Mozzy.
+* Start requested maintenance scans through a signed, on-demand wake-up instead of waiting for the next scheduled heartbeat.
 * Reject expired and replayed wake-ups, rate-limit requests, and prevent concurrent remote inventory scans.
-* Keep regular heartbeat checks as a fallback when an immediate wake-up is unavailable.
+* Keep the existing heartbeat as a fallback when the wake-up cannot reach WordPress.
 
 = 3.1.3 =
-* Check for maintenance commands approximately every 30 seconds while an administrator is active in WordPress.
-* Retain five-minute background checks and throttle checks across multiple admin tabs.
+* Check for maintenance commands every 30 seconds while an administrator is active in WordPress. Background checks remain every five minutes.
 
 = 3.1.2 =
-* Improved the WordPress.org description, installation, FAQ, and external-service disclosures.
-* Clarified the Monitor -> Backup -> Update -> Verify -> Rollback workflow and health-check limits.
 * Let Mozzy request a fresh authenticated software inventory before maintenance verification.
-* Deduplicate and safely retry remote inventory commands.
+* Deduplicate remote inventory commands and retry them safely when a sync fails.
 
-Earlier release history is in `changelog.txt`.
+= 3.1.1 =
+* Store new local backups under the WordPress uploads directory while retaining read access to legacy archives.
+* Require explicit object-storage endpoint entry and clarify the optional Amazon S3 account requirements, transmitted data, and activation behavior.
+* Document installation-root access required for full-site backup, restore, and WordPress core health checks.
+* Clarify Maintenance Autopilot commands, automatic rollback, manual restore confirmation, and maintenance status data sent to Mozzy.
+
+= 3.1.0 =
+* Added Maintenance Autopilot rollback using the exact verified pre-update archive.
+* Added a failed-state safety backup, resumable restore progress, and post-rollback verification reporting.
+
+= 3.0.0 =
+* Add authenticated Maintenance Autopilot commands with exact-version approval.
+* Report backup-gated update progress and results to the Mozzy maintenance record.
+
+= 2.9.3 =
+* Document the live schema reads required to export database structures without stale cache data.
+* Document the intentional installation-root write performed by an administrator-approved guided restore.
+
+= 2.9.2 =
+* Resolve all errors and warnings reported by the official WordPress Plugin Check rules.
+* Use WordPress file-deletion APIs and document necessary resumable streaming operations.
+* Strengthen input sanitization and OAuth redirect validation.
+
+= 2.9.1 =
+* Load administration CSS and JavaScript through the WordPress enqueue API.
+* Improve compatibility with custom uploads and content-directory locations.
+* Confirm request authorization checks and external-service disclosures for WordPress.org review.
+
+= 2.9.0 =
+* Add optional Mozzy-managed backup schedules, including monthly and three-month intervals.
+* Accept idempotent remote backup requests through the existing authenticated heartbeat.
+* Report throttled backup progress and terminal results without sending archives or credentials.
+* Keep destination credentials, encryption keys, emergency controls and restores in WordPress.
+
+= 2.8.1 =
+* Replace the generic WordPress shield menu icon with the Mozzy brand mark.
+
+= 2.8.0 =
+* Move Mozzy Assistance from Tools into its own top-level WordPress admin menu.
+* Add dedicated Overview and Backups child pages.
+* Keep backup, recovery, encryption, and protected-update workflows together on the Backups page.
+* Correct the Mozzy brand mark alignment in the administration header.
+
+= 2.7.0 =
+* Add optional authenticated XChaCha20-Poly1305 backup encryption using PHP sodium.
+* Encrypt and authenticate large archives in resumable, independently verified chunks.
+* Add offline recovery-key generation, protected key storage, import, export, and rotation.
+* Retain previous keys so encrypted archives remain restorable after rotation.
+* Add resumable authenticated decryption before guided restore begins destructive stages.
+* Remove plaintext working archives after encryption and decrypted staging files after restore.
+* Introduce the .mzb encrypted container while retaining full legacy ZIP compatibility.
+* Block encryption when secure sodium support or a recovery key is unavailable.
+
+= 2.6.0 =
+* Add provider-neutral remote backup catalogue and recovery contracts.
+* Browse Mozzy-created Google Drive backups from the WordPress administration page.
+* Download large remote archives in resumable background chunks with retry and cancellation controls.
+* Add SHA-256 and site-identity metadata to new Google Drive backups.
+* Verify remote MD5 metadata, SHA-256, ZIP integrity, and same-site identity before enabling guided restore.
+* Clean partial recovery files safely and preserve verified copies under normal local retention.
+
+= 2.5.0 =
+* Add administrator-approved protected updates for plugins, themes, and WordPress core.
+* Require a new verified safety backup and successful connected remote upload before updating.
+* Apply approved updates one at a time in a recoverable background queue.
+* Verify installed target versions, refresh Mozzy inventory, and run post-update health checks.
+* Preserve the safety archive as an explicit rollback source when an update or health check fails.
+
+= 2.4.0 =
+* Add guided restore for verified, same-site local backups.
+* Create and verify a fresh safety backup before restoration begins.
+* Restore files and database statements in resumable background batches.
+* Protect wp-config.php and the active Mozzy recovery runner during file restoration.
+* Add path traversal protection, guarded cancellation, maintenance responses, retries, and post-restore health checks.
+
+= 2.3.0 =
+* Build database and file archives in resumable WP-Cron batches.
+* Persist backup progress across requests and recover stalled jobs automatically.
+* Add live progress, continue-now and safe cancellation controls.
+* Retry failed stages three times and remove partial files after cancellation or failure.
+
+= 2.2.0 =
+* Add manual and scheduled full-site backups with protected local storage.
+* Add direct Google Drive OAuth and resumable, chunked uploads.
+* Add archive verification, SHA-256 checksums, execution locking, history, and retention.
+* Add an extensible destination-provider contract for future storage services.
+
+= 2.1.2 =
+* Keep notices from other WordPress plugins outside the Mozzy Assistance hero.
+
+= 2.1.1 =
+* Refresh WordPress update information before inventory scans and support third-party update payload formats.
+
+= 2.1.0 =
+* Include available WordPress, theme and plugin versions in inventory scans.
+
+= 2.0.0 =
+* Add secure one-click account pairing with PKCE.
+* Store connection credentials in WordPress instead of plugin files.
+* Start monitoring only after explicit administrator approval.

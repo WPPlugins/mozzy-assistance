@@ -63,6 +63,8 @@ function mozzy_assistance_restore_schedule($delay = 5)
 
 function mozzy_assistance_restore_progress($job)
 {
+    if ($job['phase'] === 'set_stage') { return 5 + (int) (45 * $job['set_index'] / max(1, count($job['set_manifest']['parts']))); }
+    if ($job['phase'] === 'set_files') { return 50 + (int) (25 * $job['set_inventory_offset'] / max(1, $job['set_inventory_bytes'])); }
     if ($job['phase'] === 'decrypt') {
         return 2 + (int) floor(min(1, ((int) ($job['decrypt_plaintext_bytes'] ?? 0)) / max(1, (int) ($job['decrypt_plaintext_size'] ?? 0))) * 11);
     }
@@ -88,6 +90,8 @@ function mozzy_assistance_restore_progress($job)
 
 function mozzy_assistance_restore_message($job)
 {
+    if ($job['phase'] === 'set_stage') { return 'Verifying and staging backup part '.($job['set_index'] + 1).' of '.count($job['set_manifest']['parts']).'…'; }
+    if ($job['phase'] === 'set_files') { return 'Restoring verified files… '.number_format_i18n($job['files_restored']).' complete.'; }
     if ($job['phase'] === 'decrypt') {
         return 'Authenticating and decrypting the selected backup in resumable chunks…';
     }
@@ -142,7 +146,7 @@ function mozzy_assistance_restore_publish($job, $state = 'running')
     ]);
     mozzy_assistance_restore_autopilot_status(
         $job,
-        in_array($job['phase'], ['decrypt', 'staging'], true) ? 'rollback_preparing' : 'rollback_running',
+        in_array($job['phase'], ['decrypt', 'staging', 'set_stage'], true) ? 'rollback_preparing' : 'rollback_running',
         mozzy_assistance_restore_message($job),
         mozzy_assistance_restore_progress($job),
     );
@@ -208,17 +212,22 @@ function mozzy_assistance_restore_validate_archive($filename, $expected_checksum
     if (! is_array($manifest) || empty($manifest['site_url'])) {
         return new WP_Error('mozzy_restore_manifest', 'The selected backup has an incomplete restore manifest.');
     }
+    if (($manifest['format'] ?? '') === 'mozzy-backup-part') { return new WP_Error('mozzy_restore_part', 'Select the backup set manifest, not an individual part.'); }
     $source_host = wp_parse_url($manifest['site_url'], PHP_URL_HOST);
     $current_host = wp_parse_url(home_url('/'), PHP_URL_HOST);
     if (! is_string($source_host) || ! is_string($current_host) || strtolower($source_host) !== strtolower($current_host)) {
         return new WP_Error('mozzy_restore_site', 'This backup belongs to a different website and cannot be restored here.');
     }
 
+    if (($manifest['format'] ?? '') === 'mozzy-backup-set') {
+        try { mozzy_assistance_set_manifest($manifest); } catch (Throwable $error) { return new WP_Error('mozzy_restore_manifest', $error->getMessage()); }
+    }
     return ['path' => $path, 'manifest' => $manifest, 'sha256' => $checksum, 'encrypted' => false];
 }
 
 function mozzy_assistance_restore_job_cleanup($job)
 {
+    if (! empty($job['set_manifest'])) { mozzy_assistance_set_cleanup_restore($job); }
     $directory = realpath(mozzy_assistance_restore_directory());
     if ($directory !== false) {
         foreach (['database_path', 'state_path', 'decrypted_path'] as $key) {
@@ -238,6 +247,7 @@ function mozzy_assistance_restore_job_cleanup($job)
 
 function mozzy_assistance_restore_end($job, $state, $message)
 {
+    if ($state === 'success' && function_exists('mozzy_assistance_backup_size_dirty')) { mozzy_assistance_backup_size_dirty(); }
     foreach ((array) ($job['preserved_options'] ?? []) as $option => $value) {
         if ($value === null) {
             delete_option($option);
@@ -333,10 +343,16 @@ function mozzy_assistance_restore_create_job($request, $pre_restore_filename)
         'autopilot_rollback' => ! empty($request['autopilot_rollback']),
         'autopilot_command_id' => sanitize_text_field($request['autopilot_command_id'] ?? ''),
         'preserved_options' => [
+            // A database snapshot contains the backup worker that created it.
+            // Never resurrect that obsolete worker after restoring the snapshot.
+            'mozzy_assistance_backup_job' => null,
+            'mozzy_assistance_backup_lock' => null,
+            'mozzy_assistance_backup_cancel_request' => null,
             'mozzy_assistance_settings' => get_option('mozzy_assistance_settings', null),
             'mozzy_assistance_backup_settings' => get_option('mozzy_assistance_backup_settings', null),
             'mozzy_assistance_backup_history' => get_option('mozzy_assistance_backup_history', []),
             'mozzy_assistance_backup_status' => get_option('mozzy_assistance_backup_status', null),
+            'mozzy_assistance_backup_diagnostics' => get_option('mozzy_assistance_backup_diagnostics', null),
             'mozzy_assistance_backup_keyring' => get_option('mozzy_assistance_backup_keyring', null),
             'mozzy_assistance_last_inventory_sync' => get_option('mozzy_assistance_last_inventory_sync', null),
             'mozzy_assistance_last_rollback_command' => get_option('mozzy_assistance_last_rollback_command', null),
@@ -345,6 +361,7 @@ function mozzy_assistance_restore_create_job($request, $pre_restore_filename)
     if (! $encrypted && ! $job['database_present']) {
         $job['phase'] = 'files';
     }
+    if (! $encrypted && ($validation['manifest']['format'] ?? '') === 'mozzy-backup-set') { mozzy_assistance_set_bootstrap_restore($job, $validation['manifest']); }
     mozzy_assistance_restore_job_save($job);
     mozzy_assistance_restore_publish($job);
     mozzy_assistance_restore_schedule(1);
@@ -631,6 +648,9 @@ function mozzy_assistance_restore_database_step(&$job)
             }
             break;
         }
+        // WordPress can recreate options between batches. Restore the archived row
+        // on either a primary or unique-key collision, including changed option IDs.
+        $statement = preg_replace('/^INSERT INTO /', 'REPLACE INTO ', $statement, 1);
         // Statements come from a verified, same-site Mozzy archive selected by an administrator.
         // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         if ($wpdb->query($statement) === false) {
@@ -675,11 +695,22 @@ function mozzy_assistance_restore_health_step(&$job)
 
 function mozzy_assistance_restore_process()
 {
+    $lock = fopen(mozzy_assistance_restore_directory().'/.restore-worker.lock', 'c');
+    if (! $lock) { return; }
+    if (! flock($lock, LOCK_EX | LOCK_NB)) { fclose($lock); return; }
+    try {
+        if (function_exists('wp_cache_delete')) { wp_cache_delete('mozzy_assistance_restore_job', 'options'); }
+        mozzy_assistance_restore_process_locked();
+    } finally { flock($lock, LOCK_UN); fclose($lock); }
+}
+
+function mozzy_assistance_restore_process_locked()
+{
     $job = mozzy_assistance_restore_job();
     if (! $job) {
         return;
     }
-    if (! empty($job['cancel_requested']) && in_array($job['phase'], ['decrypt', 'staging'], true)) {
+    if (! empty($job['cancel_requested']) && in_array($job['phase'], ['decrypt', 'staging', 'set_stage'], true)) {
         mozzy_assistance_restore_end($job, 'cancelled', 'Restore cancelled before any site files or database records were changed.');
 
         return;
@@ -689,11 +720,22 @@ function mozzy_assistance_restore_process()
     if (function_exists('set_time_limit')) {
         // The resumable worker limits itself to one short batch below.
         // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
-        @set_time_limit(25);
+        // Respect the host execution limit; restore steps are bounded.
+    }
+    if (! empty($job['set_manifest'])) {
+        $key = hash('sha256', wp_json_encode([$job['phase'], $job['set_index'], $job['set_record'], $job['set_decrypt']['decrypt_encrypted_offset'] ?? 0, $job['set_inventory_offset'], $job['set_copy_offset'] ?? 0, $job['database_offset']]));
+        $job['set_attempts'] = ($job['set_checkpoint'] ?? '') === $key ? (int) ($job['set_attempts'] ?? 0) + 1 : 1;
+        $job['set_checkpoint'] = $key;
+        if ($job['set_attempts'] > 3) { mozzy_assistance_restore_end($job, 'error', 'Restore stopped: the same checkpoint could not finish after three attempts. Check the source parts, disk space and PHP errors.'); return; }
+        mozzy_assistance_restore_job_save($job);
     }
     $checkpoint = $job;
     try {
-        if ($job['phase'] === 'decrypt') {
+        if ($job['phase'] === 'set_stage') {
+            mozzy_assistance_set_stage_step($job);
+        } elseif ($job['phase'] === 'set_files') {
+            mozzy_assistance_set_restore_files_step($job);
+        } elseif ($job['phase'] === 'decrypt') {
             mozzy_assistance_archive_decrypt_step($job);
         } elseif ($job['phase'] === 'staging') {
             mozzy_assistance_restore_stage_step($job);
@@ -713,7 +755,7 @@ function mozzy_assistance_restore_process()
         mozzy_assistance_restore_job_save($job);
         mozzy_assistance_restore_publish($job);
         mozzy_assistance_restore_schedule();
-    } catch (Exception $exception) {
+    } catch (Throwable $exception) {
         $latest = mozzy_assistance_restore_job();
         $job = is_array($latest) && ($latest['id'] ?? '') === ($checkpoint['id'] ?? '') ? $latest : $checkpoint;
         $job['attempts'] = ((int) ($job['attempts'] ?? 0)) + 1;
@@ -749,7 +791,7 @@ function mozzy_assistance_restore_recover_stalled_job()
 function mozzy_assistance_restore_maintenance_response()
 {
     $job = mozzy_assistance_restore_job();
-    if (! $job || ! in_array($job['phase'], ['files', 'database', 'health'], true) || current_user_can('manage_options')) {
+    if (! $job || ! in_array($job['phase'], ['files', 'set_files', 'database', 'health'], true) || current_user_can('manage_options')) {
         return;
     }
 
@@ -829,7 +871,7 @@ add_action('admin_post_mozzy_assistance_restore_job_action', function () {
     $request = get_option('mozzy_assistance_restore_request', null);
     $action = isset($_POST['restore_job_action']) ? sanitize_key(wp_unslash($_POST['restore_job_action'])) : '';
 
-    if ($job && $action === 'cancel' && in_array($job['phase'], ['decrypt', 'staging'], true)) {
+    if ($job && $action === 'cancel' && in_array($job['phase'], ['decrypt', 'staging', 'set_stage'], true)) {
         $job['cancel_requested'] = true;
         mozzy_assistance_restore_job_save($job);
         wp_clear_scheduled_hook('mozzy_assistance_restore_process');
@@ -855,21 +897,23 @@ function mozzy_assistance_restore_render($history)
     $request = get_option('mozzy_assistance_restore_request', null);
     $status = (array) get_option('mozzy_assistance_restore_status', []);
     $active = is_array($job) || (is_array($request) && in_array($request['state'] ?? '', ['awaiting_prebackup', 'restoring'], true));
-    if ($active || ! empty($status['message'])) {
         $progress = is_array($job) ? mozzy_assistance_restore_progress($job) : (int) ($status['progress'] ?? 0);
         ?>
+        <dialog id="mozzy-guided-restore-status" class="mozzy-assistance-restore-dialog" aria-labelledby="mozzy-guided-restore-title" data-guided-restore-modal data-active="<?php echo $active ? 'yes' : 'no'; ?>" data-restore-key="<?php echo esc_attr($request['source_filename'] ?? ($job['source_filename'] ?? ($status['source_filename'] ?? 'latest'))); ?>">
         <div class="mozzy-assistance-restore-status"<?php echo $active ? ' data-mozzy-auto-refresh' : ''; ?>>
-            <strong>Guided restore</strong><br><?php echo esc_html($status['message'] ?? 'Preparing restore…'); ?>
+            <header class="mozzy-guided-restore-heading"><h2 id="mozzy-guided-restore-title">Guided restore</h2><button type="button" class="mozzy-guided-restore-close" data-guided-restore-close aria-label="Close guided restore" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+            <pre class="mozzy-guided-restore-code" role="status"><code><?php echo esc_html($status['message'] ?? ($active ? 'Preparing restore…' : 'No restore has run yet. Choose Restore beside a backup to begin.')); ?></code></pre>
             <?php if ($active) { ?><progress max="100" value="<?php echo esc_attr($progress); ?>" aria-label="Restore progress: <?php echo esc_attr($progress); ?> percent"></progress><small><?php echo esc_html($progress); ?>%<?php echo is_array($job) ? ' · '.esc_html(ucfirst($job['phase'])) : ' · Safety backup'; ?></small><?php } ?>
             <?php if ($active) { ?>
                 <div class="mozzy-assistance-backup-actions">
                     <?php if (is_array($job)) { ?><form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="mozzy_assistance_restore_job_action"><input type="hidden" name="restore_job_action" value="continue"><?php wp_nonce_field('mozzy_assistance_restore_job_action'); ?><button class="button button-secondary" type="submit">Continue restore now</button></form><?php } ?>
-                    <?php if (! is_array($job) || in_array($job['phase'], ['decrypt', 'staging'], true)) { ?><form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="mozzy_assistance_restore_job_action"><input type="hidden" name="restore_job_action" value="cancel"><?php wp_nonce_field('mozzy_assistance_restore_job_action'); ?><button class="button button-secondary" type="submit">Cancel restore</button></form><?php } ?>
+                    <?php if (! is_array($job) || in_array($job['phase'], ['decrypt', 'staging', 'set_stage'], true)) { ?><form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="mozzy_assistance_restore_job_action"><input type="hidden" name="restore_job_action" value="cancel"><?php wp_nonce_field('mozzy_assistance_restore_job_action'); ?><button class="button button-secondary" type="submit">Cancel restore</button></form><?php } ?>
                 </div>
             <?php } ?>
         </div>
+        <div class="mozzy-guided-restore-footer"><button type="button" class="button button-primary" data-guided-restore-acknowledge>Got it</button></div>
+        </dialog>
         <?php
-    }
 
     if ($active) {
         return;

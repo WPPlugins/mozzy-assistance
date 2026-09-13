@@ -275,7 +275,7 @@ function mozzy_assistance_archive_encrypt_step(&$job)
         if (! is_string($job['sha256'])) {
             throw new RuntimeException('The encrypted backup checksum could not be calculated.');
         }
-        wp_delete_file($job['zip_path']);
+        if (empty($job['keep_plaintext'])) { wp_delete_file($job['zip_path']); }
         $job['phase'] = 'upload';
     }
 }
@@ -367,6 +367,7 @@ function mozzy_assistance_archive_decrypt_step(&$job)
             $zip->close();
             throw new RuntimeException('The decrypted archive belongs to a different website.');
         }
+        if (($manifest['format'] ?? '') === 'mozzy-backup-part' && isset($job['id'])) { $zip->close(); throw new RuntimeException('Select the encrypted backup set manifest, not an individual part.'); }
         $database_index = $zip->locateName('database.sql');
         $database_stat = $database_index !== false ? $zip->statIndex($database_index) : false;
         $job['source_path'] = $job['decrypted_path'];
@@ -376,6 +377,7 @@ function mozzy_assistance_archive_decrypt_step(&$job)
         $zip->close();
         @chmod($job['decrypted_path'], 0600);
         $job['phase'] = $job['database_present'] ? 'staging' : 'files';
+        if (function_exists('mozzy_assistance_set_bootstrap_restore') && ($manifest['format'] ?? '') === 'mozzy-backup-set' && isset($job['id'])) { mozzy_assistance_set_bootstrap_restore($job, $manifest); }
     }
 }
 
@@ -442,6 +444,7 @@ add_action('admin_post_mozzy_assistance_encryption_import', function () {
     // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
     $upload = $_FILES['recovery_key_file'] ?? null;
     if (! is_array($upload) || (int) ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || (int) ($upload['size'] ?? 0) > 16384 || ! is_uploaded_file($upload['tmp_name'])) {
+        if (isset($_POST['modal_request'])) wp_send_json_error(['message' => 'Select a valid Mozzy recovery-key file smaller than 16 KB.'], 400);
         mozzy_assistance_set_notice('error', 'Select a valid Mozzy recovery-key file smaller than 16 KB.');
         mozzy_assistance_backup_redirect();
     }
@@ -451,6 +454,7 @@ add_action('admin_post_mozzy_assistance_encryption_import', function () {
     if (! is_array($payload) || ($payload['format'] ?? '') !== 'mozzy-assistance-recovery-key' || (int) ($payload['version'] ?? 0) !== 1
         || strtolower((string) ($payload['site_host'] ?? '')) !== $current_host || ! is_string($key) || strlen($key) !== 32
         || ! hash_equals((string) ($payload['key_id'] ?? ''), mozzy_assistance_encryption_key_id($key))) {
+        if (isset($_POST['modal_request'])) wp_send_json_error(['message' => 'The recovery-key file is invalid or belongs to a different website.'], 400);
         mozzy_assistance_set_notice('error', 'The recovery-key file is invalid or belongs to a different website.');
         mozzy_assistance_backup_redirect();
     }
@@ -458,6 +462,10 @@ add_action('admin_post_mozzy_assistance_encryption_import', function () {
     $stored = mozzy_assistance_encryption_store_key($key, $created_at ?: time(), false);
     if (function_exists('sodium_memzero')) {
         sodium_memzero($key);
+    }
+    if (isset($_POST['modal_request'])) {
+        if (is_wp_error($stored)) wp_send_json_error(['message' => $stored->get_error_message()], 400);
+        wp_send_json_success(['message' => 'Recovery key imported. You can now enable encryption.']);
     }
     mozzy_assistance_set_notice(is_wp_error($stored) ? 'error' : 'success', is_wp_error($stored) ? $stored->get_error_message() : 'Recovery key imported and available for encrypted restores.');
     mozzy_assistance_backup_redirect();
@@ -468,16 +476,29 @@ function mozzy_assistance_encryption_render()
     $keyring = mozzy_assistance_encryption_keyring();
     $available = mozzy_assistance_encryption_available();
     ?>
+    <dialog id="mozzy-encryption-dialog" class="mozzy-assistance-restore-dialog mozzy-encryption-dialog" aria-labelledby="mozzy-encryption-title" data-url="<?php echo esc_url(admin_url('admin-ajax.php')); ?>" data-nonce="<?php echo esc_attr(wp_create_nonce('mozzy_encryption_toggle')); ?>" data-ready="<?php echo !empty($keyring['current']) && $available ? 'yes' : 'no'; ?>">
     <div class="mozzy-assistance-encryption">
-        <h3>Backup encryption</h3>
-        <p>Encrypted <code>.mzb</code> archives use authenticated XChaCha20-Poly1305 chunks. Keep every downloaded recovery-key file offline; it is required if this WordPress database and its stored key copy are both lost.</p>
+        <h2 id="mozzy-encryption-title">Protect your backups</h2>
+        <p>Keep a recovery key somewhere safe so you can restore your encrypted backups. Encryption protects both local and cloud copies. Existing backups stay unchanged.</p>
         <div class="mozzy-assistance-backup-actions">
-            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="mozzy_assistance_encryption_generate"><?php wp_nonce_field('mozzy_assistance_encryption_generate'); ?><button class="button button-secondary" type="submit" <?php disabled(! $available); ?>><?php echo empty($keyring['current']) ? 'Generate and download recovery key' : 'Rotate and download new key'; ?></button></form>
-            <form method="post" enctype="multipart/form-data" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="mozzy_assistance_encryption_import"><?php wp_nonce_field('mozzy_assistance_encryption_import'); ?><input type="file" name="recovery_key_file" accept="application/json,.json" required><button class="button button-secondary" type="submit">Import recovery key</button></form>
+            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="mozzy_assistance_encryption_generate"><?php wp_nonce_field('mozzy_assistance_encryption_generate'); ?><button class="button button-secondary" type="submit" <?php disabled(! $available); ?>><?php echo empty($keyring['current']) ? 'Generate &amp; download key' : 'Rotate and download new key'; ?></button></form>
+            <details class="mozzy-encryption-import"><summary>Import an existing key</summary><form class="mozzy-assistance-key-import" method="post" enctype="multipart/form-data" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="mozzy_assistance_encryption_import"><?php wp_nonce_field('mozzy_assistance_encryption_import'); ?><input type="file" aria-label="Choose a recovery key JSON file" name="recovery_key_file" accept="application/json,.json" required><button class="button button-secondary" type="submit">Import recovery key</button></form></details>
         </div>
         <?php if (! $available) { ?><p><strong>Encryption unavailable:</strong> enable the PHP sodium extension. Mozzy will not use a weaker fallback.</p><?php } ?>
         <?php if ($keyring['keys'] !== []) { ?><p><small><?php echo esc_html(count($keyring['keys'])); ?> recovery key<?php echo count($keyring['keys']) === 1 ? '' : 's'; ?> retained for rotation compatibility.</small></p><div class="mozzy-assistance-backup-actions"><?php foreach ($keyring['keys'] as $key_id => $entry) {
             $url = wp_nonce_url(add_query_arg(['action' => 'mozzy_assistance_encryption_export', 'key' => $key_id], admin_url('admin-post.php')), 'mozzy_assistance_encryption_export_'.$key_id); ?><a class="button button-small" href="<?php echo esc_url($url); ?>">Download <?php echo esc_html(substr($key_id, 0, 8)); ?><?php echo $keyring['current'] === $key_id ? ' · current' : ''; ?></a><?php } ?></div><?php } ?>
+        <p data-encryption-feedback role="status"></p>
+        <div class="mozzy-encryption-modal-actions"><button type="button" class="button" data-encryption-close autofocus>Cancel</button><button type="button" class="button mozzy-action-disconnect" data-encryption-disable>Turn encryption off</button><button type="button" class="button button-primary" data-encryption-enable <?php disabled(empty($keyring['current']) || !$available); ?>>Enable encryption</button></div>
     </div>
+    </dialog>
     <?php
 }
+
+add_action('wp_ajax_mozzy_encryption_toggle', function () {
+    if (!current_user_can('manage_options')) wp_send_json_error(['message' => 'Not allowed.'], 403);
+    check_ajax_referer('mozzy_encryption_toggle', 'nonce');
+    $enabled = isset($_POST['enabled']) && sanitize_key(wp_unslash($_POST['enabled'])) === 'yes';
+    if ($enabled && (!mozzy_assistance_encryption_available() || is_wp_error(mozzy_assistance_encryption_key()))) wp_send_json_error(['message' => 'Generate or import a recovery key before enabling encryption.'], 400);
+    mozzy_assistance_backup_update_settings(['encryption' => $enabled ? 'yes' : 'no']);
+    wp_send_json_success(['enabled' => $enabled]);
+});

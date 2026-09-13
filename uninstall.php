@@ -77,3 +77,13 @@ delete_option('mozzy_assistance_recovery_job');
 delete_option('mozzy_assistance_recovery_process_lock');
 delete_option('mozzy_assistance_recovery_status');
 delete_option('mozzy_assistance_remote_backup_catalog');
+
+delete_option('mozzy_assistance_backup_size_last');
+delete_option('mozzy_assistance_backup_diagnostics');
+delete_transient('mozzy_assistance_backup_size_cache');
+delete_transient('mozzy_assistance_backup_size_scan');
+
+wp_clear_scheduled_hook('mozzy_assistance_backup_size_refresh');
+delete_option('mozzy_assistance_backup_size_dirty');
+
+delete_metadata('user', 0, 'mozzy_show_backup_diagnostics', '', true);
