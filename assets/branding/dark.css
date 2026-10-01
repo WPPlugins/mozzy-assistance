@@ -1,0 +1,53 @@
+body.wp-admin.mozzy-admin-theme {
+  --creative-ink: #e7edf2;
+  --creative-muted: #a8b7c3;
+  --creative-border: #354653;
+  --creative-canvas: #17242d;
+  --creative-surface: #24343f;
+  --creative-dark-accent: color-mix(in srgb, var(--creative-brand) 30%, white);
+}
+
+body.wp-admin.mozzy-admin-theme, body.wp-admin.mozzy-admin-theme #wpcontent, body.wp-admin.mozzy-admin-theme #wpbody { background: var(--creative-canvas); color: var(--creative-ink); }
+body.wp-admin.mozzy-admin-theme .postbox, body.wp-admin.mozzy-admin-theme .wp-list-table, body.wp-admin.mozzy-admin-theme .notice,
+body.wp-admin.mozzy-admin-theme .card, body.wp-admin.mozzy-admin-theme .stuffbox, body.wp-admin.mozzy-admin-theme .media-frame-content,
+body.wp-admin.mozzy-admin-theme .media-toolbar, body.wp-admin.mozzy-admin-theme .wp-filter, body.wp-admin.mozzy-admin-theme .form-table,
+body.wp-admin.mozzy-admin-theme #dashboard-widgets .postbox { background: var(--creative-surface); color: var(--creative-ink); border-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme .wp-list-table thead, body.wp-admin.mozzy-admin-theme .wp-list-table tfoot,
+body.wp-admin.mozzy-admin-theme .wp-list-table.striped > tbody > :nth-child(odd),
+body.wp-admin.mozzy-admin-theme .wp-list-table > tbody > :nth-child(odd),
+body.wp-admin.mozzy-admin-theme #adminmenu .wp-submenu,
+body.wp-admin.mozzy-admin-theme #adminmenu .wp-has-current-submenu .wp-submenu { background: #2b3d49; }
+body.wp-admin.mozzy-admin-theme .wp-list-table tbody tr:hover, body.wp-admin.mozzy-admin-theme .wp-list-table .alternate,
+body.wp-admin.mozzy-admin-theme .alternate, body.wp-admin.mozzy-admin-theme .active td { background: #30434f; }
+body.plugins-php.mozzy-admin-theme .wp-list-table.plugins tr.active > :is(th, td),
+body.plugins-php.mozzy-admin-theme .wp-list-table.plugins .plugin-update-tr.active td { background: #30434f; }
+body.wp-admin.mozzy-admin-theme #adminmenu .wp-submenu a:hover,
+body.wp-admin.mozzy-admin-theme #adminmenu .wp-submenu a:focus,
+body.wp-admin.mozzy-admin-theme #adminmenu .wp-submenu li.current a { background: #354c59; color: #fff !important; }
+body.wp-admin.mozzy-admin-theme #adminmenu .wp-submenu li.current a::before { background: var(--creative-dark-accent); }
+body.wp-admin.mozzy-admin-theme .wrap h1, body.wp-admin.mozzy-admin-theme .wrap h2, body.wp-admin.mozzy-admin-theme .wrap h3,
+body.wp-admin.mozzy-admin-theme .postbox .hndle, body.wp-admin.mozzy-admin-theme .postbox .handlediv,
+body.wp-admin.mozzy-admin-theme .form-table th, body.wp-admin.mozzy-admin-theme .form-table td,
+body.wp-admin.mozzy-admin-theme #adminmenu li.menu-top > a { color: var(--creative-ink); }
+body.wp-admin.mozzy-admin-theme a, body.wp-admin.mozzy-admin-theme .row-title { color: #9bd9f0; }
+body.wp-admin.mozzy-admin-theme a:hover, body.wp-admin.mozzy-admin-theme a:focus { color: #c3ecfa; }
+body.wp-admin.mozzy-admin-theme input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=color]),
+body.wp-admin.mozzy-admin-theme select, body.wp-admin.mozzy-admin-theme textarea { background: #1c2b35; color: var(--creative-ink); border-color: #526675; }
+body.wp-admin.mozzy-admin-theme .description, body.wp-admin.mozzy-admin-theme .howto, body.wp-admin.mozzy-admin-theme .subsubsub,
+body.wp-admin.mozzy-admin-theme .tablenav .displaying-num { color: var(--creative-muted); }
+body.wp-admin.mozzy-admin-theme .notice p, body.wp-admin.mozzy-admin-theme .postbox p,
+body.wp-admin.mozzy-admin-theme .wp-list-table td, body.wp-admin.mozzy-admin-theme .wp-list-table th,
+body.wp-admin.mozzy-admin-theme .wp-list-table .column-title strong { color: var(--creative-ink); }
+body.wp-admin.mozzy-admin-theme #wpadminbar .ab-top-menu > li > .ab-item,
+body.wp-admin.mozzy-admin-theme #wpadminbar .ab-top-menu > li > .ab-item .ab-label { color: var(--creative-ink) !important; }
+body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-woocommerce-site-visibility-badge > .ab-item { color: #1f2b33 !important; }
+body.wp-admin.mozzy-admin-theme #adminmenu .wp-menu-image::before,
+body.wp-admin.mozzy-admin-theme #adminmenu li:hover .wp-menu-image::before { color: var(--creative-dark-accent) !important; }
+body.wp-admin.mozzy-admin-theme #adminmenu .wp-menu-image.svg { filter: brightness(0) invert(.8); }
+body.wp-admin.mozzy-admin-theme #adminmenu li.current .wp-menu-image.svg,
+body.wp-admin.mozzy-admin-theme #adminmenu li.wp-has-current-submenu .wp-menu-image.svg { filter: brightness(0) invert(1); }
+body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_mozzy-assistance .wp-menu-image::before { background: var(--creative-dark-accent); }
+body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_mozzy-assistance.current .wp-menu-image::before,
+body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_mozzy-assistance.wp-has-current-submenu .wp-menu-image::before { background: #fff; }
+body.wp-admin.mozzy-admin-theme .wp-core-ui .button:not(.button-primary), body.wp-admin.mozzy-admin-theme.wp-core-ui .button:not(.button-primary) { background: #2b3d49; color: var(--creative-ink); border-color: #526675; }
+body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-mozzy-brand-logo img { display: block; max-width: 150px; max-height: 36px; object-fit: contain; }

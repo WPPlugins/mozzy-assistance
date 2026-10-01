@@ -4,7 +4,7 @@ Tags: monitoring, backup, google drive, health check, wordpress maintenance
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.2.0
+Stable tag: 3.2.19
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,6 +13,14 @@ Connect WordPress to Mozzy for monitoring and protected local, Google Drive, Bac
 == Description ==
 
 Mozzy Assistance connects a WordPress website to the Mozzy monitoring service.
+Mozzy > Branding optionally applies an admin-only dashboard theme. Administrators
+can select separate light and dark admin bar logos, primary and secondary colors,
+and switch between light and dark mode.
+Turning it off restores the regular WordPress admin styling supplied by other
+active themes and plugins. The public website and login page are not changed.
+Mozzy > Tuner offers optional controls for post and page comments, emoji assets,
+legacy head tags, and future revision counts. These settings start off and can
+be reversed without deleting comments or existing revisions.
 A Mozzy account is required for hosted monitoring and remote management. Local backups, downloads and restoration remain available without an account. To connect, open Mozzy > Overview and
 select Connect to Mozzy. Sign in, choose or create a project, and approve the
 website. WordPress exchanges a short-lived authorization code directly with
@@ -225,6 +233,69 @@ and securely retain every recovery-key file, including older keys kept after a
 rotation. Importing the matching key makes its encrypted archives restorable.
 
 == Changelog ==
+
+= 3.2.19 =
+* Resolve Plugin Check findings in Branding and Site Tuner request handling.
+
+= 3.2.18 =
+* Shorten the Close comments description in Site Tuner.
+
+= 3.2.17 =
+* Show Enable or Disable beside each Site Tuner switch to match its current state.
+
+= 3.2.16 =
+* Show Remove logo and Use logo colors only when a logo is selected in Branding.
+
+= 3.2.15 =
+* Hide the Comments status from the admin toolbar when Close comments on posts and pages is enabled.
+
+= 3.2.14 =
+* Save Branding and refresh the admin page automatically when Mozzy admin branding is switched on or off.
+
+= 3.2.13 =
+* Show Site Tuner check progress in the button and reserve the helper line for errors.
+
+= 3.2.12 =
+* Present on-demand Site Tuner checks as a ranked findings list with a summary, clear status labels, links, and expandable details.
+
+= 3.2.11 =
+* Simplify Branding guidance for logo uploads and automatic color suggestions.
+
+= 3.2.10 =
+* Let administrators choose WordPress or the existing theme appearance when Mozzy branding is off.
+* Suppress only the known Southern Gulf theme admin design assets while Mozzy branding is on.
+* Add an administrator-only, request-level branding bypass and scope Mozzy styles to its admin body class.
+
+= 3.2.9 =
+* Add an optional XML-RPC pingback blocker while retaining authenticated XML-RPC methods.
+* Add on-demand, read-only checks for autoloaded options, page and object cache, scheduled tasks, and large image uploads.
+
+= 3.2.8 =
+* Hide Comments from the admin sidebar while the Tuner comment switch is enabled.
+
+= 3.2.7 =
+* Prefer saturated logo colors over neutral pixels when suggesting a palette.
+
+= 3.2.6 =
+* Suggest readable primary and secondary colors from a selected light mode admin bar logo.
+* Place Overview cards at the top and use the same switch control across Branding and Tuner.
+
+= 3.2.5 =
+* Let the standard WordPress admin background show around the Mozzy Overview cards.
+
+= 3.2.4 =
+* Remove the grid pattern behind the Mozzy Overview and welcome screens.
+
+= 3.2.3 =
+* Add a reversible Tuner page for post and page comments, emoji assets, legacy head tags, and future revisions.
+
+= 3.2.2 =
+* Add separate toolbar logos for light and dark mode and an Appearance switch.
+* Dismiss the Branding saved-settings notice after four seconds.
+
+= 3.2.1 =
+* Add optional admin-only branding with a toolbar logo, custom colors, and light or dark mode.
+* Restore the standard admin styling when Mozzy branding is disabled.
 
 = 3.2.0 =
 * Replace multipart download dialogs with animated inline download rows and retry handling.

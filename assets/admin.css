@@ -1078,9 +1078,10 @@ body.toplevel_page_mozzy-assistance:has(.mozzy-connected-scene) #wpfooter { disp
 .mozzy-sync-pills > span { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 7px; padding: 7px 11px; border-radius: 999px; background: #f5f3ef; color: #756e64; font-size: 11px; line-height: 1.5; }
 .mozzy-sync-pills strong { color: #514b43; font-weight: 600; }
 
-/* Static white Overview background with a separate 20%-opacity grid. */
-.mozzy-assistance-admin.mozzy-connected-scene, .mozzy-welcome { background: #fff; }
-.mozzy-connected-scene::before, .mozzy-welcome::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .2; background-image: linear-gradient(#a8a29a 1px, transparent 1px), linear-gradient(90deg, #a8a29a 1px, transparent 1px); background-size: 32px 32px; }
+/* Let the WordPress admin background show around the Overview cards. */
+.mozzy-assistance-admin.mozzy-connected-scene, .mozzy-welcome { background: transparent; }
+.mozzy-assistance-admin.mozzy-connected-scene { align-content: start; }
+.mozzy-connected-scene > .mozzy-assistance-shell { margin: 0 auto; }
 
 .mozzy-overview-main > .mozzy-overview-privacy + .mozzy-overview-privacy { margin-top: -22px; border-top: 0; }
 .mozzy-chrome-content { padding-top: 12px; }
