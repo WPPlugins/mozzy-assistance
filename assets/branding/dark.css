@@ -51,3 +51,13 @@ body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_mozzy-assistance.curre
 body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_mozzy-assistance.wp-has-current-submenu .wp-menu-image::before { background: #fff; }
 body.wp-admin.mozzy-admin-theme .wp-core-ui .button:not(.button-primary), body.wp-admin.mozzy-admin-theme.wp-core-ui .button:not(.button-primary) { background: #2b3d49; color: var(--creative-ink); border-color: #526675; }
 body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-mozzy-brand-logo img { display: block; max-width: 150px; max-height: 36px; object-fit: contain; }
+@media (min-width: 783px) {
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-my-account:is(:hover, :focus-within) > .ab-item {
+    background: #354c59;
+    color: var(--creative-ink) !important;
+  }
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-user-actions > li > .ab-item:is(:hover, :focus) {
+    background: #354c59;
+    color: #fff;
+  }
+}

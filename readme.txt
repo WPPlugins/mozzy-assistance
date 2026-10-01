@@ -4,7 +4,7 @@ Tags: monitoring, backup, google drive, health check, wordpress maintenance
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.2.19
+Stable tag: 3.2.20
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Connect WordPress to Mozzy for monitoring and protected local, Google Drive, Bac
 
 Mozzy Assistance connects a WordPress website to the Mozzy monitoring service.
 Mozzy > Branding optionally applies an admin-only dashboard theme. Administrators
-can select separate light and dark admin bar logos, primary and secondary colors,
+can select separate light and dark admin bar logos, primary and secondary colours,
 and switch between light and dark mode.
 Turning it off restores the regular WordPress admin styling supplied by other
 active themes and plugins. The public website and login page are not changed.
@@ -233,6 +233,20 @@ and securely retain every recovery-key file, including older keys kept after a
 rotation. Importing the matching key makes its encrypted archives restorable.
 
 == Changelog ==
+
+= 3.2.20 =
+* Improve narrow-screen controls and present recent backups as cards on phones, with visible actions and a stacked download panel.
+* Add a logout icon to the compact admin profile menu.
+* Give the sidebar collapse handle a softer, correctly directed horizontal gradient animation, with reduced-motion support.
+* Keep the admin bar profile trigger plain and make its account menu compact in light and dark mode.
+* Show branding appearance and logo controls only while the admin theme is active, retaining their saved settings when it is off.
+* Use “colour” in Branding controls and guidance.
+* Place the selected admin bar logo first, ahead of other toolbar items, and hide competing theme logo decoration while Mozzy branding is enabled.
+* Show one Change logo button after a logo is selected; use the WordPress media picker to choose or upload its replacement.
+* Hide the toolbar site name when the selected logo is visible, so the logo takes its place.
+* Keep the account profile control on the same toolbar row as the uploaded logo.
+* Show logo settings only while admin branding is enabled, retaining saved logos when branding is turned off.
+* Rename the inactive appearance setting to “When branding is off.”
 
 = 3.2.19 =
 * Resolve Plugin Check findings in Branding and Site Tuner request handling.

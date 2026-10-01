@@ -790,6 +790,49 @@
 .mozzy-assistance-backup textarea:hover:not(:disabled):not(:focus) { background-color: #f5f5f5; }
 
 .mozzy-assistance-backup-history table td { vertical-align: middle; }
+.mozzy-backup-history-scroll { max-width: 100%; overflow-x: auto; }
+@media (max-width: 600px) {
+  .mozzy-backup-history-scroll { overflow: visible; }
+  .mozzy-assistance-backup-history table,
+  .mozzy-assistance-backup-history tbody { display: block; width: 100%; }
+  .mozzy-assistance-backup-history table { background: transparent; border: 0; box-shadow: none; }
+  .mozzy-assistance-backup-history thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .mozzy-assistance-backup-history tbody { display: grid; gap: 10px; }
+  .mozzy-assistance-backup-history tr.mozzy-backup-entry {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    background: #fff;
+    border: 1px solid #d7d3ce;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .mozzy-assistance-backup-history tr.mozzy-backup-entry > td {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 10px 12px;
+    text-align: left;
+  }
+  .mozzy-assistance-backup-history tr.mozzy-backup-entry > td::before {
+    color: #625b52;
+    content: attr(data-label);
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .mozzy-assistance-backup-history tr.mozzy-backup-entry > td:first-child { grid-column: 1 / -1; border-bottom: 1px solid #eee9e3; }
+  .mozzy-assistance-backup-history tr.mozzy-backup-entry > td:nth-child(2) { border-right: 1px solid #eee9e3; }
+  .mozzy-assistance-backup-history tr.mozzy-backup-entry > td:last-child { grid-column: 1 / -1; border-top: 1px solid #eee9e3; align-items: flex-end; }
+  .mozzy-assistance-backup-history tr.mozzy-backup-entry > td:last-child::before { content: none; }
+  .mozzy-assistance-backup-history .mozzy-history-action-group { max-width: 100%; flex-wrap: wrap; }
+  .mozzy-assistance-backup-history .mozzy-assistance-history-actions .mozzy-history-action-group .button { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
+  .mozzy-assistance-backup-history tr.mozzy-download-row,
+  .mozzy-assistance-backup-history tr.mozzy-download-row > td { display: block; width: 100%; }
+  .mozzy-assistance-backup-history .mozzy-download-panel { box-sizing: border-box; padding: 14px; }
+  .mozzy-assistance-backup-history .mozzy-download-groups { grid-template-columns: 1fr; }
+}
 
 .mozzy-assistance-backup-history h3,
 .mozzy-assistance-choice-field > legend,

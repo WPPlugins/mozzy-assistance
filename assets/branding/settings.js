@@ -92,7 +92,7 @@
               saturation: bucket.saturation / bucket.weight
             };
           }).sort(function (first, second) { return second.score - first.score; });
-          if (!candidates.length) throw new Error('No visible logo color');
+          if (!candidates.length) throw new Error('No visible logo colour');
           var vivid = candidates.filter(function (candidate) { return candidate.saturation >= 0.2; });
           var ranked = vivid.length ? vivid : candidates;
           var primary = readable(ranked[0].color);
@@ -116,15 +116,15 @@
     if (!url || !primaryInput || !secondaryInput) return;
     var request = ++colorRequest;
     if (saveButton) saveButton.disabled = true;
-    if (colorStatus) colorStatus.textContent = 'Analyzing visible colors in the light mode logo…';
+    if (colorStatus) colorStatus.textContent = 'Analysing visible colours in the light mode logo…';
     pendingColorAnalysis = extractColors(url).then(function (colors) {
       if (request !== colorRequest) return;
       primaryInput.value = colors[0];
       secondaryInput.value = colors[1];
-      if (colorStatus) colorStatus.textContent = 'Suggested colors applied from the light mode logo. Review them, then save Branding.';
+      if (colorStatus) colorStatus.textContent = 'Suggested colours applied from the light mode logo. Review them, then save Branding.';
     }).catch(function () {
       if (request !== colorRequest) return;
-      if (colorStatus) colorStatus.textContent = 'This logo could not be analyzed. You can choose colors manually below.';
+      if (colorStatus) colorStatus.textContent = 'This logo could not be analysed. You can choose colours manually below.';
     }).finally(function () {
       if (request === colorRequest && saveButton) saveButton.disabled = false;
     });
@@ -134,7 +134,6 @@
 
   document.querySelectorAll('[data-mozzy-logo-picker]').forEach(function (picker) {
     var select = picker.querySelector('[data-mozzy-logo-select]');
-    var remove = picker.querySelector('[data-mozzy-logo-remove]');
     var colors = picker.querySelector('[data-mozzy-logo-colors]');
     var input = picker.querySelector('[data-mozzy-logo-id]');
     var preview = picker.querySelector('[data-mozzy-logo-preview]');
@@ -147,27 +146,13 @@
         input.value = image.id;
         preview.src = image.sizes && image.sizes.medium ? image.sizes.medium.url : image.url;
         preview.hidden = false;
-        remove.hidden = false;
+        select.textContent = select.getAttribute('data-change-label') || 'Change logo';
         if (colors) {
           colors.hidden = false;
           suggestColors(preview.src);
         }
       });
       frame.open();
-    });
-
-    remove.addEventListener('click', function () {
-      input.value = '0';
-      preview.removeAttribute('src');
-      preview.hidden = true;
-      remove.hidden = true;
-      if (colors) {
-        colorRequest++;
-        pendingColorAnalysis = null;
-        colors.hidden = true;
-        if (saveButton) saveButton.disabled = false;
-        if (colorStatus) colorStatus.textContent = 'Light mode logo removed. Existing color choices remain unchanged.';
-      }
     });
 
     if (colors) colors.addEventListener('click', function () { suggestColors(preview.src); });

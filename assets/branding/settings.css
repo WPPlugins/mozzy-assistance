@@ -89,6 +89,10 @@
   .mozzy-tuner-settings .mozzy-tuner-finding-action { grid-column: 2; margin-top: 4px; }
   .mozzy-tuner-settings .mozzy-tuner-finding-details { grid-column: 2; }
 }
+@media (max-width: 782px) {
+  .mozzy-branding-settings .mozzy-setting-switch,
+  .mozzy-tuner-settings .mozzy-setting-switch { display: inline-flex !important; }
+}
 @media (prefers-reduced-motion: reduce) {
   .mozzy-branding-settings .mozzy-switch-track,
   .mozzy-tuner-settings .mozzy-switch-track,

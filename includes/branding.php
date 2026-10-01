@@ -128,7 +128,8 @@ function mozzy_assistance_render_branding_page()
                     <p class="description"><?php esc_html_e('Changing this switch saves your Branding settings and refreshes the page. Turn it off to stop Mozzy styling; other active themes or plugins may still change the admin.', 'mozzy-assistance'); ?></p>
                     <p><a href="<?php echo esc_url(add_query_arg('mozzy_admin_theme', 'off', admin_url('admin.php?page=mozzy-assistance-branding'))); ?>"><?php esc_html_e('Open this page without Mozzy styling', 'mozzy-assistance'); ?></a></p>
                 </td></tr>
-                <tr><th scope="row"><?php esc_html_e('When Mozzy branding is off', 'mozzy-assistance'); ?></th><td>
+                <?php if ($settings['enabled'] === 'yes') : ?>
+                <tr><th scope="row"><?php esc_html_e('When branding is off', 'mozzy-assistance'); ?></th><td>
                     <fieldset>
                         <label><input type="radio" name="appearance_when_off" value="wordpress" <?php checked($settings['appearance_when_off'], 'wordpress'); ?>> <?php esc_html_e('Use WordPress admin appearance', 'mozzy-assistance'); ?></label><br>
                         <label><input type="radio" name="appearance_when_off" value="theme" <?php checked($settings['appearance_when_off'], 'theme'); ?>> <?php esc_html_e('Allow the existing theme admin appearance', 'mozzy-assistance'); ?></label>
@@ -141,19 +142,18 @@ function mozzy_assistance_render_branding_page()
                         <div class="mozzy-brand-logo-picker" data-mozzy-logo-picker data-mode="<?php echo esc_attr($mode); ?>">
                             <input type="hidden" id="mozzy-brand-logo-<?php echo esc_attr($mode); ?>" name="logo_<?php echo esc_attr($mode); ?>_id" value="<?php echo esc_attr((string) $settings['logo_'.$mode.'_id']); ?>" data-mozzy-logo-id>
                             <img src="<?php echo esc_url($logo_url); ?>" alt="" <?php if (! $logo_url) { ?>hidden<?php } ?> data-mozzy-logo-preview>
-                            <button type="button" class="button" data-mozzy-logo-select><?php esc_html_e('Choose logo', 'mozzy-assistance'); ?></button>
-                            <button type="button" class="button" data-mozzy-logo-remove <?php if (! $logo_url) { ?>hidden<?php } ?>><?php esc_html_e('Remove logo', 'mozzy-assistance'); ?></button>
-                            <?php if ($mode === 'light') : ?><button type="button" class="button" data-mozzy-logo-colors <?php if (! $logo_url) { ?>hidden<?php } ?>><?php esc_html_e('Use logo colors', 'mozzy-assistance'); ?></button><?php endif; ?>
+                            <button type="button" class="button" data-mozzy-logo-select data-choose-label="<?php echo esc_attr__('Choose logo', 'mozzy-assistance'); ?>" data-change-label="<?php echo esc_attr__('Change logo', 'mozzy-assistance'); ?>"><?php echo esc_html($logo_url ? __('Change logo', 'mozzy-assistance') : __('Choose logo', 'mozzy-assistance')); ?></button>
+                            <?php if ($mode === 'light') : ?><button type="button" class="button" data-mozzy-logo-colors <?php if (! $logo_url) { ?>hidden<?php } ?>><?php esc_html_e('Use logo colours', 'mozzy-assistance'); ?></button><?php endif; ?>
                         </div>
-                        <p class="description"><?php esc_html_e('Select an existing image or upload a new logo. If no logo is selected, the WordPress logo appears.', 'mozzy-assistance'); ?></p>
-                        <?php if ($mode === 'light') : ?><p class="description" data-mozzy-color-status role="status" aria-live="polite"><?php esc_html_e('Selecting a light mode logo fills in matching colors below. You can adjust them before saving.', 'mozzy-assistance'); ?></p><?php endif; ?>
+                        <p class="description"><?php esc_html_e('Select an image from the Media Library or upload one from your computer, then save Branding to update the admin bar.', 'mozzy-assistance'); ?></p>
+                        <?php if ($mode === 'light') : ?><p class="description" data-mozzy-color-status role="status" aria-live="polite"><?php esc_html_e('Selecting a light mode logo fills in matching colours below. You can adjust them before saving.', 'mozzy-assistance'); ?></p><?php endif; ?>
                     </td></tr>
                 <?php endforeach; ?>
-                <tr><th scope="row"><label for="mozzy-brand-primary"><?php esc_html_e('Primary color', 'mozzy-assistance'); ?></label></th><td>
+                <tr><th scope="row"><label for="mozzy-brand-primary"><?php esc_html_e('Primary colour', 'mozzy-assistance'); ?></label></th><td>
                     <input id="mozzy-brand-primary" name="primary" type="color" value="<?php echo esc_attr($settings['primary']); ?>">
                     <p class="description"><?php esc_html_e('Main buttons, links, and menu icons.', 'mozzy-assistance'); ?></p>
                 </td></tr>
-                <tr><th scope="row"><label for="mozzy-brand-secondary"><?php esc_html_e('Secondary color', 'mozzy-assistance'); ?></label></th><td>
+                <tr><th scope="row"><label for="mozzy-brand-secondary"><?php esc_html_e('Secondary colour', 'mozzy-assistance'); ?></label></th><td>
                     <input id="mozzy-brand-secondary" name="secondary" type="color" value="<?php echo esc_attr($settings['secondary']); ?>">
                     <p class="description"><?php esc_html_e('Hover and active accents.', 'mozzy-assistance'); ?></p>
                 </td></tr>
@@ -161,6 +161,7 @@ function mozzy_assistance_render_branding_page()
                     <label class="mozzy-setting-switch"><input type="checkbox" name="mode" value="dark" role="switch" <?php checked($settings['mode'], 'dark'); ?>><span class="mozzy-switch-track" aria-hidden="true"></span><span><?php esc_html_e('Dark mode', 'mozzy-assistance'); ?></span></label>
                     <p class="description"><?php esc_html_e('Switch off for light mode.', 'mozzy-assistance'); ?></p>
                 </td></tr>
+                <?php endif; ?>
             </table>
             <?php submit_button(__('Save Branding', 'mozzy-assistance')); ?>
         </form>
@@ -178,16 +179,26 @@ add_action('admin_post_mozzy_assistance_save_branding', function () {
     $logo_ids = [];
     foreach (['light', 'dark'] as $logo_mode) {
         $key = 'logo_'.$logo_mode.'_id';
-        $id = isset($_POST[$key]) && is_scalar($_POST[$key]) ? absint(wp_unslash($_POST[$key])) : 0;
+        if (! isset($_POST[$key])) {
+            $logo_ids[$key] = $previous[$key];
+            continue;
+        }
+        $id = is_scalar($_POST[$key]) ? absint(wp_unslash($_POST[$key])) : 0;
         $logo_ids[$key] = $id && wp_attachment_is_image($id) ? $id : 0;
     }
     $primary = isset($_POST['primary']) && is_string($_POST['primary']) ? sanitize_hex_color(wp_unslash($_POST['primary'])) : false;
     $secondary = isset($_POST['secondary']) && is_string($_POST['secondary']) ? sanitize_hex_color(wp_unslash($_POST['secondary'])) : false;
-    $mode = isset($_POST['mode']) && is_string($_POST['mode']) && sanitize_text_field(wp_unslash($_POST['mode'])) === 'dark' ? 'dark' : 'light';
+    $branding_fields_present = $previous['enabled'] === 'yes';
+    $mode = $branding_fields_present
+        ? (isset($_POST['mode']) && is_string($_POST['mode']) && sanitize_text_field(wp_unslash($_POST['mode'])) === 'dark' ? 'dark' : 'light')
+        : $previous['mode'];
+    $appearance_when_off = $branding_fields_present
+        ? (isset($_POST['appearance_when_off']) && is_string($_POST['appearance_when_off']) && sanitize_text_field(wp_unslash($_POST['appearance_when_off'])) === 'theme' ? 'theme' : 'wordpress')
+        : $previous['appearance_when_off'];
 
     update_option('mozzy_assistance_branding', [
         'enabled' => isset($_POST['enabled']) && is_string($_POST['enabled']) && sanitize_text_field(wp_unslash($_POST['enabled'])) === 'yes' ? 'yes' : 'no',
-        'appearance_when_off' => isset($_POST['appearance_when_off']) && is_string($_POST['appearance_when_off']) && sanitize_text_field(wp_unslash($_POST['appearance_when_off'])) === 'theme' ? 'theme' : 'wordpress',
+        'appearance_when_off' => $appearance_when_off,
         'logo_light_id' => $logo_ids['logo_light_id'],
         'logo_dark_id' => $logo_ids['logo_dark_id'],
         'primary' => $primary ?: $previous['primary'],

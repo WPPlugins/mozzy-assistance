@@ -460,7 +460,9 @@ body.wp-admin.mozzy-admin-theme .creative-dashboard-actions a span:last-child { 
   }
 
   body.wp-admin.mozzy-admin-theme #collapse-button {
-    background: var(--creative-brand);
+    animation: mozzy-collapse-handle-left 2.8s linear infinite;
+    background: linear-gradient(90deg, var(--creative-brand) 0%, color-mix(in srgb, var(--creative-brand) 78%, white) 34%, color-mix(in srgb, var(--creative-brand) 58%, white) 50%, color-mix(in srgb, var(--creative-brand) 78%, white) 66%, var(--creative-brand) 100%);
+    background-size: 250% 100%;
     border: 0;
     border-radius: 0;
     box-shadow: none;
@@ -471,7 +473,21 @@ body.wp-admin.mozzy-admin-theme .creative-dashboard-actions a span:last-child { 
   }
 
   body.wp-admin.mozzy-admin-theme #collapse-button:is(:hover, :focus-visible) {
-    background: var(--creative-brand-hover);
+    filter: brightness(1.15);
+  }
+
+  body.wp-admin.mozzy-admin-theme.folded #collapse-button {
+    animation-name: mozzy-collapse-handle-right;
+  }
+
+  @keyframes mozzy-collapse-handle-left {
+    from { background-position: 0% 50%; }
+    to { background-position: 100% 50%; }
+  }
+
+  @keyframes mozzy-collapse-handle-right {
+    from { background-position: 100% 50%; }
+    to { background-position: 0% 50%; }
   }
 
   body.wp-admin.mozzy-admin-theme #collapse-button .collapse-button-icon {
@@ -860,6 +876,7 @@ body.wp-admin.mozzy-admin-theme .creative-dashboard-actions a span:last-child { 
   body.wp-admin.mozzy-admin-theme.auto-fold #adminmenumain::after { width: 56px; }
 
   body.wp-admin.mozzy-admin-theme.auto-fold #collapse-menu { left: 52px; }
+  body.wp-admin.mozzy-admin-theme.auto-fold #collapse-button { animation-name: mozzy-collapse-handle-right; }
 
   body.wp-admin.mozzy-admin-theme.auto-fold #wpcontent,
   body.wp-admin.mozzy-admin-theme.auto-fold #wpfooter { margin-left: 56px; }
@@ -1086,7 +1103,166 @@ body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-mozzy-brand-logo img {
   object-fit: contain;
 }
 
+/* Keep the selected logo at the start even when a theme removes WordPress's logo item. */
+@media (min-width: 783px) {
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-root-default:has(> #wp-admin-bar-mozzy-brand-logo) {
+    align-items: center;
+    display: inline-flex;
+    vertical-align: top;
+  }
+
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-mozzy-brand-logo {
+    order: -1;
+  }
+}
+
+body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-root-default:has(> #wp-admin-bar-mozzy-brand-logo) > #wp-admin-bar-site-name {
+  display: none !important;
+}
+
+body.wp-admin.mozzy-admin-theme #wpadminbar .quicklinks:has(#wp-admin-bar-mozzy-brand-logo)::before {
+  content: none !important;
+  display: none !important;
+}
+
+@media (min-width: 783px) {
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-top-secondary > #wp-admin-bar-my-account {
+    margin: 0 8px 0 4px;
+  }
+
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-my-account > .ab-item {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-sizing: border-box;
+    color: var(--creative-ink) !important;
+    display: flex;
+    font-weight: 500;
+    gap: 6px;
+    height: 36px !important;
+    line-height: 36px;
+    padding: 0 6px 0 8px !important;
+  }
+
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-my-account:is(:hover, :focus-within) > .ab-item {
+    background: #eaf2f5;
+    color: var(--creative-brand) !important;
+  }
+
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-my-account > .ab-item .avatar {
+    border: 1px solid var(--creative-border);
+    border-radius: 50%;
+    box-sizing: border-box;
+    float: none;
+    height: 28px;
+    margin: 0;
+    width: 28px;
+  }
+
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-my-account > .ab-sub-wrapper {
+    background: var(--creative-surface);
+    border: 1px solid var(--creative-border);
+    border-radius: 7px;
+    box-shadow: 0 9px 22px rgb(24 50 68 / 14%);
+    box-sizing: border-box;
+    min-width: 208px;
+    overflow: hidden;
+    padding: 5px;
+    right: 0;
+    top: calc(100% - 1px);
+    width: 208px;
+  }
+
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-user-actions {
+    background: transparent;
+    padding: 0;
+  }
+
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-user-actions > li > .ab-item {
+    border-radius: 6px;
+    box-sizing: border-box;
+    color: var(--creative-ink);
+    height: auto;
+    line-height: 1.35;
+    min-width: 0;
+    padding: 7px 9px;
+  }
+
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-user-actions > li > .ab-item:is(:hover, :focus) {
+    background: #eaf2f5;
+    color: var(--creative-brand);
+  }
+
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-user-info > .ab-item {
+    align-items: center;
+    column-gap: 9px;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    min-height: 54px;
+  }
+
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-user-info,
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-logout {
+    margin: 0 !important;
+  }
+
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-user-info .avatar {
+    border-radius: 50%;
+    float: none;
+    grid-row: 1 / 3;
+    height: 36px;
+    margin: 0;
+    position: static;
+    width: 36px;
+  }
+
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-user-info .display-name {
+    line-height: 1.35;
+  }
+
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-user-info .display-name:not(.edit-profile) {
+    align-self: end;
+    color: var(--creative-ink);
+    font-size: 14px;
+    font-weight: 650;
+  }
+
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-user-info .edit-profile {
+    align-self: start;
+    color: var(--creative-muted);
+    font-size: 12px;
+  }
+
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-logout {
+    border-top: 1px solid var(--creative-border);
+    margin-top: 3px !important;
+    padding-top: 3px;
+  }
+
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-logout > .ab-item {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+  }
+
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-logout > .ab-item::before {
+    color: currentColor;
+    content: "\f14a";
+    display: inline-block;
+    float: none;
+    font-family: dashicons;
+    font-size: 18px;
+    height: 18px;
+    line-height: 18px;
+    margin: 0;
+    position: static;
+    width: 18px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  body.wp-admin.mozzy-admin-theme #collapse-button { animation: none; }
   body.wp-admin.mozzy-admin-theme #adminmenu .wp-submenu { transition: none; }
 
   body.wp-admin.mozzy-admin-theme :is(button, input[type="button"], input[type="submit"], input[type="reset"], a.button, a.page-title-action, a.add-new-h2, a[role="button"]):active {
