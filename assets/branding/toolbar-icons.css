@@ -1,0 +1,49 @@
+/* Keep toolbar glyphs, including plugin-owned icons, on the selected palette. */
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) {
+  --mozzy-toolbar-icon: var(--creative-brand);
+  --mozzy-toolbar-icon-hover: var(--creative-brand-hover);
+}
+
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar).mozzy-toolbar-profile-dark {
+  --mozzy-toolbar-icon: #d4d4d4;
+  --mozzy-toolbar-icon-hover: #ededed;
+}
+
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar .ab-top-menu > li > .ab-item .ab-icon::before,
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar .ab-top-menu > li > .ab-item > .dashicons,
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar .ab-top-menu > li > .ab-item::before {
+  color: var(--mozzy-toolbar-icon) !important;
+}
+
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar .ab-top-menu > li:is(:hover, :focus-within, .hover) > .ab-item .ab-icon::before,
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar .ab-top-menu > li:is(:hover, :focus-within, .hover) > .ab-item > .dashicons,
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar .ab-top-menu > li:is(:hover, :focus-within, .hover) > .ab-item::before {
+  color: var(--mozzy-toolbar-icon-hover) !important;
+}
+
+/* Yoast ships a white image for WordPress's dark toolbar. Use its SVG as a mask so the theme controls the colour. */
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar #wp-admin-bar-wpseo-menu #yoast-ab-icon {
+  background-color: var(--mozzy-toolbar-icon) !important;
+  background-image: none !important;
+  -webkit-mask-image: var(--yoast-svg-icon-yoast);
+  mask-image: var(--yoast-svg-icon-yoast);
+  -webkit-mask-position: center 6px;
+  mask-position: center 6px;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 20px;
+  mask-size: 20px;
+}
+
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar #wp-admin-bar-wpseo-menu:is(:hover, :focus-within, .hover) #yoast-ab-icon {
+  background-color: var(--mozzy-toolbar-icon-hover) !important;
+}
+
+@media (max-width: 782px) {
+  body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar #wp-admin-bar-wpseo-menu #yoast-ab-icon {
+    -webkit-mask-position: center 8px;
+    mask-position: center 8px;
+    -webkit-mask-size: 30px;
+    mask-size: 30px;
+  }
+}

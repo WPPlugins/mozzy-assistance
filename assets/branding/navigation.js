@@ -65,7 +65,25 @@
 
     var originalMenuLabels = new WeakMap();
 
+    function syncMenuIconMasks() {
+      if ( ! menu ) return;
+      menu.querySelectorAll( '.wp-menu-image' ).forEach( function ( icon ) {
+        var image = icon.classList.contains( 'svg' )
+          ? icon.style.backgroundImage || window.getComputedStyle( icon ).backgroundImage
+          : window.getComputedStyle( icon, '::before' ).backgroundImage;
+        if ( ! image || image === 'none' || image.indexOf( 'url(' ) !== 0 ) return;
+        // Preserve the source for WordPress SVG painting; the mask uses its alpha shape.
+        if ( icon.style.getPropertyValue( '--mozzy-menu-icon-mask' ) !== image ) {
+          icon.style.setProperty( '--mozzy-menu-icon-mask', image );
+        }
+        if ( ! icon.classList.contains( 'mozzy-menu-icon-mask' ) ) {
+          icon.classList.add( 'mozzy-menu-icon-mask' );
+        }
+      } );
+    }
+
     function updateMenuIndicators() {
+      syncMenuIconMasks();
       if ( ! menu ) {
         return;
       }
@@ -145,7 +163,7 @@
     if ( menu ) {
       new MutationObserver( updateMenuIndicators ).observe( menu, {
         attributes: true,
-        attributeFilter: [ 'class' ],
+        attributeFilter: [ 'class', 'style' ],
         characterData: true,
         childList: true,
         subtree: true
@@ -208,7 +226,7 @@
 
     var collapseItem = document.getElementById( 'collapse-menu' );
     if ( menu && collapseItem ) {
-      menu.insertBefore( collapseItem, menu.firstChild );
+      menu.appendChild( collapseItem );
     }
 
     if ( menuWrap && menu ) {
@@ -294,13 +312,21 @@
       }, true );
 
       function updateCollapseTooltip() {
-        collapseButton.title = collapseButton.getAttribute( 'aria-label' ) || 'Collapse menu';
+        var labelText = collapseButton.getAttribute( 'aria-expanded' ) === 'false' ? 'Expand Menu' : 'Collapse Menu';
+        if ( window.wp && window.wp.i18n ) {
+          labelText = window.wp.i18n.__( labelText, 'mozzy-assistance' );
+        }
+        var label = collapseButton.querySelector( '.collapse-button-label' );
+        if ( label ) {
+          label.textContent = labelText;
+        }
+        collapseButton.title = labelText;
       }
 
       updateCollapseTooltip();
       new MutationObserver( updateCollapseTooltip ).observe( collapseButton, {
         attributes: true,
-        attributeFilter: [ 'aria-label' ]
+        attributeFilter: [ 'aria-label', 'aria-expanded' ]
       } );
     }
   }

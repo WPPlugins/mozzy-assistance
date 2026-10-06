@@ -580,6 +580,7 @@ add_action('admin_post_mozzy_assistance_recovery_action', function () {
 
 function mozzy_assistance_recovery_render()
 {
+    if (!mozzy_assistance_access_allowed('owner')) return;
     $job = mozzy_assistance_recovery_job();
     $status = (array) get_option('mozzy_assistance_recovery_status', []);
     $catalog = (array) get_option('mozzy_assistance_remote_backup_catalog', []);

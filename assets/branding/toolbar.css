@@ -1,0 +1,161 @@
+/* The public site keeps its own styles; only the logged-in WordPress toolbar is branded. */
+body.mozzy-frontend-admin-bar {
+  --creative-ink: #183244;
+  --creative-muted: #5d6b75;
+  --creative-border: #dce4e8;
+  --creative-surface: #fff;
+  --creative-hover: #eaf2f5;
+  --creative-hover-ink: var(--creative-brand);
+  --creative-menu-divider: #e6ecef;
+}
+
+body.mozzy-frontend-admin-bar #wpadminbar {
+  background: var(--creative-surface);
+  border-bottom: 1px solid var(--creative-border);
+  box-sizing: border-box;
+  color: var(--creative-ink);
+}
+
+body.mozzy-frontend-admin-bar #wpadminbar .quicklinks .ab-top-menu > li > .ab-item,
+body.mozzy-frontend-admin-bar #wpadminbar .quicklinks .ab-top-menu > li > .ab-item .ab-label,
+body.mozzy-frontend-admin-bar #wpadminbar .quicklinks .ab-top-menu > li > .ab-item::before,
+body.mozzy-frontend-admin-bar #wpadminbar .quicklinks .ab-top-menu > li > .ab-item .ab-icon::before {
+  color: var(--creative-ink) !important;
+}
+
+body.mozzy-frontend-admin-bar #wpadminbar #adminbarsearch::before {
+  color: var(--creative-ink) !important;
+}
+
+body.mozzy-frontend-admin-bar #wpadminbar #wp-admin-bar-woocommerce-site-visibility-badge > .ab-item,
+body.mozzy-frontend-admin-bar #wpadminbar #wp-admin-bar-woocommerce-site-visibility-badge > .ab-item .ab-label {
+  color: #1f2b33 !important;
+}
+
+body.mozzy-frontend-admin-bar #wpadminbar .quicklinks .ab-top-menu > li:is(:hover, :focus-within, .hover) > .ab-item {
+  background: var(--creative-hover) !important;
+  color: var(--creative-hover-ink) !important;
+}
+
+body.mozzy-frontend-admin-bar #wpadminbar .quicklinks .ab-top-menu > li:is(:hover, :focus-within, .hover) > .ab-item .ab-label,
+body.mozzy-frontend-admin-bar #wpadminbar .quicklinks .ab-top-menu > li:is(:hover, :focus-within, .hover) > .ab-item :is(.ab-label, .ab-icon)::before,
+body.mozzy-frontend-admin-bar #wpadminbar .quicklinks .ab-top-menu > li:is(:hover, :focus-within, .hover) > .ab-item::before {
+  color: var(--creative-hover-ink) !important;
+}
+
+body.mozzy-frontend-admin-bar #wpadminbar .quicklinks .ab-top-menu > #wp-admin-bar-mozzy-brand-logo:is(:hover, :focus-within, .hover) > .ab-item {
+  background: transparent !important;
+  color: var(--creative-ink) !important;
+}
+
+body.mozzy-frontend-admin-bar #wpadminbar #wp-admin-bar-mozzy-brand-logo > .ab-item {
+  align-items: center;
+  display: flex;
+  padding: 0 12px;
+}
+
+body.mozzy-frontend-admin-bar #wpadminbar #wp-admin-bar-mozzy-brand-logo img {
+  display: block;
+  max-height: 36px;
+  max-width: 150px;
+  object-fit: contain;
+}
+
+body.mozzy-frontend-admin-bar #wpadminbar #wp-admin-bar-root-default:has(> #wp-admin-bar-mozzy-brand-logo) > #wp-admin-bar-site-name {
+  display: none !important;
+}
+
+body.mozzy-frontend-admin-bar #wpadminbar #wp-admin-bar-site-name > .ab-item::before {
+  display: none;
+}
+
+@media (min-width: 783px) {
+  html:has(> body.mozzy-frontend-admin-bar) {
+    --wp-admin--admin-bar--height: 56px;
+    margin-top: 56px !important;
+  }
+  body.mozzy-frontend-admin-bar #wpadminbar { height: 56px; }
+  body.mozzy-frontend-admin-bar #wpadminbar #wp-toolbar.quicklinks {
+    align-items: center;
+    display: flex;
+    height: 56px;
+  }
+  body.mozzy-frontend-admin-bar #wpadminbar #wp-admin-bar-root-default,
+  body.mozzy-frontend-admin-bar #wpadminbar #wp-admin-bar-top-secondary {
+    align-items: center;
+    display: flex;
+    height: 56px;
+  }
+  body.mozzy-frontend-admin-bar #wpadminbar #wp-admin-bar-root-default {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  body.mozzy-frontend-admin-bar #wpadminbar #wp-admin-bar-top-secondary {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+  body.mozzy-frontend-admin-bar #wpadminbar .quicklinks .ab-top-menu > li {
+    align-items: center;
+    display: flex;
+    height: 56px !important;
+    padding-block: 0 !important;
+  }
+  body.mozzy-frontend-admin-bar #wpadminbar .quicklinks .ab-top-menu > li > .ab-item {
+    align-items: center;
+    display: flex;
+    height: 100%;
+    line-height: 1.3;
+  }
+  body.mozzy-frontend-admin-bar #wpadminbar #wp-admin-bar-root-default:has(> #wp-admin-bar-mozzy-brand-logo) {
+    align-items: center;
+    display: inline-flex;
+    vertical-align: top;
+  }
+  body.mozzy-frontend-admin-bar #wpadminbar #wp-admin-bar-mozzy-brand-logo { order: -1; }
+
+}
+
+@media (max-width: 782px) {
+  body.mozzy-frontend-admin-bar #wpadminbar { height: 46px; }
+}
+
+/* Query Monitor colours its parent toolbar item when diagnostics are present. */
+body.mozzy-frontend-admin-bar #wpadminbar #wp-admin-bar-query-monitor {
+  background: transparent !important;
+}
+
+/* Query Monitor's notice and slow-query dropdown highlights follow Branding. */
+body.mozzy-frontend-admin-bar #wpadminbar #wp-admin-bar-query-monitor {
+  --qm-menu-notice-bg: color-mix(in srgb, var(--creative-brand) 10%, var(--creative-surface));
+  --qm-menu-notice-bg-hover: color-mix(in srgb, var(--creative-brand) 20%, var(--creative-surface));
+  --qm-menu-expensive-bg: var(--qm-menu-notice-bg);
+  --qm-menu-expensive-bg-hover: var(--qm-menu-notice-bg-hover);
+}
+body.mozzy-frontend-admin-bar #wpadminbar #wp-admin-bar-query-monitor .ab-submenu :is(.qm-strict, .qm-deprecated, .qm-notice, .qm-expensive) > a {
+  color: var(--creative-ink) !important;
+}
+body.mozzy-frontend-admin-bar #wpadminbar #wp-admin-bar-query-monitor .ab-submenu :is(.qm-strict, .qm-deprecated, .qm-notice, .qm-expensive) > a:is(:hover, :focus) {
+  background: var(--qm-menu-notice-bg-hover) !important;
+  color: var(--creative-brand) !important;
+}
+
+/* Primary-derived tones keep interaction colours consistent with Branding. */
+body.mozzy-frontend-admin-bar {
+  --creative-link-hover: color-mix(in srgb, var(--creative-brand) 80%, black);
+  --creative-focus: color-mix(in srgb, var(--creative-brand) 65%, var(--creative-surface));
+  --wp-admin-theme-color: var(--creative-brand);
+  --wp-admin-theme-color-darker-10: color-mix(in srgb, var(--creative-brand) 90%, black);
+  --wp-admin-theme-color-darker-20: var(--creative-link-hover);
+}
+body.mozzy-frontend-admin-bar #wpadminbar #wp-admin-bar-duplicate-post > .ab-item .ab-icon::before {
+  content: '' !important;
+  display: block;
+  width: 20px;
+  height: 20px;
+  background-color: var(--creative-brand);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'><path d='M18.9 4.3c0.6 0 1.1 0.5 1.1 1.1v13.6c0 0.6-0.5 1.1-1.1 1.1h-10.7c-0.6 0-1.1-0.5-1.1-1.1v-3.2h-6.1c-0.6 0-1.1-0.5-1.1-1.1v-7.5c0-0.6 0.3-1.4 0.8-1.8l4.6-4.6c0.4-0.4 1.2-0.8 1.8-0.8h4.6c0.6 0 1.1 0.5 1.1 1.1v3.7c0.4-0.3 1-0.4 1.4-0.4h4.6zM12.9 6.7l-3.3 3.3h3.3v-3.3zM5.7 2.4l-3.3 3.3h3.3v-3.3zM7.9 9.6l3.5-3.5v-4.6h-4.3v4.6c0 0.6-0.5 1.1-1.1 1.1h-4.6v7.1h5.7v-2.9c0-0.6 0.3-1.4 0.8-1.8zM18.6 18.6v-12.9h-4.3v4.6c0 0.6-0.5 1.1-1.1 1.1h-4.6v7.1h10z' fill='black'/></svg>") center / contain no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'><path d='M18.9 4.3c0.6 0 1.1 0.5 1.1 1.1v13.6c0 0.6-0.5 1.1-1.1 1.1h-10.7c-0.6 0-1.1-0.5-1.1-1.1v-3.2h-6.1c-0.6 0-1.1-0.5-1.1-1.1v-7.5c0-0.6 0.3-1.4 0.8-1.8l4.6-4.6c0.4-0.4 1.2-0.8 1.8-0.8h4.6c0.6 0 1.1 0.5 1.1 1.1v3.7c0.4-0.3 1-0.4 1.4-0.4h4.6zM12.9 6.7l-3.3 3.3h3.3v-3.3zM5.7 2.4l-3.3 3.3h3.3v-3.3zM7.9 9.6l3.5-3.5v-4.6h-4.3v4.6c0 0.6-0.5 1.1-1.1 1.1h-4.6v7.1h5.7v-2.9c0-0.6 0.3-1.4 0.8-1.8zM18.6 18.6v-12.9h-4.3v4.6c0 0.6-0.5 1.1-1.1 1.1h-4.6v7.1h10z' fill='black'/></svg>") center / contain no-repeat;
+}
+body.mozzy-frontend-admin-bar #wpadminbar #wp-admin-bar-duplicate-post:is(:hover, :focus-within, .hover) > .ab-item .ab-icon::before {
+  background-color: var(--creative-link-hover);
+}

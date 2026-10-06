@@ -1,0 +1,9 @@
+body.mozzy-frontend-admin-bar {
+  --creative-ink: #ededed;
+  --creative-muted: #ababab;
+  --creative-border: #404040;
+  --creative-surface: #2b2b2b;
+  --creative-hover: #3c3c3c;
+  --creative-hover-ink: var(--creative-ink);
+  --creative-menu-divider: #404040;
+}

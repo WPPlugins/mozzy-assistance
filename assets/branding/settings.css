@@ -1,11 +1,224 @@
+.mozzy-branding-settings .mozzy-branding-section { border-top: 1px solid var(--creative-border, #dce4e8); padding: 26px 0 12px; }
+.mozzy-branding-settings .mozzy-branding-section:first-of-type { margin-top: 24px; }
+.mozzy-branding-settings .mozzy-branding-section > h2 { color: var(--creative-ink, #183244); font-size: 17px; margin: 0 0 16px; }
+.mozzy-branding-settings .mozzy-branding-section .form-table { margin-top: 0; }
+.mozzy-branding-settings .mozzy-branding-section .form-table th { padding-top: 16px; width: 200px; }
+.mozzy-branding-settings .mozzy-branding-section .form-table td { padding-top: 12px; padding-bottom: 16px; }
+.mozzy-branding-settings .mozzy-branding-section .description { max-width: 680px; }
 .mozzy-branding-settings .mozzy-brand-logo-picker img {
+  border-radius: 4px;
   display: block;
   max-width: 180px;
   max-height: 48px;
   object-fit: contain;
+  overflow: hidden;
   margin: 0 0 10px;
 }
 .mozzy-branding-settings .mozzy-brand-logo-picker [hidden] { display: none; }
+.mozzy-branding-settings .mozzy-brand-logo-picker:is([data-mode="light"], [data-mode="dark"]) img {
+  box-sizing: content-box;
+  padding: 10px;
+}
+.mozzy-branding-settings .mozzy-brand-logo-picker[data-mode="light"] img { background: #fff; }
+.mozzy-branding-settings .mozzy-brand-logo-picker[data-mode="dark"] img { background: #2b2b2b; }
+.mozzy-branding-settings .mozzy-brand-favicon-picker img { height: 48px; max-height: 48px; max-width: 48px; object-fit: contain; width: 48px; }
+.mozzy-branding-settings .mozzy-address-fields {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  max-width: 760px;
+}
+.mozzy-branding-settings .mozzy-address-fields > label { display: grid; font-size: 13px; gap: 6px; min-width: 0; }
+.mozzy-branding-settings .mozzy-address-street { grid-column: span 4; }
+.mozzy-branding-settings .mozzy-address-type,
+.mozzy-branding-settings .mozzy-address-state { grid-column: span 2; }
+.mozzy-branding-settings .mozzy-address-suburb { grid-column: span 3; }
+.mozzy-branding-settings .mozzy-address-fields :is(input[type="text"], select) { box-sizing: border-box; margin: 0; max-width: none; width: 100%; }
+.mozzy-branding-settings .mozzy-address-verification { grid-column: 1 / -1; align-items: center; display: flex; flex-wrap: wrap; gap: 12px; }
+.mozzy-branding-settings [data-mozzy-address-status] { color: var(--creative-muted, #5d6b75); font-size: 12px; }
+body.wp-admin.wp-core-ui .mozzy-branding-settings button.button[data-mozzy-address-verify].is-verified {
+  background: #e4f3e9;
+  border-color: #a6cfb5;
+  color: #24633b;
+}
+body.wp-admin.wp-core-ui .mozzy-branding-settings button.button[data-mozzy-address-verify].is-verified:is(:hover, :focus) {
+  background: #d5ecde;
+  border-color: #6fa484;
+  color: #194c2c;
+}
+.mozzy-branding-settings .mozzy-address-dialog {
+  background: var(--creative-surface, #fff);
+  border: 1px solid var(--creative-border, #dce4e8);
+  border-radius: 14px;
+  box-shadow: 0 24px 80px rgb(12 31 44 / 25%);
+  box-sizing: border-box;
+  color: var(--creative-ink, #183244);
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  padding: 24px;
+  width: min(760px, calc(100vw - 40px));
+}
+.mozzy-branding-settings .mozzy-address-dialog::backdrop { background: rgb(12 31 44 / 45%); backdrop-filter: blur(4px); }
+.mozzy-branding-settings .mozzy-address-dialog-heading { align-items: center; display: flex; gap: 16px; justify-content: flex-end; }
+.mozzy-branding-settings .mozzy-address-dialog-heading h2 { font-size: 20px; margin: 0; }
+.mozzy-branding-settings .mozzy-address-dialog-heading button { background: transparent; border: 2px solid transparent; border-radius: 6px; color: inherit; cursor: pointer; font-size: 24px; height: 34px; padding: 0; width: 34px; }
+.mozzy-branding-settings .mozzy-address-dialog-heading button:focus-visible { border-color: var(--creative-brand, #064b67); outline: none; }
+.mozzy-branding-settings .mozzy-address-dialog iframe { border: 1px solid var(--creative-border, #dce4e8); border-radius: 8px; box-sizing: border-box; display: block; height: 360px; width: 100%; }
+.mozzy-branding-settings .mozzy-address-dialog-footer { align-items: center; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; margin-top: 20px; }
+.mozzy-branding-settings .mozzy-address-dialog-footer > div { display: flex; gap: 10px; }
+@media (max-width: 782px) {
+  .mozzy-branding-settings .mozzy-address-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mozzy-branding-settings .mozzy-address-fields > label { grid-column: span 1; }
+  .mozzy-branding-settings .mozzy-address-fields > .mozzy-address-street { grid-column: 1 / -1; }
+}
+.mozzy-branding-settings .mozzy-login-background-carousel {
+  container-type: inline-size;
+  max-width: 1100px;
+  min-width: 0;
+  width: 100%;
+}
+.mozzy-branding-settings .mozzy-login-background-controls {
+  align-items: center;
+  color: var(--creative-muted, #5d6b75);
+  display: flex;
+  font-size: 12px;
+  justify-content: space-between;
+  margin: 0 4px 8px;
+}
+.mozzy-branding-settings .mozzy-login-background-controls > div { display: flex; gap: 8px; }
+.mozzy-branding-settings .mozzy-login-background-controls button {
+  align-items: center;
+  background: var(--creative-surface, #fff);
+  border: 2px solid var(--creative-border, #dce4e8);
+  border-radius: 8px;
+  color: var(--creative-brand, #064b67);
+  cursor: pointer;
+  display: inline-flex;
+  height: 36px;
+  justify-content: center;
+  padding: 0;
+  width: 36px;
+}
+.mozzy-branding-settings .mozzy-login-background-controls button:hover:not(:disabled),
+.mozzy-branding-settings .mozzy-login-background-controls button:focus-visible {
+  border-color: var(--creative-brand, #064b67);
+  outline: none;
+}
+.mozzy-branding-settings .mozzy-login-background-controls button:disabled { cursor: default; opacity: .35; }
+.mozzy-branding-settings .mozzy-login-background-controls svg { height: 18px; width: 18px; }
+.mozzy-branding-settings .mozzy-login-background-options {
+  --creative-canvas: #f4f7f8;
+  border: 0;
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 5px 4px 14px;
+  position: relative;
+  scrollbar-width: none;
+  scroll-padding-inline: 4px;
+  scroll-snap-type: x proximity;
+}
+.mozzy-branding-settings .mozzy-login-background-options::-webkit-scrollbar { display: none; }
+.mozzy-branding-settings .mozzy-login-background-options-dark { --creative-canvas: #202020; }
+.mozzy-branding-settings .mozzy-login-background-option {
+  background: var(--creative-surface, #fff);
+  border: 2px solid var(--creative-border, #dce4e8);
+  border-radius: 12px;
+  box-sizing: border-box;
+  color: var(--creative-ink, #183244);
+  cursor: pointer;
+  display: block;
+  flex: 0 0 min(220px, 82cqw);
+  min-width: 0;
+  overflow: hidden;
+  padding: 7px 7px 12px;
+  position: relative;
+  scroll-snap-align: start;
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.mozzy-branding-settings .mozzy-login-background-option:hover { transform: translateY(-2px); }
+.mozzy-branding-settings .mozzy-login-background-option:has(input:checked) {
+  border-color: var(--creative-brand, #064b67);
+  box-shadow: 0 0 0 1px var(--creative-brand, #064b67), 0 8px 22px rgb(6 75 103 / 10%);
+}
+.mozzy-branding-settings .mozzy-login-background-option:focus-within {
+  border-color: var(--creative-brand, #064b67);
+  box-shadow: 0 0 0 2px var(--creative-brand, #064b67);
+  outline: none;
+}
+.mozzy-branding-settings .mozzy-login-background-option input {
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  overflow: hidden;
+  position: absolute;
+  width: 1px;
+}
+.mozzy-branding-settings .mozzy-login-background-tick {
+  align-items: center;
+  background: var(--creative-brand, #064b67);
+  border-radius: 50%;
+  color: #fff;
+  display: flex;
+  height: 26px;
+  justify-content: center;
+  opacity: 0;
+  position: absolute;
+  right: 15px;
+  top: 15px;
+  width: 26px;
+  z-index: 2;
+}
+.mozzy-branding-settings .mozzy-login-background-option input:checked + .mozzy-login-background-tick { opacity: 1; }
+.mozzy-branding-settings .mozzy-login-background-tick svg { height: 18px; width: 18px; }
+.mozzy-branding-settings .mozzy-login-background-preview {
+  align-items: center;
+  aspect-ratio: 16 / 10;
+  background-color: var(--creative-canvas);
+  border-radius: 7px;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+}
+.mozzy-branding-settings .mozzy-login-background-preview video {
+  display: block;
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  mix-blend-mode: luminosity;
+  opacity: .65;
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+}
+.mozzy-branding-settings .mozzy-login-background-option-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 12px 5px 3px;
+}
+.mozzy-branding-settings .mozzy-login-background-option-description {
+  color: var(--creative-muted, #5d6b75);
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 0 5px;
+}
+body.wp-admin.mozzy-admin-theme .mozzy-branding-settings .mozzy-brand-logo-picker .button {
+  border: 2px solid var(--creative-border);
+}
+body.wp-admin.mozzy-admin-theme .mozzy-branding-settings .mozzy-brand-logo-picker .button:focus-visible {
+  border-color: var(--creative-brand);
+  box-shadow: none;
+  outline: none;
+}
 .mozzy-branding-settings .mozzy-setting-switch,
 .mozzy-tuner-settings .mozzy-setting-switch {
   align-items: center;
@@ -50,11 +263,12 @@
   width: 18px;
 }
 .mozzy-branding-settings .mozzy-setting-switch input:checked + .mozzy-switch-track,
-.mozzy-tuner-settings .mozzy-setting-switch input:checked + .mozzy-switch-track { background: #2271b1; }
+.mozzy-tuner-settings .mozzy-setting-switch input:checked + .mozzy-switch-track { background: var(--creative-brand, #2271b1); }
 .mozzy-branding-settings .mozzy-setting-switch input:checked + .mozzy-switch-track::before,
 .mozzy-tuner-settings .mozzy-setting-switch input:checked + .mozzy-switch-track::before { transform: translateX(20px); }
 .mozzy-branding-settings .mozzy-setting-switch input:focus-visible + .mozzy-switch-track,
-.mozzy-tuner-settings .mozzy-setting-switch input:focus-visible + .mozzy-switch-track { outline: 2px solid #2271b1; outline-offset: 2px; }
+.mozzy-tuner-settings .mozzy-setting-switch input:focus-visible + .mozzy-switch-track { outline: 2px solid var(--creative-brand, #2271b1); outline-offset: 2px; }
+.mozzy-branding-settings .notice { border-left-width: 1px; }
 .mozzy-branding-settings .mozzy-branding-toast { transition: opacity .25s ease; }
 .mozzy-branding-settings .mozzy-branding-toast.is-leaving { opacity: 0; }
 .mozzy-tuner-settings .mozzy-tuner-audit { border-top: 1px solid #d5dee4; margin-top: 28px; max-width: 980px; padding-top: 20px; }
@@ -100,3 +314,73 @@
   .mozzy-tuner-settings .mozzy-switch-track::before,
   .mozzy-branding-settings .mozzy-branding-toast { transition: none; }
 }
+
+.mozzy-branding-settings .mozzy-login-background-option > label { cursor: pointer; display: block; }
+.mozzy-branding-settings button.mozzy-login-background-preview { border: 0; cursor: zoom-in; padding: 0; }
+.mozzy-branding-settings button.mozzy-login-background-preview:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--creative-brand, #064b67); }
+.mozzy-branding-settings .mozzy-background-dialog {
+  background: var(--creative-surface, #fff);
+  border: 1px solid var(--creative-border, #dce4e8);
+  border-radius: 14px;
+  box-sizing: border-box;
+  color: var(--creative-ink, #183244);
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  padding: 20px;
+  width: min(1200px, calc(100vw - 40px));
+  --creative-canvas: #f4f7f8;
+}
+.mozzy-branding-settings .mozzy-background-dialog.mozzy-login-dark { --creative-canvas: #202020; }
+.mozzy-branding-settings .mozzy-background-dialog::backdrop { background: rgb(12 31 44 / 55%); backdrop-filter: blur(5px); }
+.mozzy-branding-settings .mozzy-background-dialog-heading,
+.mozzy-branding-settings .mozzy-background-dialog-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.mozzy-branding-settings .mozzy-background-dialog-heading { margin-bottom: 16px; }
+.mozzy-branding-settings .mozzy-background-dialog-heading h2 { font-size: 18px; margin: 0; }
+.mozzy-branding-settings [data-mozzy-background-close] { background: transparent; border: 1px solid transparent; border-radius: 6px; color: inherit; cursor: pointer; font-size: 24px; height: 36px; width: 36px; }
+.mozzy-branding-settings [data-mozzy-background-close]:is(:hover, :focus-visible) { background: var(--creative-canvas); border-color: var(--creative-border, #dce4e8); outline: none; }
+.mozzy-branding-settings .mozzy-background-stage { border: 1px solid var(--creative-border, #dce4e8); border-radius: 9px; height: min(65vh, 700px); min-height: 220px; overflow: hidden; position: relative; }
+.mozzy-branding-settings .mozzy-background-dialog .mozzy-background-stage .mozzy-login-background-live { position: absolute; }
+.mozzy-branding-settings .mozzy-background-dialog .mozzy-background-stage .mozzy-login-background-live.is-paused::before { animation-play-state: paused; }
+.mozzy-branding-settings .mozzy-background-dialog-footer { margin-top: 16px; flex-wrap: wrap; }
+
+.mozzy-branding-settings .mozzy-branding-header {
+  align-items: center;
+  background: var(--creative-canvas, #f0f0f1);
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  padding: 16px 0;
+  position: sticky;
+  top: 32px;
+  z-index: 30;
+}
+body.mozzy-admin-theme .mozzy-branding-settings .mozzy-branding-header { top: 56px; }
+.mozzy-branding-settings .mozzy-branding-header h1 { margin: 0; padding: 0; }
+body.wp-admin.wp-core-ui .mozzy-branding-settings .mozzy-branding-save {
+  align-items: center;
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 9px;
+  justify-content: center;
+  min-height: 40px;
+  min-width: 132px;
+}
+.mozzy-branding-settings .mozzy-save-spinner { display: none; height: 13px; width: 13px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: mozzy-save-spin .75s linear infinite; }
+.mozzy-branding-settings .is-saving .mozzy-save-spinner { display: inline-block; }
+body.wp-admin.wp-core-ui .mozzy-branding-settings .mozzy-branding-save.is-saving { background: var(--creative-brand, #064b67); border-color: var(--creative-brand, #064b67); color: #fff; cursor: wait; opacity: .85; }
+@keyframes mozzy-save-spin { to { transform: rotate(360deg); } }
+@media (max-width: 782px) { body.wp-admin .mozzy-branding-settings .mozzy-branding-header { top: 46px; } }
+@media (max-width: 600px) { body.wp-admin .mozzy-branding-settings .mozzy-branding-header { gap: 12px; top: 0; } .mozzy-branding-settings .mozzy-branding-header h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { .mozzy-branding-settings .mozzy-save-spinner { animation-duration: 1.5s; } }
+
+.mozzy-branding-settings [data-mozzy-logo-colors][hidden],
+.mozzy-branding-settings [data-mozzy-color-status][hidden] { display: none; }
+
+
+.mozzy-branding-settings .mozzy-display-mode { background: var(--creative-surface, #fff); border: 1px solid var(--creative-border, #dce4e8); border-radius: 9px; display: inline-flex; gap: 4px; margin: 0; padding: 4px; }
+body.wp-admin .mozzy-branding-settings .form-table .mozzy-display-mode label { cursor: pointer; margin: 0 !important; position: relative; }
+.mozzy-branding-settings .mozzy-display-mode input { height: 1px; opacity: 0; position: absolute; width: 1px; }
+.mozzy-branding-settings .mozzy-display-mode span { border: 2px solid transparent; border-radius: 6px; box-sizing: border-box; color: var(--creative-muted, #5d6b75); display: block; font-size: 13px; min-width: 84px; padding: 7px 18px; text-align: center; }
+.mozzy-branding-settings .mozzy-display-mode input:checked + span { background: var(--creative-brand, #064b67); color: #fff; }
+.mozzy-branding-settings .mozzy-display-mode input:focus-visible + span { border-color: var(--creative-brand-hover, #086484); }
+.mozzy-branding-settings .mozzy-display-mode label:hover input:not(:checked) + span { background: var(--creative-canvas, #f4f7f8); color: var(--creative-ink, #183244); }

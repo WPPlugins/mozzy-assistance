@@ -1,0 +1,50 @@
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) .mozzy-logout-cells {
+  --mozzy-logout-canvas: var(--creative-canvas, #f4f7f8);
+  background: transparent;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: auto;
+  position: fixed;
+  transition: background-color .16s ease-out;
+  z-index: 2147483647;
+}
+
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar).mozzy-toolbar-profile-dark .mozzy-logout-cells {
+  --mozzy-logout-canvas: #202020;
+}
+
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) .mozzy-logout-cells.mozzy-logout-covered {
+  background: var(--mozzy-logout-canvas);
+}
+
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) .mozzy-logout-cell {
+  -webkit-backdrop-filter: blur(0px) saturate(1);
+  backdrop-filter: blur(0px) saturate(1);
+  background: color-mix(in srgb, var(--mozzy-logout-canvas) 70%, transparent);
+  clip-path: polygon(100% 50%, 75% 100%, 25% 100%, 0 50%, 25% 0, 75% 0);
+  height: 121.25px;
+  opacity: 0;
+  position: absolute;
+  width: 140px;
+}
+
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) .mozzy-logout-cell:nth-child(3n) {
+  background: color-mix(in srgb, var(--mozzy-logout-canvas) 82%, transparent);
+}
+
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) .mozzy-logout-cell svg {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) .mozzy-logout-cell polygon {
+  fill: none;
+  stroke: var(--creative-brand, #064b67);
+  stroke-opacity: .25;
+  stroke-width: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) .mozzy-logout-cells { display: none; }
+}

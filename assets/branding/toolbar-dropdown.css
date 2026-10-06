@@ -1,0 +1,39 @@
+/* The same dropdown treatment is used in wp-admin and on the public site. */
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) {
+  --mozzy-toolbar-menu-hover: #eaf2f5;
+  --mozzy-toolbar-menu-hover-ink: var(--creative-brand);
+}
+
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar).mozzy-toolbar-profile-dark {
+  --mozzy-toolbar-menu-hover: #3c3c3c;
+  --mozzy-toolbar-menu-hover-ink: var(--creative-ink);
+}
+
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar .menupop .ab-sub-wrapper,
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar .shortlink-input {
+  background: var(--creative-surface) !important;
+  border: 1px solid var(--creative-border);
+  box-shadow: 0 9px 22px rgb(24 50 68 / 14%);
+}
+
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar .ab-top-menu > li > .ab-sub-wrapper {
+  top: 100%;
+}
+
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar .quicklinks .menupop ul li > .ab-item,
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar .quicklinks .menupop ul li > .ab-item strong {
+  color: var(--creative-ink) !important;
+}
+
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar .quicklinks .menupop ul li:is(:hover, :focus-within, .hover) > .ab-item {
+  background: var(--mozzy-toolbar-menu-hover) !important;
+  color: var(--mozzy-toolbar-menu-hover-ink) !important;
+}
+
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar .ab-submenu {
+  padding: 5px;
+}
+
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar .ab-submenu li > .ab-item {
+  border-radius: 4px;
+}

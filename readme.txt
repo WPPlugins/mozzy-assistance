@@ -4,7 +4,7 @@ Tags: monitoring, backup, google drive, health check, wordpress maintenance
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.2.20
+Stable tag: 3.2.119
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,11 +13,11 @@ Connect WordPress to Mozzy for monitoring and protected local, Google Drive, Bac
 == Description ==
 
 Mozzy Assistance connects a WordPress website to the Mozzy monitoring service.
-Mozzy > Branding optionally applies an admin-only dashboard theme. Administrators
-can select separate light and dark admin bar logos, primary and secondary colours,
-and switch between light and dark mode.
-Turning it off restores the regular WordPress admin styling supplied by other
-active themes and plugins. The public website and login page are not changed.
+Mozzy > Branding optionally applies a dashboard theme and styles the toolbar for logged-in frontend visitors. Administrators
+can select separate light and dark admin bar logos, an agency favicon for login and
+wp-admin tabs, primary and secondary colours, and light or dark mode. Branding
+also styles the login page and can show optional agency services and contact details in accordions below the login card.
+Turning it off restores WordPress admin styling. Public site content and its favicon are not changed.
 Mozzy > Tuner offers optional controls for post and page comments, emoji assets,
 legacy head tags, and future revision counts. These settings start off and can
 be reversed without deleting comments or existing revisions.
@@ -233,6 +233,232 @@ and securely retain every recovery-key file, including older keys kept after a
 rotation. Importing the matching key makes its encrypted archives restorable.
 
 == Changelog ==
+
+= 3.2.119 =
+* Refine agency branding across WordPress admin screens, editors, notices, navigation, and the admin toolbar.
+* Clarify plan access, account branding reset, upgrade offers, and subscription copy on the Overview screen.
+
+= 3.2.94 =
+* Apply and acknowledge agency branding when Mozzy wakes a connected site after publishing, using the existing signed connector request.
+
+= 3.2.93 =
+* Match the selected sidebar pointer to the dark sidebar and the unselected flyout pointer to its link text.
+
+= 3.2.92 =
+* Complete dark styling for classic post and page editing, Yoast, category tabs, media controls, Fonts, file editors, themes, and plugin directory screens.
+* Match dark-mode selection controls and sidebar pointers to agency branding, and replace focus outlines on links and buttons with state changes.
+
+= 3.2.91 =
+* Refine dark mode across WordPress and WooCommerce admin screens, including Mozzy Backups and Access tables and WooCommerce Payments.
+
+= 3.2.90 =
+* Replace remaining pale borders and dividers across WordPress lists, editors, Menus, Dashboard widgets, and installed plugin settings in dark mode.
+
+= 3.2.89 =
+* Match the active sidebar pointer and Dashboard panel borders to dark admin branding.
+
+= 3.2.88 =
+* Expand dark admin branding across WordPress core tables, Dashboard panels, Themes, and common plugin interfaces.
+
+= 3.2.87 =
+* Match the connected Overview dashboard to dark admin branding, including readable cards, links, status pills, and details.
+
+= 3.2.86 =
+* Receive versioned agency login and admin branding from selected Mozzy projects on the authenticated heartbeat.
+* Keep project overrides and unrelated WordPress settings, reuse validated image uploads, and show the managing agency and last sync in Branding.
+
+= 3.2.85 =
+* Add owner-managed section access for selected administrators and enforce Mozzy action permissions.
+
+= 3.2.84 =
+* Exclude Mozzy Assistance from the Plugin File Editor plugin selector.
+
+= 3.2.83 =
+* Hide the profile Administration Color Scheme picker while admin branding is enabled.
+
+= 3.2.82 =
+* Add a compact session login dialog with a honeycomb glass overlay and cross-tab session checks.
+
+= 3.2.80 =
+* Round and clip agency favicon previews to match logo previews.
+
+= 3.2.79 =
+* Use a single Change favicon button after selecting an agency favicon.
+
+= 3.2.78 =
+* Align Colours from logo with the other branding settings labels.
+
+= 3.2.77 =
+* Keep Display mode switcher spacing even by removing inherited label margins.
+
+= 3.2.76 =
+* Add padded white and charcoal backgrounds to light and dark logo previews.
+
+= 3.2.75 =
+* Colour login notices by status, add icons and dismiss controls, and keep warnings/errors visible until dismissed.
+
+= 3.2.74 =
+* Use neutral charcoal and grey for dark mode surfaces, toolbar menus, login, and animation previews.
+
+= 3.2.73 =
+* Replace the Dark mode switch with an explicit Light / Dark Display mode selector.
+
+= 3.2.72 =
+* Label logo colour matching clearly as Colours from logo and Match logo colours.
+
+= 3.2.71 =
+* Simplify logo labels and move Use logo colours into Colours & appearance.
+
+= 3.2.70 =
+* Keep Save Branding beside the page title while scrolling and show Saving with a spinner during submission.
+
+= 3.2.69 =
+* Replace Studio Light with Soft Spotlight: a diffused, gently tinted 14-second loop on login and all previews.
+
+= 3.2.68 =
+* Clear thumbnail focus when closing the login background preview.
+
+= 3.2.67 =
+* Make Aurora drift and Studio Light sweeps more visible on login, live previews, and thumbnail videos.
+
+= 3.2.66 =
+* Add large live login background previews with play/pause and a selection action.
+
+= 3.2.65 =
+* Group Branding settings into sections, simplify labels, and give Mozzy admin styles priority over queued theme and plugin styles.
+
+= 3.2.64 =
+* Simplify agency address settings and show map confirmation on a green Address verified! button.
+
+= 3.2.63 =
+* Split the agency address into street, street type, suburb, post code and state, preserving existing addresses. Add a map popup for owner confirmation and reset confirmation when details change. Use standard Apple Maps links and omit unit numbers from directions searches.
+
+= 3.2.62 =
+* Make the desktop login contact address a directions link: open the native Maps app on macOS, or Google Maps in a browser tab on Windows and Linux. Keep the existing map buttons on tablet and mobile.
+
+= 3.2.61 =
+* Browse animated login background previews in a horizontal carousel with arrows, touch scrolling, and a tick on the selected card.
+
+= 3.2.60 =
+* Derive login background patterns and gradient washes from both branding colours, with softer light-mode tints and brighter dark-mode tints. Update thumbnail tinting as colour inputs change.
+
+= 3.2.59 =
+* Increase login background motion speed by approximately 20% while keeping continuous linear loops.
+
+= 3.2.58 =
+* Render login backgrounds as continuous CSS motion to avoid video restart hitches. Keep WebM hover previews in Branding.
+
+= 3.2.57 =
+* Use matching light and dark WebM loops for login backgrounds and thumbnail previews. Previews play on hover or keyboard focus; the selected login background starts automatically and loops.
+
+= 3.2.56 =
+* Add five selectable animated login backgrounds with hover and keyboard previews in Branding. Drifting Dots now move horizontally, and reduced-motion preferences pause all patterns.
+
+= 3.2.55 =
+* Add a small vertical separator after Client access in the login card header.
+
+= 3.2.54 =
+* Show the login accordion hover background only while a panel is closed.
+
+= 3.2.53 =
+* Add a subtle grey hover to login accordion headings and smoothly close one panel before opening the other.
+
+= 3.2.52 =
+* Replace the login card's return-home chevron with a left arrow and align it 20px from the top and left card edges.
+
+= 3.2.51 =
+* Add icons to the agency accordions and contact links, move password recovery below the password field, and replace the home button with a back-angle link in the login card.
+
+= 3.2.50 =
+* Smooth the opening and closing of the agency information accordions on the login page.
+
+= 3.2.49 =
+* Refine the hexagon outlines in the login and logout transitions with a slightly lighter stroke.
+
+= 3.2.48 =
+* Animate sign-out from the browser edges toward the centre with frosted-glass hexagons before opening the login page.
+
+= 3.2.47 =
+* Reveal the dashboard only after the glass honeycomb fills the browser, then unblur and fade the hexagons away as the dashboard fades in.
+
+= 3.2.46 =
+* Place the agency logo on the left and Client access on the right inside the login form card, with a subtle divider below its header.
+
+= 3.2.45 =
+* Start the login-to-admin transition with one centered glass hexagon, grow the blurred honeycomb across the dashboard, then clear it from the center outward.
+
+= 3.2.44 =
+* Replace the creative partner label with Client access beside the logo and left-align the login header.
+
+= 3.2.43 =
+* Replace the solid login-to-admin reveal with a full-screen, frosted-glass honeycomb that clears from the centre outward, inspired by the FireTail map transition.
+
+= 3.2.42 =
+* Align the agency logo and “Your creative partner” on one row above Client access on the centered login page.
+
+= 3.2.41 =
+* Center the branded login and logo, place the creative partner label above Client access, and move agency services and contact details into compact accordions below the login card.
+
+= 3.2.40 =
+* Show “Logging now..” after submitting the branded login form, then reveal the first backend page with a brief centre-out honeycomb animation.
+* Skip the reveal for reduced-motion visitors and on later admin navigation.
+
+= 3.2.39 =
+* Use border-based keyboard focus styling on the branded login page and Branding image picker buttons instead of an outer outline.
+
+= 3.2.38 =
+* Add an agency favicon picker in Branding settings for login and wp-admin tabs, without changing the public site icon.
+
+= 3.2.37 =
+* Show Google Maps and Apple Maps direction buttons on tablet and mobile login layouts only.
+
+= 3.2.36 =
+* Give the client sign-in card more space and a full-width primary button while softening the agency panel.
+
+= 3.2.35 =
+* Simplify the client login heading, dismiss logged-out notices after four seconds, and style the password and home links as compact buttons.
+
+= 3.2.34 =
+* Add a gently drifting dot-grid background to the branded login page, inspired by the managing agency's homepage, with reduced-motion support.
+
+= 3.2.33 =
+* Present the managing agency beside client login with services, contact details, website, and address-based Google and Apple Maps directions.
+* Refine the login layout and remove thick left-edge notice styling.
+
+= 3.2.32 =
+* Add a responsive two-column login page with owner-managed services and contact details in Branding settings.
+
+= 3.2.31 =
+* Show login logos no larger than their uploaded resolution and add a reduced-motion-aware ambient background.
+
+= 3.2.30 =
+* Colour plugin-owned admin-bar icons from the selected theme on admin and frontend pages.
+
+= 3.2.29 =
+* Keep the sidebar collapse handle above the scroll fades while preserving the scrolling cues.
+
+= 3.2.28 =
+* Match all wp-admin toolbar dropdowns to the frontend toolbar in light and dark modes.
+
+= 3.2.27 =
+* Match the WordPress dashboard welcome panel and login screen to the selected Mozzy admin theme and logo.
+
+= 3.2.26 =
+* Use one shared profile menu style for the WordPress admin and frontend toolbar.
+
+= 3.2.25 =
+* Give the frontend profile menu a compact account card and add space between the greeting and avatar.
+
+= 3.2.24 =
+* Place frontend toolbar dropdowns directly below their parent links.
+
+= 3.2.23 =
+* Centre frontend toolbar links, improve menu contrast in light and dark modes, and keep the uploaded logo clear on hover.
+* Keep account controls on the same row when no dark mode logo is selected.
+
+= 3.2.21 =
+* Match the logged-in frontend toolbar to the selected admin branding, including its logo and light or dark colours.
+* Replace black admin bar hover backgrounds with the matching toolbar hover colour.
 
 = 3.2.20 =
 * Improve narrow-screen controls and present recent backups as cards on phones, with visible actions and a stacked download panel.

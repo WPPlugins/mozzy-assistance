@@ -587,6 +587,7 @@ add_action('admin_post_mozzy_assistance_protected_update_cancel', function () {
 
 function mozzy_assistance_protected_update_render()
 {
+    if (!mozzy_assistance_access_allowed('owner')) return;
     $job = mozzy_assistance_protected_update_job();
     $status = (array) get_option('mozzy_assistance_protected_update_status', []);
     $candidates = $job ? [] : mozzy_assistance_protected_update_candidates(false);

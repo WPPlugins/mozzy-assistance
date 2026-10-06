@@ -1,0 +1,655 @@
+body.login.mozzy-login-theme {
+  --creative-brand: #064b67;
+  --creative-brand-hover: #086484;
+  --creative-ink: #183244;
+  --creative-muted: #5d6b75;
+  --creative-border: #dce4e8;
+  --creative-canvas: #f4f7f8;
+  --creative-surface: #fff;
+  background-color: var(--creative-canvas);
+  color: var(--creative-ink);
+  min-height: 100vh;
+}
+
+body.login.mozzy-login-theme #login {
+  box-sizing: border-box;
+  max-width: 440px;
+  padding: 0;
+  width: 100%;
+}
+
+body.login.mozzy-login-theme.mozzy-login-centered {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  padding: clamp(24px, 5vh, 48px) 20px;
+}
+
+body.login.mozzy-login-theme.mozzy-login-centered #login {
+  margin: 0;
+}
+
+body.login.mozzy-login-theme .mozzy-login-details {
+  box-sizing: border-box;
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+  max-width: 440px;
+  order: 1;
+  width: 100%;
+}
+
+body.login.mozzy-login-theme .mozzy-login-detail {
+  background: var(--creative-surface);
+  border: 1px solid var(--creative-border);
+  border-radius: 10px;
+  box-sizing: border-box;
+  box-shadow: 0 8px 25px rgb(16 49 67 / 5%);
+  color: var(--creative-ink);
+  overflow: hidden;
+}
+
+body.login.mozzy-login-theme .mozzy-login-detail summary {
+  align-items: center;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  color: var(--creative-ink);
+  cursor: pointer;
+  display: flex;
+  font-size: 14px;
+  font-weight: 650;
+  justify-content: space-between;
+  list-style: none;
+  padding: 13px 16px;
+  transition: background-color .18s ease;
+}
+
+body.login.mozzy-login-theme .mozzy-login-detail:not([open]) summary:hover {
+  background: #f1f3f4;
+}
+
+body.login.mozzy-login-theme .mozzy-login-detail summary::-webkit-details-marker { display: none; }
+
+body.login.mozzy-login-theme .mozzy-login-summary-label {
+  align-items: center;
+  display: inline-flex;
+  gap: 11px;
+}
+
+body.login.mozzy-login-theme .mozzy-login-icon {
+  display: block;
+  flex: none;
+  height: 18px;
+  width: 18px;
+}
+
+body.login.mozzy-login-theme .mozzy-login-summary-label .mozzy-login-icon {
+  color: var(--creative-brand);
+  height: 19px;
+  width: 19px;
+}
+
+body.login.mozzy-login-theme .mozzy-login-detail summary::after {
+  border-bottom: 2px solid var(--creative-brand);
+  border-right: 2px solid var(--creative-brand);
+  content: '';
+  height: 7px;
+  margin: -4px 3px 0 12px;
+  transform: rotate(45deg);
+  transition: transform .28s ease, margin-top .28s ease;
+  width: 7px;
+}
+
+body.login.mozzy-login-theme .mozzy-login-detail[open]:not([data-mozzy-target="closed"]) summary::after {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+
+body.login.mozzy-login-theme .mozzy-login-detail summary:focus-visible {
+  border-color: var(--creative-brand);
+  outline: none;
+}
+
+body.login.mozzy-login-theme .mozzy-login-detail-content {
+  border-top: 1px solid var(--creative-border);
+  padding: 18px 19px 20px;
+}
+
+body.login.mozzy-login-theme .mozzy-login-detail-content h2 {
+  color: var(--creative-ink);
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.3;
+  margin: 0 0 10px;
+}
+
+body.login.mozzy-login-theme .mozzy-login-intro {
+  color: var(--creative-muted);
+  line-height: 1.55;
+  margin: 0 0 16px;
+  white-space: pre-line;
+}
+
+body.login.mozzy-login-theme .mozzy-login-detail-content ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+body.login.mozzy-login-theme .mozzy-login-detail-content li {
+  background: color-mix(in srgb, var(--creative-brand) 8%, var(--creative-surface));
+  border: 1px solid var(--creative-border);
+  border-radius: 6px;
+  color: var(--creative-ink);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 10px;
+}
+
+body.login.mozzy-login-theme .mozzy-login-contact p {
+  align-items: start;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 20px minmax(0, 1fr);
+  line-height: 1.45;
+  margin: 0 0 15px;
+}
+
+body.login.mozzy-login-theme .mozzy-login-contact p:last-child { margin-bottom: 0; }
+
+body.login.mozzy-login-theme .mozzy-login-contact-icon {
+  color: var(--creative-brand);
+  display: inline-flex;
+  padding-top: 1px;
+}
+
+body.login.mozzy-login-theme .mozzy-login-address { white-space: pre-line; }
+body.login.mozzy-login-theme .mozzy-login-address-link { display: none; }
+@media (min-width: 1025px) {
+  body.login.mozzy-login-theme .mozzy-login-address-text { display: none; }
+  body.login.mozzy-login-theme .mozzy-login-address-link { display: inline; }
+}
+body.login.mozzy-login-theme .mozzy-login-details a { color: var(--creative-brand); text-underline-offset: 3px; }
+body.login.mozzy-login-theme .mozzy-login-details a:hover { color: var(--creative-brand-hover); }
+body.login.mozzy-login-theme .mozzy-login-details a:focus-visible { border-bottom: 2px solid var(--creative-brand); outline: none; }
+
+body.login.mozzy-login-theme .mozzy-login-directions {
+  display: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 14px 32px;
+}
+
+body.login.mozzy-login-theme .mozzy-login-directions a {
+  border: 1px solid var(--creative-border);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 11px;
+  text-decoration: none;
+}
+
+body.login.mozzy-login-theme .mozzy-login-form-intro {
+  border-bottom: 1px solid var(--creative-border);
+  margin-bottom: 24px;
+  padding: 22px 0 20px;
+  text-align: left;
+}
+
+body.login.mozzy-login-theme .mozzy-login-home-link {
+  align-items: center;
+  border: 2px solid transparent;
+  border-radius: 7px;
+  box-sizing: border-box;
+  color: var(--creative-brand);
+  display: inline-flex;
+  height: 40px;
+  justify-content: center;
+  left: 7px;
+  position: absolute;
+  text-decoration: none;
+  top: 6px;
+  width: 40px;
+  z-index: 2;
+}
+
+body.login.mozzy-login-theme .mozzy-login-home-link .mozzy-login-icon {
+  height: 20px;
+  stroke-width: 2.8;
+  width: 20px;
+}
+
+body.login.mozzy-login-theme .mozzy-login-home-link:hover {
+  background: color-mix(in srgb, var(--creative-brand) 8%, var(--creative-surface));
+}
+
+body.login.mozzy-login-theme .mozzy-login-home-link::after {
+  background: var(--creative-ink);
+  border-radius: 5px;
+  color: var(--creative-surface);
+  content: attr(data-tooltip);
+  font-size: 11px;
+  font-weight: 600;
+  left: calc(100% + 7px);
+  opacity: 0;
+  padding: 7px 9px;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translate(-4px, -50%);
+  transition: opacity .16s ease, transform .16s ease;
+  white-space: nowrap;
+}
+
+body.login.mozzy-login-theme .mozzy-login-home-link:is(:hover, :focus-visible)::after {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+body.login.mozzy-login-theme .mozzy-login-brand-row {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+body.login.mozzy-login-theme .mozzy-login-brand-logo {
+  align-items: center;
+  border: 2px solid transparent;
+  border-radius: 5px;
+  color: var(--creative-ink);
+  display: inline-flex;
+  flex: 0 1 auto;
+  justify-content: center;
+  max-width: 55%;
+  min-width: 0;
+  text-decoration: none;
+}
+
+body.login.mozzy-login-theme .mozzy-login-brand-logo:focus-visible {
+  border-color: var(--creative-brand);
+  outline: none;
+}
+
+body.login.mozzy-login-theme .mozzy-login-brand-logo img {
+  display: block;
+  height: auto;
+  max-height: 48px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+body.login.mozzy-login-theme .mozzy-login-brand-logo strong {
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+body.login.mozzy-login-theme .mozzy-login-brand-row > span {
+  color: var(--creative-brand);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+body.login.mozzy-login-theme .mozzy-login-brand-row > span::after {
+  content: '|';
+  display: inline-block;
+  letter-spacing: 0;
+  margin-left: 9px;
+  opacity: .7;
+}
+
+body.login.mozzy-login-theme.mozzy-login-centered .language-switcher {
+  margin: 18px 0 0;
+  order: 3;
+}
+
+body.login.mozzy-login-theme #login h1 {
+  margin-bottom: 26px;
+}
+
+body.login.mozzy-login-theme.mozzy-login-centered #login h1 {
+  display: none;
+}
+
+body.login.mozzy-login-theme #login h1 a {
+  background-image: none;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  color: var(--creative-ink);
+  font-size: 26px;
+  font-weight: 650;
+  height: auto;
+  line-height: 1.25;
+  margin: 0 auto;
+  min-height: 54px;
+  text-indent: 0;
+  width: 100%;
+}
+
+body.login.mozzy-login-theme.mozzy-login-has-logo #login h1 a {
+  font-size: 0;
+  height: var(--mozzy-login-logo-height, 64px);
+  min-height: 0;
+  overflow: hidden;
+  width: min(100%, var(--mozzy-login-logo-width, 280px));
+}
+
+body.login.mozzy-login-theme #loginform,
+body.login.mozzy-login-theme #lostpasswordform,
+body.login.mozzy-login-theme #registerform,
+body.login.mozzy-login-theme #resetpassform,
+body.login.mozzy-login-theme .message,
+body.login.mozzy-login-theme #login_error {
+  background: var(--creative-surface);
+  border: 1px solid var(--creative-border);
+  border-radius: 12px;
+  box-shadow: 0 14px 40px rgb(16 49 67 / 8%);
+  color: var(--creative-ink);
+}
+
+body.login.mozzy-login-theme :is(#loginform, #lostpasswordform, #registerform, #resetpassform) {
+  margin: 0;
+  padding: 30px;
+  position: relative;
+}
+
+body.login.mozzy-login-theme #login :is(.message, #login_error) {
+  border: 1px solid var(--creative-border);
+  box-shadow: 0 4px 18px rgb(16 49 67 / 5%);
+  margin-bottom: 18px;
+  padding: 15px 18px;
+}
+
+body.login.mozzy-login-theme #login .mozzy-login-toast {
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+body.login.mozzy-login-theme #login .mozzy-login-toast-leaving {
+  opacity: 0;
+  transform: translateY(-5px);
+}
+
+body.login.mozzy-login-theme #login :is(.message, #login_error) a,
+body.login.mozzy-login-theme #login :is(#nav, #backtoblog) a {
+  color: var(--creative-brand);
+}
+
+body.login.mozzy-login-theme #login :is(#nav, #backtoblog) a:is(:hover, :focus-visible),
+body.login.mozzy-login-theme #login :is(.message, #login_error) a:is(:hover, :focus-visible) {
+  color: var(--creative-brand-hover);
+}
+
+body.login.mozzy-login-theme #login label {
+  color: var(--creative-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+body.login.mozzy-login-theme #login input[type="text"],
+body.login.mozzy-login-theme #login input[type="email"],
+body.login.mozzy-login-theme #login input[type="password"] {
+  background: var(--creative-surface);
+  border: 2px solid var(--creative-border);
+  border-radius: 6px;
+  box-shadow: none;
+  box-sizing: border-box;
+  color: var(--creative-ink);
+  font-size: 16px;
+  min-height: 44px;
+  padding: 7px 11px;
+}
+
+body.login.mozzy-login-theme #login :is(input, button, a):focus-visible {
+  border: 2px solid var(--creative-brand);
+  outline: none;
+  box-shadow: none;
+}
+
+body.login.mozzy-login-theme #login :is(input[type="text"], input[type="email"], input[type="password"], input[type="checkbox"]):focus-visible {
+  border-color: var(--creative-brand);
+}
+
+body.login.mozzy-login-theme #login .wp-pwd .wp-hide-pw {
+  background: transparent;
+  border: 0;
+  color: var(--creative-brand);
+  height: 44px;
+  min-height: 44px;
+}
+
+body.login.mozzy-login-theme #login input[type="checkbox"] {
+  border-color: var(--creative-border);
+  border-radius: 4px;
+}
+
+body.login.mozzy-login-theme #login input[type="checkbox"]:checked {
+  background-color: var(--creative-brand);
+  border-color: var(--creative-brand);
+}
+
+body.login.mozzy-login-theme #login input[type="checkbox"]:checked::before {
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23fff' d='m7.6 13.3-3-3 1.1-1.1 1.9 1.9 6.7-6.7 1.1 1.1z'/%3E%3C/svg%3E");
+}
+
+body.login.mozzy-login-theme #login .button-primary {
+  background: var(--creative-brand);
+  border: 2px solid var(--creative-brand);
+  border-radius: 5px;
+  box-shadow: none;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 40px;
+  padding: 0 18px;
+}
+
+body.login.mozzy-login-theme #login .button-primary:is(:hover, :focus-visible) {
+  background: var(--creative-brand-hover);
+  border-color: var(--creative-brand-hover);
+}
+
+body.login.mozzy-login-theme #login .button-primary:focus-visible {
+  border-color: color-mix(in srgb, var(--creative-brand-hover) 50%, #fff);
+}
+
+body.login.mozzy-login-theme #login #wp-submit[aria-busy="true"] {
+  cursor: progress;
+}
+
+body.login.mozzy-login-theme.mozzy-login-centered #loginform p.submit {
+  clear: both;
+  float: none;
+  margin: 22px 0 0;
+  width: 100%;
+}
+
+body.login.mozzy-login-theme.mozzy-login-centered #loginform .button-primary {
+  border-radius: 8px;
+  font-size: 15px;
+  min-height: 48px;
+  width: 100%;
+}
+
+body.login.mozzy-login-theme #loginform .mozzy-login-password-help {
+  margin: 10px 0 0;
+  text-align: right;
+}
+
+body.login.mozzy-login-theme #login :is(.mozzy-login-password-help a, #nav .wp-login-lost-password) {
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 3px;
+  color: var(--creative-muted);
+  display: inline;
+  font-size: 12px;
+  font-weight: 400;
+  min-height: 0;
+  padding: 0;
+  text-decoration: none;
+}
+
+body.login.mozzy-login-theme #login :is(.mozzy-login-password-help a, #nav .wp-login-lost-password):hover {
+  color: var(--creative-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+body.login.mozzy-login-theme #login :is(#nav, #backtoblog) {
+  display: inline-flex;
+  margin: 18px 8px 0 0;
+  padding: 0;
+}
+
+body.login.mozzy-login-theme #login :is(#nav, #backtoblog) a {
+  align-items: center;
+  background: var(--creative-surface);
+  border: 2px solid var(--creative-border);
+  border-radius: 6px;
+  box-sizing: border-box;
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 600;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 11px;
+  text-decoration: none;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+
+body.login.mozzy-login-theme #login :is(#nav, #backtoblog) a:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--creative-brand) 7%, var(--creative-surface));
+  border-color: var(--creative-brand);
+}
+
+body.login.mozzy-login-theme #login #backtoblog { display: none; }
+
+body.login.mozzy-login-theme #language-switcher select {
+  border-color: var(--creative-border);
+  border-radius: 5px;
+}
+
+body.login.mozzy-login-theme.mozzy-login-dark {
+  --creative-ink: #ededed;
+  --creative-muted: #ababab;
+  --creative-border: #404040;
+  --creative-canvas: #202020;
+  --creative-surface: #2b2b2b;
+  background-color: var(--creative-canvas);
+}
+
+body.login.mozzy-login-theme.mozzy-login-dark #login :is(input[type="text"], input[type="email"], input[type="password"]) {
+  background: #242424;
+  border-color: #555555;
+}
+
+body.login.mozzy-login-theme.mozzy-login-dark #login :is(input[type="text"], input[type="email"], input[type="password"]):focus-visible {
+  border-color: #d4d4d4;
+}
+
+body.login.mozzy-login-theme.mozzy-login-dark #login :is(#nav, #backtoblog, .message, #login_error) a {
+  color: #d4d4d4;
+}
+
+body.login.mozzy-login-theme.mozzy-login-dark #login :is(#nav, #backtoblog, .message, #login_error) a:is(:hover, :focus-visible) {
+  color: #f5f5f5;
+}
+
+body.login.mozzy-login-theme.mozzy-login-dark .mozzy-login-brand-row > span {
+  color: #d4d4d4;
+}
+
+body.login.mozzy-login-theme.mozzy-login-dark .mozzy-login-details a,
+body.login.mozzy-login-theme.mozzy-login-dark .mozzy-login-detail summary::after {
+  color: #d4d4d4;
+  border-color: #d4d4d4;
+}
+
+body.login.mozzy-login-theme.mozzy-login-dark :is(.mozzy-login-summary-label .mozzy-login-icon, .mozzy-login-contact-icon, .mozzy-login-home-link) {
+  color: #d4d4d4;
+}
+
+body.login.mozzy-login-theme.mozzy-login-dark #login .mozzy-login-password-help a {
+  color: var(--creative-muted);
+}
+
+body.login.mozzy-login-theme.mozzy-login-dark #login .mozzy-login-password-help a:hover {
+  color: #d4d4d4;
+}
+
+body.login.mozzy-login-theme.mozzy-login-dark .mozzy-login-detail summary:focus-visible {
+  border-color: #d4d4d4;
+}
+
+body.login.mozzy-login-theme.mozzy-login-dark .mozzy-login-detail:not([open]) summary:hover {
+  background: #353535;
+}
+
+@media (max-width: 1024px) {
+  body.login.mozzy-login-theme .mozzy-login-directions { display: flex; }
+}
+
+@media (max-width: 480px) {
+  body.login.mozzy-login-theme :is(#loginform, #lostpasswordform, #registerform, #resetpassform) { padding: 24px; }
+  body.login.mozzy-login-theme .mozzy-login-directions { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.login.mozzy-login-theme #login .mozzy-login-toast,
+  body.login.mozzy-login-theme #login :is(#nav, #backtoblog) a,
+  body.login.mozzy-login-theme .mozzy-login-detail summary::after,
+  body.login.mozzy-login-theme .mozzy-login-detail summary,
+  body.login.mozzy-login-theme .mozzy-login-home-link::after { transition: none; }
+}
+
+body.login.mozzy-login-theme.mozzy-login-dark #login .wp-pwd .wp-hide-pw { color: var(--creative-ink); }
+body.login.mozzy-login-theme.mozzy-login-dark.mozzy-login-fallback-logo #login :is(h1 a, .mozzy-login-brand-logo img) { filter: brightness(0) invert(.9); }
+
+body.login.mozzy-login-theme #login :is(.message, #login_error, .notice).mozzy-login-toast {
+  background: var(--mozzy-toast-background);
+  border: 1px solid var(--mozzy-toast-border);
+  border-radius: 12px;
+  color: var(--mozzy-toast-ink);
+  margin: 0 0 18px;
+  padding: 16px 46px 16px 48px;
+  position: relative;
+}
+.mozzy-login-toast[data-toast-status="success"] { --mozzy-toast-background: #edf8f1; --mozzy-toast-border: #bfdcc9; --mozzy-toast-ink: #235d39; }
+.mozzy-login-toast[data-toast-status="info"] { --mozzy-toast-background: #eef5fc; --mozzy-toast-border: #c4d8ed; --mozzy-toast-ink: #234d73; }
+.mozzy-login-toast[data-toast-status="warning"] { --mozzy-toast-background: #fff7e8; --mozzy-toast-border: #e9d0a0; --mozzy-toast-ink: #77511e; }
+.mozzy-login-toast[data-toast-status="error"] { --mozzy-toast-background: #fceeee; --mozzy-toast-border: #e5bcbc; --mozzy-toast-ink: #8b3333; }
+.mozzy-login-dark .mozzy-login-toast[data-toast-status="success"] { --mozzy-toast-background: #253a2b; --mozzy-toast-border: #466c50; --mozzy-toast-ink: #c4e8cd; }
+.mozzy-login-dark .mozzy-login-toast[data-toast-status="info"] { --mozzy-toast-background: #283541; --mozzy-toast-border: #486479; --mozzy-toast-ink: #c7deef; }
+.mozzy-login-dark .mozzy-login-toast[data-toast-status="warning"] { --mozzy-toast-background: #403522; --mozzy-toast-border: #7a623d; --mozzy-toast-ink: #f0d4a4; }
+.mozzy-login-dark .mozzy-login-toast[data-toast-status="error"] { --mozzy-toast-background: #41292b; --mozzy-toast-border: #7b4b50; --mozzy-toast-ink: #f0c5c9; }
+body.login.mozzy-login-theme #login .mozzy-login-toast :is(p, ul) { color: inherit; margin: 0; }
+body.login.mozzy-login-theme #login :is(.message, #login_error, .notice).mozzy-login-toast a { color: inherit; text-decoration: underline; }
+body.login.mozzy-login-theme #login .mozzy-login-toast-icon { fill: none; height: 20px; left: 17px; position: absolute; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; top: 17px; width: 20px; }
+body.login.mozzy-login-theme #login button.mozzy-login-toast-close { background: transparent; border: 1px solid transparent; border-radius: 5px; color: inherit; cursor: pointer; font-size: 22px; height: 30px; line-height: 1; padding: 0; position: absolute; right: 9px; top: 11px; width: 30px; }
+body.login.mozzy-login-theme #login button.mozzy-login-toast-close:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--mozzy-toast-ink) 9%, transparent); border-color: var(--mozzy-toast-border); outline: none; }
+
+/* Compact reauthentication card inside WordPress's existing dialog. */
+body.login.mozzy-login-theme.interim-login { min-height: 0; background: var(--creative-surface); }
+body.login.mozzy-login-theme.interim-login #login { width: 100%; max-width: none; margin: 0; padding: 24px; }
+body.login.mozzy-login-theme.interim-login #login h1,
+body.login.mozzy-login-theme.interim-login #login > #login-message { display: none; }
+body.login.mozzy-login-theme.interim-login #loginform { border: 0; box-shadow: none; padding: 0; margin: 0; }
+body.login.mozzy-login-theme.interim-login .mozzy-session-intro { padding: 0 0 18px; margin-bottom: 20px; }
+body.login.mozzy-login-theme.interim-login .mozzy-session-intro img { max-width: 180px; max-height: 44px; object-fit: contain; }
+body.login.mozzy-login-theme.interim-login .mozzy-session-intro h2 { font-size: 21px; margin: 20px 0 8px; color: var(--creative-ink); }
+body.login.mozzy-login-theme.interim-login .mozzy-session-intro p { font-size: 13px; line-height: 1.5; margin: 0; color: var(--creative-muted); }
+body.login.mozzy-login-theme.interim-login #wp-submit { width: 100%; margin-top: 18px; }
+
+/* Info toasts share the agency palette in light and dark login themes. */
+body.login.mozzy-login-theme .mozzy-login-toast[data-toast-status="info"] {
+  --mozzy-toast-background: color-mix(in srgb, var(--creative-brand) 10%, var(--creative-surface, #fff));
+  --mozzy-toast-border: color-mix(in srgb, var(--creative-brand) 35%, var(--creative-border));
+  --mozzy-toast-ink: var(--creative-ink);
+}

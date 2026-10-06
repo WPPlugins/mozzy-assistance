@@ -893,6 +893,7 @@ add_action('admin_post_mozzy_assistance_restore_job_action', function () {
 
 function mozzy_assistance_restore_render($history)
 {
+    if (!mozzy_assistance_access_allowed('owner')) return;
     $job = mozzy_assistance_restore_job();
     $request = get_option('mozzy_assistance_restore_request', null);
     $status = (array) get_option('mozzy_assistance_restore_status', []);

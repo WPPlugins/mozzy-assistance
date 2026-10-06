@@ -48,10 +48,16 @@ add_action('rest_api_init', function () {
         'methods' => 'POST',
         'permission_callback' => 'mozzy_assistance_inventory_wakeup_permission',
         'callback' => function () {
-            // Retrieve the command through the existing authenticated outbound channel.
+            // Retrieve all controls through the existing authenticated outbound channel.
             // The incoming request cannot supply update targets or run arbitrary commands.
-            $response = mozzy_assistance_send(['event' => 'heartbeat']);
-            mozzy_assistance_inventory_apply_control_response($response);
+            $before = (array) get_option('mozzy_assistance_branding_sync', []);
+            mozzy_assistance_heartbeat(15);
+            $after = (array) get_option('mozzy_assistance_branding_sync', []);
+            if ((int) ($after['version'] ?? 0) > (int) ($before['version'] ?? 0)
+                || (int) ($after['attempted_version'] ?? 0) > (int) ($before['attempted_version'] ?? 0)) {
+                // Report the applied version or an asset error without waiting for cron.
+                mozzy_assistance_heartbeat(15);
+            }
 
             return new WP_REST_Response(['received' => true], 200);
         },

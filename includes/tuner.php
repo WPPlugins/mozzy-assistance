@@ -16,7 +16,7 @@ function mozzy_assistance_tuner_settings()
     ]);
 
     foreach (array_keys($settings) as $key) {
-        $settings[$key] = $settings[$key] === 'yes' ? 'yes' : 'no';
+        $settings[$key] = mozzy_assistance_license_module_allowed('tuner') && $settings[$key] === 'yes' ? 'yes' : 'no';
     }
 
     return $settings;
@@ -27,7 +27,7 @@ add_action('admin_menu', function () {
         'mozzy-assistance',
         __('Site Tuner', 'mozzy-assistance'),
         __('Tuner', 'mozzy-assistance'),
-        'manage_options',
+        'mozzy_access_tuner',
         'mozzy-assistance-tuner',
         'mozzy_assistance_render_tuner_page'
     );
@@ -35,7 +35,7 @@ add_action('admin_menu', function () {
 
 function mozzy_assistance_render_tuner_page()
 {
-    if (! current_user_can('manage_options')) {
+    if (! mozzy_assistance_access_allowed('tuner')) {
         wp_die(esc_html__('You are not allowed to manage site tuning.', 'mozzy-assistance'));
     }
 
@@ -177,7 +177,7 @@ function mozzy_assistance_tuner_image_audit()
 }
 
 add_action('wp_ajax_mozzy_assistance_tuner_checks', function () {
-    if (! current_user_can('manage_options')) {
+    if (! mozzy_assistance_access_allowed('tuner')) {
         wp_send_json_error(['message' => __('You are not allowed to run site checks.', 'mozzy-assistance')], 403);
     }
     check_ajax_referer('mozzy_assistance_tuner_checks', 'nonce');
@@ -211,7 +211,7 @@ add_action('wp_ajax_mozzy_assistance_tuner_checks', function () {
 });
 
 add_action('admin_post_mozzy_assistance_save_tuner', function () {
-    if (! current_user_can('manage_options')) {
+    if (! mozzy_assistance_access_allowed('tuner')) {
         wp_die(esc_html__('You are not allowed to manage site tuning.', 'mozzy-assistance'));
     }
     check_admin_referer('mozzy_assistance_save_tuner');

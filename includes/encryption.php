@@ -473,6 +473,7 @@ add_action('admin_post_mozzy_assistance_encryption_import', function () {
 
 function mozzy_assistance_encryption_render()
 {
+    if (!mozzy_assistance_access_allowed('owner')) return;
     $keyring = mozzy_assistance_encryption_keyring();
     $available = mozzy_assistance_encryption_available();
     ?>

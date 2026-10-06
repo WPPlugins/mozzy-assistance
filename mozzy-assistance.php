@@ -3,7 +3,7 @@
  * Plugin Name: Mozzy Assistance
  * Plugin URI: https://mozzy.au/wordpress
  * Description: Private WordPress monitoring plus verified, optionally encrypted local and Google Drive backups.
- * Version: 3.2.20
+ * Version: 3.2.119
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Mozzy
@@ -14,7 +14,8 @@
  */
 defined('ABSPATH') || exit;
 
-define('MOZZY_ASSISTANCE_VERSION', '3.2.20');
+define('MOZZY_ASSISTANCE_VERSION', '3.2.119');
+define('MOZZY_ASSISTANCE_PLANS', 'W3sic2x1ZyI6ImZyZWUiLCJuYW1lIjoiRnJlZSIsIm1vbnRobHlfcHJpY2VfY2VudHMiOjAsIndvcmtzcGFjZV9saW1pdCI6MSwicHJvamVjdF9saW1pdCI6MTB9LHsic2x1ZyI6InN0dWRpbyIsIm5hbWUiOiJQcm8iLCJtb250aGx5X3ByaWNlX2NlbnRzIjo3MDAsIndvcmtzcGFjZV9saW1pdCI6NSwicHJvamVjdF9saW1pdCI6MjB9LHsic2x1ZyI6ImFnZW5jeSIsIm5hbWUiOiJBZ2VuY3kiLCJtb250aGx5X3ByaWNlX2NlbnRzIjoxMjAwLCJ3b3Jrc3BhY2VfbGltaXQiOjE1LCJwcm9qZWN0X2xpbWl0IjpudWxsfV0=');
 define('MOZZY_ASSISTANCE_ENDPOINT', 'https://mozzy.au/api/v1/assistance/events');
 define('MOZZY_ASSISTANCE_CONNECT_URL', 'https://mozzy.au/connect/wordpress');
 define('MOZZY_ASSISTANCE_EXCHANGE_URL', 'https://mozzy.au/api/v1/wordpress/pairings/exchange');
@@ -22,6 +23,7 @@ define('MOZZY_ASSISTANCE_FILE', __FILE__);
 define('MOZZY_ASSISTANCE_DIR', plugin_dir_path(__FILE__));
 define('MOZZY_ASSISTANCE_URL', plugin_dir_url(__FILE__));
 
+require_once MOZZY_ASSISTANCE_DIR.'includes/access.php';
 require_once MOZZY_ASSISTANCE_DIR.'includes/backup.php';
 require_once MOZZY_ASSISTANCE_DIR.'includes/downloads.php';
 require_once MOZZY_ASSISTANCE_DIR.'includes/inventory-wakeup.php';
@@ -34,7 +36,7 @@ function mozzy_assistance_enqueue_admin_assets($hook_suffix)
 {
     wp_add_inline_style('common', '#adminmenu #toplevel_page_mozzy-assistance .wp-menu-image img{width:20px;height:20px;object-fit:contain;}');
 
-    if (current_user_can('manage_options') && mozzy_assistance_is_enabled()) {
+    if (current_user_can('mozzy_access_owner') && mozzy_assistance_is_enabled()) {
         wp_enqueue_script('heartbeat');
     }
 
@@ -47,17 +49,24 @@ function mozzy_assistance_enqueue_admin_assets($hook_suffix)
 }
 add_action('admin_enqueue_scripts', 'mozzy_assistance_enqueue_admin_assets');
 
+// Mozzy's own screens retain its product palette, independently of custom Branding.
+add_action('admin_enqueue_scripts', function ($hook_suffix) {
+    if (! in_array($hook_suffix, ['toplevel_page_mozzy-assistance', 'mozzy_page_mozzy-assistance-backups', 'mozzy_page_mozzy-assistance-tuner', 'mozzy_page_mozzy-assistance-access'], true)) return;
+    wp_enqueue_style('mozzy-assistance-admin', MOZZY_ASSISTANCE_URL.'assets/admin.css', [], MOZZY_ASSISTANCE_VERSION);
+}, 1000);
+
+
 // Check for commands while an administrator is actively working in WordPress.
 // The shared transient limits multiple open tabs to one request every 30 seconds.
 add_filter('heartbeat_settings', function ($settings) {
-    if (current_user_can('manage_options') && mozzy_assistance_is_enabled()) {
+    if (current_user_can('mozzy_access_owner') && mozzy_assistance_is_enabled()) {
         $settings['interval'] = 30;
     }
 
     return $settings;
 });
 add_filter('heartbeat_received', function ($response) {
-    if (! current_user_can('manage_options') || ! mozzy_assistance_is_enabled()
+    if (! current_user_can('mozzy_access_owner') || ! mozzy_assistance_is_enabled()
         || get_transient('mozzy_assistance_admin_command_check')) {
         return $response;
     }
@@ -86,6 +95,7 @@ function mozzy_assistance_update_settings($values)
     $previous = mozzy_assistance_settings();
     if (isset($values['token']) && $values['token'] !== $previous['token']) {
         $values['license'] = [];
+        mozzy_assistance_license_clear_cache();
         delete_option('mozzy_assistance_last_successful_upload');
         delete_option('mozzy_assistance_last_inventory_sync');
     }
@@ -287,13 +297,18 @@ function mozzy_assistance_heartbeat($timeout = 4)
 {
     $started = microtime(true);
 
+    $branding_sync = (array) get_option('mozzy_assistance_branding_sync', []);
+
     $response = mozzy_assistance_send([
         'event' => 'heartbeat',
         'response_ms' => max(1, (int) round((microtime(true) - $started) * 1000)),
+        'branding_version' => (int) (! empty($branding_sync['error']) ? ($branding_sync['attempted_version'] ?? 0) : ($branding_sync['version'] ?? 0)),
+        'branding_error' => (string) ($branding_sync['error'] ?? ''),
     ], $timeout);
     mozzy_assistance_backup_apply_control_response($response);
     mozzy_assistance_protected_update_apply_control_response($response);
     mozzy_assistance_inventory_apply_control_response($response);
+    mozzy_assistance_branding_apply_control_response($response);
 
     return $response;
 }
@@ -534,7 +549,7 @@ function mozzy_assistance_redirect_to_settings()
 }
 
 add_action('admin_post_mozzy_assistance_connect', function () {
-    if (! current_user_can('manage_options')) {
+    if (! current_user_can('mozzy_access_owner')) {
         wp_die(esc_html__('You are not allowed to connect this website.', 'mozzy-assistance'));
     }
 
@@ -567,14 +582,14 @@ add_action('admin_post_mozzy_assistance_connect', function () {
 add_action('admin_init', function () {
     $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
 
-    if (! current_user_can('manage_options') || $page !== 'mozzy-assistance') {
+    if (! current_user_can('mozzy_access_owner') || $page !== 'mozzy-assistance') {
         return;
     }
 
     if (isset($_GET['error'], $_GET['state'])) {
         $state = sanitize_text_field(wp_unslash($_GET['state']));
         delete_transient('mozzy_assistance_pairing_'.$state);
-        mozzy_assistance_set_notice('error', 'Mozzy connection was cancelled. No credentials were saved.');
+        mozzy_assistance_set_notice('warning', 'Mozzy connection was cancelled. No credentials were saved.');
         mozzy_assistance_redirect_to_settings();
     }
 
@@ -635,7 +650,7 @@ add_action('admin_init', function () {
 // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 add_action('admin_post_mozzy_assistance_manual_connect', function () {
-    if (! current_user_can('manage_options')) {
+    if (! current_user_can('mozzy_access_owner')) {
         wp_die(esc_html__('You are not allowed to connect this website.', 'mozzy-assistance'));
     }
 
@@ -667,7 +682,7 @@ add_action('admin_post_mozzy_assistance_manual_connect', function () {
 });
 
 add_action('admin_post_mozzy_assistance_action', function () {
-    if (! current_user_can('manage_options')) {
+    if (! current_user_can('mozzy_access_owner')) {
         wp_die(esc_html__('You are not allowed to manage this connection.', 'mozzy-assistance'));
     }
 
@@ -676,6 +691,7 @@ add_action('admin_post_mozzy_assistance_action', function () {
 
     if ($action === 'disconnect') {
         mozzy_assistance_clear_events();
+        mozzy_assistance_license_clear_cache();
         delete_option('mozzy_assistance_settings');
         delete_option('mozzy_assistance_last_successful_upload');
         delete_option('mozzy_assistance_last_inventory_sync');
@@ -790,7 +806,7 @@ add_action('admin_menu', function () {
     add_menu_page(
         'Mozzy Assistance',
         'Mozzy',
-        'manage_options',
+        'mozzy_access_overview',
         'mozzy-assistance',
         'mozzy_assistance_render_admin_page',
         mozzy_assistance_admin_menu_icon(),
@@ -800,7 +816,7 @@ add_action('admin_menu', function () {
         'mozzy-assistance',
         'Mozzy Assistance Overview',
         'Overview',
-        'manage_options',
+        'mozzy_access_overview',
         'mozzy-assistance',
         'mozzy_assistance_render_admin_page'
     );
@@ -808,13 +824,14 @@ add_action('admin_menu', function () {
         'mozzy-assistance',
         'Mozzy Assistance Backups',
         'Backups',
-        'manage_options',
+        'mozzy_access_backups',
         'mozzy-assistance-backups',
         'mozzy_assistance_render_backup_page'
     );
 });
 
 add_filter('plugin_action_links_'.plugin_basename(__FILE__), function ($links) {
+    if (!mozzy_assistance_access_allowed()) return $links;
     array_unshift($links, '<a href="'.esc_url(mozzy_assistance_admin_url()).'">'.esc_html__('Settings', 'mozzy-assistance').'</a>');
 
     return $links;
@@ -832,7 +849,7 @@ function mozzy_assistance_render_backup_page()
 
 function mozzy_assistance_render_admin_screen($screen)
 {
-    if (! current_user_can('manage_options')) {
+    if (! mozzy_assistance_access_allowed($screen === 'backups' ? 'backups' : 'overview')) {
         return;
     }
 
@@ -843,7 +860,7 @@ function mozzy_assistance_render_admin_screen($screen)
     $last_inventory_sync = (int) get_option('mozzy_assistance_last_inventory_sync', 0);
     $notice = get_transient('mozzy_assistance_notice_'.get_current_user_id());
     delete_transient('mozzy_assistance_notice_'.get_current_user_id());
-    if ($screen === 'overview' && ! $configured) {
+    if ($screen === 'overview' && ! $configured && mozzy_assistance_access_allowed('owner')) {
         ?>
         <div class="wrap mozzy-assistance-admin mozzy-welcome-admin">
             <h1 class="screen-reader-text">Mozzy Assistance</h1>
@@ -854,17 +871,43 @@ function mozzy_assistance_render_admin_screen($screen)
                 <div class="mozzy-assistance-status is-disabled mozzy-welcome-status" role="status">○ Not connected</div>
                 <div class="mozzy-welcome-content" data-water-obstacle>
                     <?php if (is_array($notice)) { ?>
-                        <div class="mozzy-assistance-notice <?php echo $notice['type'] === 'success' ? 'is-success' : 'is-error'; ?>" role="<?php echo $notice['type'] === 'success' ? 'status' : 'alert'; ?>"><?php echo esc_html($notice['message']); ?></div>
+                        <div class="mozzy-assistance-notice <?php echo $notice['type'] === 'success' ? 'is-success' : ($notice['type'] === 'warning' ? 'is-warning' : 'is-error'); ?>" role="<?php echo $notice['type'] === 'error' ? 'alert' : 'status'; ?>" data-mozzy-notice><?php echo esc_html($notice['message']); ?></div>
                     <?php } ?>
                     <img class="mozzy-welcome-logo" src="<?php echo esc_url(MOZZY_ASSISTANCE_URL.'assets/mozzy-logo.webp'); ?>" alt="" width="76" height="76">
-                    <h2>Mozzy</h2>
-                    <p class="mozzy-welcome-intro">Connect this website to your Mozzy account to remotely monitor WordPress health, manage plugin, theme and core updates, and check supported errors.</p>
-                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-                        <input type="hidden" name="action" value="mozzy_assistance_connect">
-                        <?php wp_nonce_field('mozzy_assistance_connect'); ?>
-                        <button class="button button-primary" type="submit">Connect to Mozzy</button>
-                    </form>
-                    <p class="mozzy-assistance-connect-help">Sign in to Mozzy, choose a project, and approve the connection to get started.</p>
+                    <h2>One place to look after your websites</h2>
+                    <p class="mozzy-welcome-intro">Monitor WordPress health, back up your websites, and manage updates from one place. Start free, or support the Mozzy project with Pro or Agency.</p>
+                    <div class="mozzy-plan-grid" aria-label="Mozzy plans">
+                    <?php foreach ((array) json_decode(base64_decode(MOZZY_ASSISTANCE_PLANS), true) as $plan) {
+                        if (!is_array($plan) || !in_array($plan['slug'] ?? '', ['free', 'studio', 'pro', 'agency'], true)) continue;
+                        $tier = $plan['slug'] === 'studio' ? 'pro' : $plan['slug'];
+                        $name = $tier === 'pro' ? 'Pro' : $plan['name'];
+                        $price = (int) $plan['monthly_price_cents'] / 100;
+                        $descriptions = ['free' => 'A useful start for your own websites.', 'pro' => 'Make WordPress your own, with room to grow.', 'agency' => 'More capacity for teams and client work.'];
+                        ?>
+                        <article class="mozzy-plan-card<?php echo $tier === 'pro' ? ' is-featured' : ''; ?>" aria-labelledby="mozzy-plan-<?php echo esc_attr($tier); ?>">
+                            <p class="mozzy-plan-kicker"><?php echo $tier === 'free' ? 'Get started' : ($tier === 'pro' ? 'Recommended' : 'Scale up'); ?></p>
+                            <h3 id="mozzy-plan-<?php echo esc_attr($tier); ?>"><?php echo esc_html($name); ?></h3>
+                            <p class="mozzy-plan-description"><?php echo esc_html($descriptions[$tier]); ?></p>
+                            <div class="mozzy-plan-price"><span>AUD</span> <strong>$<?php echo esc_html(number_format($price, (int) $plan['monthly_price_cents'] % 100 === 0 ? 0 : 2)); ?></strong><span> / month</span></div>
+                            <p class="mozzy-plan-billing"><?php echo $tier === 'free' ? 'Free to get started' : 'Billed monthly · yearly option in Mozzy<br>Cancel your subscription anytime at Mozzy.au.'; ?></p>
+                            <ul>
+                                <li><?php echo (int) $plan['workspace_limit']; ?> <?php echo (int) $plan['workspace_limit'] === 1 ? 'workspace' : 'workspaces'; ?></li>
+                                <li><?php echo $plan['project_limit'] === null ? 'Unlimited projects per workspace' : esc_html((string) $plan['project_limit']).' projects per workspace'; ?></li>
+                                <?php if ($tier === 'free') { ?>
+                                    <li>WordPress health monitoring</li><li>Local and cloud backups</li><li>Plugin, theme &amp; core update management</li>
+                                <?php } else { ?>
+                                    <li>Everything in Free</li><li>Custom admin &amp; login branding</li><li>Site Tuner &amp; administrator access controls</li>
+                                <?php } ?>
+                            </ul>
+                            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                                <input type="hidden" name="action" value="mozzy_assistance_connect">
+                                <?php wp_nonce_field('mozzy_assistance_connect'); ?>
+                                <button class="button <?php echo $tier === 'pro' ? 'button-primary' : 'button-secondary'; ?>" type="submit" aria-label="<?php echo esc_attr('Connect to Mozzy — '.$name); ?>">Connect to Mozzy</button>
+                            </form>
+                        </article>
+                    <?php } ?>
+                    </div>
+                    <p class="mozzy-assistance-connect-help">Already a member? Connect with your existing account. Your account’s current plan applies; you can choose or change plans in Mozzy.</p>
                 </div>
             </section>
         </div>
@@ -916,10 +959,10 @@ function mozzy_assistance_render_admin_screen($screen)
 
             <div class="mozzy-assistance-body">
                 <?php if (is_array($notice)) { ?>
-                    <div class="mozzy-assistance-notice <?php echo $notice['type'] === 'success' ? 'is-success' : 'is-error'; ?>" role="<?php echo $notice['type'] === 'success' ? 'status' : 'alert'; ?>" data-mozzy-notice><?php echo esc_html($notice['message']); ?></div>
+                    <div class="mozzy-assistance-notice <?php echo $notice['type'] === 'success' ? 'is-success' : ($notice['type'] === 'warning' ? 'is-warning' : 'is-error'); ?>" role="<?php echo $notice['type'] === 'error' ? 'alert' : 'status'; ?>" data-mozzy-notice><?php echo esc_html($notice['message']); ?></div>
                 <?php } ?>
 
-                <?php if ($screen === 'overview' && ! $configured) { ?>
+                <?php if ($screen === 'overview' && ! $configured && mozzy_assistance_access_allowed('owner')) { ?>
                     <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                         <input type="hidden" name="action" value="mozzy_assistance_connect">
                         <?php wp_nonce_field('mozzy_assistance_connect'); ?>
@@ -943,7 +986,7 @@ function mozzy_assistance_render_admin_screen($screen)
                     
                                         
                     <div class="mozzy-assistance-actions">
-                        <?php foreach (['test' => 'Test connection', 'inventory' => 'Sync site details', 'toggle' => ($enabled ? 'Pause connection' : 'Resume connection'), 'disconnect' => 'Disconnect'] as $action => $label) { ?>
+                        <?php foreach ((mozzy_assistance_access_allowed('owner') ? ['test' => 'Test connection', 'inventory' => 'Sync site details', 'toggle' => ($enabled ? 'Pause connection' : 'Resume connection'), 'disconnect' => 'Disconnect'] : []) as $action => $label) { ?>
                             <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                                 <input type="hidden" name="action" value="mozzy_assistance_action">
                                 <input type="hidden" name="mozzy_action" value="<?php echo esc_attr($action); ?>">
@@ -970,10 +1013,10 @@ function mozzy_assistance_render_admin_screen($screen)
                         <tr><th>OPcache</th><td><?php echo function_exists('opcache_get_status') && opcache_get_status(false) !== false ? 'Enabled' : 'Disabled or unavailable'; ?></td><td>Enabled</td></tr>
                         </tbody></table><p class="mozzy-overview-note">The plugin’s minimum PHP version is 7.4. Ask your host to adjust server settings. Backups run in short batches; increasing limits alone does not speed up disk scans.</p>
                     </div></details>
-                    <details name="mozzy-overview-details" class="mozzy-overview-privacy mozzy-chrome-accordion"><summary>Google Chrome extension</summary><div class="mozzy-chrome-content"><a class="mozzy-chrome-badge" href="https://chromewebstore.google.com/detail/mozzy-work/nmpafhdbbidofjnnjhokachklpdknjbj" target="_blank" rel="noopener noreferrer" aria-label="Get Mozzy Work for Google Chrome — opens Chrome Web Store"><img src="<?php echo esc_url(MOZZY_ASSISTANCE_URL.'assets/chrome-web-store.png'); ?>" alt="Available in the Chrome Web Store" width="496" height="150"></a></div></details>
                     <p class="mozzy-overview-version">Mozzy Assistance v<?php echo esc_html(MOZZY_ASSISTANCE_VERSION); ?></p>
                     </section>
                     <aside class="mozzy-overview-side" aria-label="Resources">
+                        <?php mozzy_assistance_license_branding_promotion(); ?>
                         <section class="mozzy-overview-resource"><span class="mozzy-overview-eyebrow">BACKUPS</span><h2>Backup activity</h2><dl class="mozzy-backup-summary"><div><dt>Last completed</dt><dd><?php echo $last_backup_at ? esc_html(wp_date('j M Y, g:i a', $last_backup_at)) : 'No completed backups'; ?></dd></div><div><dt>Next scheduled</dt><dd><?php echo $next_backup_at ? esc_html(wp_date('j M Y, g:i a', $next_backup_at)) : 'Not scheduled'; ?></dd></div></dl><a class="mozzy-overview-resource-link" href="<?php echo esc_url(admin_url('admin.php?page=mozzy-assistance-backups')); ?>">Manage backups <span aria-hidden="true">→</span></a></section>
                         <section class="mozzy-overview-resource"><span class="mozzy-overview-eyebrow">HELP &amp; FEEDBACK</span><h2>Here to help</h2><p>Get help or share an idea with the Mozzy team.</p><button type="button" class="button button-primary" data-open-dialog="mozzy-support-dialog" aria-haspopup="dialog">Contact Mozzy</button><a class="mozzy-overview-resource-link" href="https://wordpress.org/support/plugin/mozzy-assistance/" target="_blank" rel="noopener noreferrer">Support forum <span aria-hidden="true">↗</span></a><a class="mozzy-overview-resource-link" href="https://wordpress.org/plugins/mozzy-assistance/" target="_blank" rel="noopener noreferrer">Rate Mozzy on WordPress.org <span aria-hidden="true">↗</span></a></section>
                     </aside></div>
