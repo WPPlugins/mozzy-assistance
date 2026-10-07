@@ -37,3 +37,10 @@ body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar .ab-
 body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar .ab-submenu li > .ab-item {
   border-radius: 4px;
 }
+
+/* Core gives secondary groups their own dark background, independent of the wrapper. */
+body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar .ab-sub-secondary {
+  background: var(--creative-surface) !important;
+  border-top: 1px solid var(--creative-border);
+  color: var(--creative-ink);
+}

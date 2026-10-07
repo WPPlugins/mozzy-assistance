@@ -56,6 +56,7 @@ function mozzy_assistance_branding_settings()
     $settings = wp_parse_args($saved, [
         'enabled' => 'no',
         'appearance_when_off' => 'wordpress',
+        'icon_style' => $saved ? 'twentytwo' : 'material',
         'logo_light_id' => isset($saved['logo_id']) ? $saved['logo_id'] : 0,
         'logo_dark_id' => 0,
         'agency_favicon_id' => 0,
@@ -81,6 +82,7 @@ function mozzy_assistance_branding_settings()
 
     $settings['enabled'] = $settings['enabled'] === 'yes' ? 'yes' : 'no';
     $settings['appearance_when_off'] = 'wordpress';
+    $settings['icon_style'] = in_array($settings['icon_style'], ['material', 'lucide', 'phosphor', 'twentytwo', 'wordpress'], true) ? $settings['icon_style'] : ($saved ? 'twentytwo' : 'material');
     $settings['logo_light_id'] = absint($settings['logo_light_id']);
     $settings['logo_dark_id'] = absint($settings['logo_dark_id']);
     $settings['agency_favicon_id'] = absint($settings['agency_favicon_id']);
@@ -310,7 +312,7 @@ add_filter('admin_body_class', function ($classes) {
 
     $dark = mozzy_assistance_branding_settings()['mode'] === 'dark' ? ' mozzy-toolbar-profile-dark' : '';
 
-    return $classes.' mozzy-admin-theme'.$dark.' ';
+    return $classes.' mozzy-admin-theme mozzy-icons-'.mozzy_assistance_branding_settings()['icon_style'].$dark.' ';
 });
 
 // Classic posts and pages render their editable document in a separate TinyMCE
@@ -328,6 +330,7 @@ add_filter('tiny_mce_before_init', function ($init) {
 add_filter('body_class', function ($classes) {
     if (mozzy_assistance_branding_enabled() && is_admin_bar_showing()) {
         $classes[] = 'mozzy-frontend-admin-bar';
+        $classes[] = 'mozzy-icons-'.mozzy_assistance_branding_settings()['icon_style'];
         if (mozzy_assistance_branding_settings()['mode'] === 'dark') {
             $classes[] = 'mozzy-toolbar-profile-dark';
         }
@@ -600,6 +603,11 @@ function mozzy_assistance_render_branding_page()
                 <?php if (! empty($agency_sync['project_url'])) : ?><a href="<?php echo esc_url($agency_sync['project_url']); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Open Mozzy project', 'mozzy-assistance'); ?></a><?php endif; ?>
             </p></div>
         <?php endif; ?>
+        <?php // phpcs:disable WordPress.Security.NonceVerification.Recommended -- This read-only flag displays a save confirmation. ?>
+        <?php if (isset($_GET['updated']) && is_string($_GET['updated']) && sanitize_text_field(wp_unslash($_GET['updated'])) === '1') : ?>
+            <div class="notice notice-success is-dismissible inline mozzy-branding-toast" data-mozzy-branding-toast role="status"><span class="mozzy-toast-icon" aria-hidden="true">✓</span><p><?php esc_html_e('Branding settings saved.', 'mozzy-assistance'); ?></p></div>
+        <?php endif; ?>
+        <?php // phpcs:enable WordPress.Security.NonceVerification.Recommended ?>
         <div class="mozzy-branding-header">
             <h1><?php esc_html_e('Admin Branding', 'mozzy-assistance'); ?></h1>
             <button type="submit" id="submit" class="button button-primary mozzy-branding-save" form="mozzy-branding-form" data-mozzy-save-label="<?php esc_attr_e('Save Branding', 'mozzy-assistance'); ?>" data-mozzy-saving-label="<?php esc_attr_e('Saving', 'mozzy-assistance'); ?>" aria-live="polite"><span data-mozzy-save-text><?php esc_html_e('Save Branding', 'mozzy-assistance'); ?></span><span class="mozzy-save-spinner" aria-hidden="true"></span></button>
@@ -608,11 +616,6 @@ function mozzy_assistance_render_branding_page()
         <?php if (mozzy_assistance_branding_bypass()) : ?>
             <div class="notice notice-info"><p><?php esc_html_e('Mozzy styling is off for this page only. Save the settings below to make a lasting change.', 'mozzy-assistance'); ?></p></div>
         <?php endif; ?>
-        <?php // phpcs:disable WordPress.Security.NonceVerification.Recommended -- This read-only flag displays a save confirmation. ?>
-        <?php if (isset($_GET['updated']) && is_string($_GET['updated']) && sanitize_text_field(wp_unslash($_GET['updated'])) === '1') : ?>
-            <div class="notice notice-success is-dismissible mozzy-branding-toast" data-mozzy-branding-toast role="status"><p><?php esc_html_e('Branding settings saved.', 'mozzy-assistance'); ?></p></div>
-        <?php endif; ?>
-        <?php // phpcs:enable WordPress.Security.NonceVerification.Recommended ?>
         <form id="mozzy-branding-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-mozzy-managed-fields="<?php echo esc_attr(wp_json_encode($agency_sync['managed_fields'] ?? [])); ?>">
             <input type="hidden" name="action" value="mozzy_assistance_save_branding">
             <?php wp_nonce_field('mozzy_assistance_save_branding'); ?>
@@ -628,21 +631,21 @@ function mozzy_assistance_render_branding_page()
                 <?php foreach (['light' => __('Light mode', 'mozzy-assistance'), 'dark' => __('Dark mode', 'mozzy-assistance')] as $mode => $label) :
                     $logo_url = mozzy_assistance_branding_logo_url($settings['logo_'.$mode.'_id']);
                     ?>
-                    <tr><th scope="row"><label for="mozzy-brand-logo-<?php echo esc_attr($mode); ?>"><?php echo esc_html($label); ?></label></th><td>
+                    <tr><th scope="row"><label for="mozzy-brand-logo-choose-<?php echo esc_attr($mode); ?>"><?php echo esc_html($label); ?></label></th><td>
                         <div class="mozzy-brand-logo-picker" data-mozzy-logo-picker data-mode="<?php echo esc_attr($mode); ?>">
                             <input type="hidden" id="mozzy-brand-logo-<?php echo esc_attr($mode); ?>" name="logo_<?php echo esc_attr($mode); ?>_id" value="<?php echo esc_attr((string) $settings['logo_'.$mode.'_id']); ?>" data-mozzy-logo-id>
                             <img src="<?php echo esc_url($logo_url); ?>" alt="" <?php if (! $logo_url) { ?>hidden<?php } ?> data-mozzy-logo-preview>
-                            <button type="button" class="button" data-mozzy-logo-select data-choose-label="<?php echo esc_attr__('Choose logo', 'mozzy-assistance'); ?>" data-change-label="<?php echo esc_attr__('Change logo', 'mozzy-assistance'); ?>"><?php echo esc_html($logo_url ? __('Change logo', 'mozzy-assistance') : __('Choose logo', 'mozzy-assistance')); ?></button>
+                            <button type="button" id="mozzy-brand-logo-choose-<?php echo esc_attr($mode); ?>" class="button" data-mozzy-logo-select data-choose-label="<?php echo esc_attr__('Choose logo', 'mozzy-assistance'); ?>" data-change-label="<?php echo esc_attr__('Change logo', 'mozzy-assistance'); ?>"><?php echo esc_html($logo_url ? __('Change logo', 'mozzy-assistance') : __('Choose logo', 'mozzy-assistance')); ?></button>
                         </div>
                         <p class="description"><?php echo esc_html($mode === 'dark' ? __('Use a logo that is easy to see on dark backgrounds.', 'mozzy-assistance') : __('Use an image at least 560 pixels wide for a sharp login logo.', 'mozzy-assistance')); ?></p>
                     </td></tr>
                 <?php endforeach; ?>
-                <tr><th scope="row"><label for="mozzy-agency-favicon"><?php esc_html_e('Agency favicon', 'mozzy-assistance'); ?></label></th><td>
+                <tr><th scope="row"><label for="mozzy-agency-favicon-choose"><?php esc_html_e('Agency favicon', 'mozzy-assistance'); ?></label></th><td>
                     <?php $favicon_url = mozzy_assistance_branding_logo_url($settings['agency_favicon_id']); ?>
                     <div class="mozzy-brand-logo-picker mozzy-brand-favicon-picker" data-mozzy-logo-picker data-mode="favicon" data-media-title="<?php esc_attr_e('Choose agency favicon', 'mozzy-assistance'); ?>">
                         <input type="hidden" id="mozzy-agency-favicon" name="agency_favicon_id" value="<?php echo esc_attr((string) $settings['agency_favicon_id']); ?>" data-mozzy-logo-id>
                         <img src="<?php echo esc_url($favicon_url); ?>" alt="" <?php if (! $favicon_url) { ?>hidden<?php } ?> data-mozzy-logo-preview>
-                        <button type="button" class="button" data-mozzy-logo-select data-choose-label="<?php esc_attr_e('Choose favicon', 'mozzy-assistance'); ?>" data-change-label="<?php esc_attr_e('Change favicon', 'mozzy-assistance'); ?>"><?php echo esc_html($favicon_url ? __('Change favicon', 'mozzy-assistance') : __('Choose favicon', 'mozzy-assistance')); ?></button>
+                        <button type="button" id="mozzy-agency-favicon-choose" class="button" data-mozzy-logo-select data-choose-label="<?php esc_attr_e('Choose favicon', 'mozzy-assistance'); ?>" data-change-label="<?php esc_attr_e('Change favicon', 'mozzy-assistance'); ?>"><?php echo esc_html($favicon_url ? __('Change favicon', 'mozzy-assistance') : __('Choose favicon', 'mozzy-assistance')); ?></button>
                     </div>
                     <p class="description"><?php esc_html_e('Use a square image, ideally 512 × 512 pixels. It appears in login and wp-admin browser tabs. The public website keeps its own site icon.', 'mozzy-assistance'); ?></p>
                 </td></tr>
@@ -660,6 +663,21 @@ function mozzy_assistance_render_branding_page()
                 <tr><th scope="row"><label for="mozzy-brand-secondary"><?php esc_html_e('Secondary colour', 'mozzy-assistance'); ?></label></th><td>
                     <input id="mozzy-brand-secondary" name="secondary" type="color" value="<?php echo esc_attr($settings['secondary']); ?>">
                     <p class="description"><?php esc_html_e('Hover and active accents.', 'mozzy-assistance'); ?></p>
+                </td></tr>
+                <tr><th scope="row"><label for="mozzy-icon-style"><?php esc_html_e('Icon style', 'mozzy-assistance'); ?></label></th><td>
+                    <select id="mozzy-icon-style" name="icon_style" data-mozzy-icon-style aria-describedby="mozzy-icon-style-help">
+                        <option value="material" <?php selected($settings['icon_style'], 'material'); ?>><?php esc_html_e('Google Material Rounded', 'mozzy-assistance'); ?></option>
+                        <option value="lucide" <?php selected($settings['icon_style'], 'lucide'); ?>><?php esc_html_e('Lucide', 'mozzy-assistance'); ?></option>
+                        <option value="phosphor" <?php selected($settings['icon_style'], 'phosphor'); ?>><?php esc_html_e('Phosphor Regular', 'mozzy-assistance'); ?></option>
+                        <option value="twentytwo" <?php selected($settings['icon_style'], 'twentytwo'); ?>><?php esc_html_e('TwentyTwo', 'mozzy-assistance'); ?></option>
+                        <option value="wordpress" <?php selected($settings['icon_style'], 'wordpress'); ?>><?php esc_html_e('WordPress original', 'mozzy-assistance'); ?></option>
+                    </select>
+                    <p class="description" id="mozzy-icon-style-help"><?php esc_html_e('Preview your navigation icons before saving. Material Rounded is the default for new configurations. Icons are included locally; logos stay unchanged.', 'mozzy-assistance'); ?></p>
+                    <div class="mozzy-icon-preview" data-mozzy-icon-preview="<?php echo esc_attr($settings['icon_style']); ?>" role="group" aria-label="<?php esc_attr_e('Icon style preview', 'mozzy-assistance'); ?>">
+                        <?php foreach (['dashboard' => __('Dashboard', 'mozzy-assistance'), 'edit_note' => __('Posts', 'mozzy-assistance'), 'perm_media' => __('Media', 'mozzy-assistance'), 'settings' => __('Settings', 'mozzy-assistance')] as $icon => $label) : ?>
+                            <span class="mozzy-icon-preview-item"><span class="mozzy-icon-sample" data-icon="<?php echo esc_attr($icon); ?>" aria-hidden="true"></span><span><?php echo esc_html($label); ?></span></span>
+                        <?php endforeach; ?>
+                    </div>
                 </td></tr>
                 <tr><th scope="row"><?php esc_html_e('Display mode', 'mozzy-assistance'); ?></th><td>
                     <fieldset class="mozzy-display-mode"><legend class="screen-reader-text"><?php esc_html_e('Display mode', 'mozzy-assistance'); ?></legend>
@@ -798,6 +816,11 @@ add_action('admin_post_mozzy_assistance_save_branding', function () {
     $mode = $branding_fields_present
         ? (isset($_POST['mode']) && is_string($_POST['mode']) && sanitize_text_field(wp_unslash($_POST['mode'])) === 'dark' ? 'dark' : 'light')
         : $previous['mode'];
+    $icon_style = $previous['icon_style'];
+    if ($branding_fields_present && isset($_POST['icon_style']) && is_string($_POST['icon_style'])) {
+        $submitted_icon_style = sanitize_key(wp_unslash($_POST['icon_style']));
+        if (in_array($submitted_icon_style, ['material', 'lucide', 'phosphor', 'twentytwo', 'wordpress'], true)) $icon_style = $submitted_icon_style;
+    }
     $appearance_when_off = 'wordpress';
     $login_background = $previous['login_background'];
     if ($branding_fields_present && isset($_POST['login_background']) && is_string($_POST['login_background'])) {
@@ -825,6 +848,7 @@ add_action('admin_post_mozzy_assistance_save_branding', function () {
     $saved = array_merge($previous, [
         'enabled' => isset($_POST['enabled']) && is_string($_POST['enabled']) && sanitize_text_field(wp_unslash($_POST['enabled'])) === 'yes' ? 'yes' : 'no',
         'appearance_when_off' => $appearance_when_off,
+        'icon_style' => $icon_style,
         'logo_light_id' => $logo_ids['logo_light_id'],
         'logo_dark_id' => $logo_ids['logo_dark_id'],
         'agency_favicon_id' => $favicon_id,
@@ -864,6 +888,11 @@ add_action('admin_enqueue_scripts', function ($hook_suffix) {
         wp_enqueue_media();
         wp_enqueue_script('mozzy-assistance-branding-settings', MOZZY_ASSISTANCE_URL.'assets/branding/settings.js', ['jquery'], MOZZY_ASSISTANCE_VERSION, true);
         wp_enqueue_style('mozzy-assistance-branding-settings', MOZZY_ASSISTANCE_URL.'assets/branding/settings.css', [], MOZZY_ASSISTANCE_VERSION);
+        wp_enqueue_style('mozzy-assistance-branding-icons', MOZZY_ASSISTANCE_URL.'assets/branding/icons.css', ['dashicons'], MOZZY_ASSISTANCE_VERSION);
+        wp_enqueue_style('mozzy-assistance-branding-material-icons', MOZZY_ASSISTANCE_URL.'assets/branding/material-icons.css', ['mozzy-assistance-branding-settings'], MOZZY_ASSISTANCE_VERSION);
+        foreach (['lucide', 'phosphor'] as $icon_family) {
+            wp_enqueue_style('mozzy-assistance-branding-'.$icon_family.'-icons', MOZZY_ASSISTANCE_URL.'assets/branding/'.$icon_family.'-icons.css', ['mozzy-assistance-branding-settings'], MOZZY_ASSISTANCE_VERSION);
+        }
         wp_enqueue_style('mozzy-assistance-branding-login-backgrounds', MOZZY_ASSISTANCE_URL.'assets/branding/login-backgrounds.css', ['mozzy-assistance-branding-settings'], MOZZY_ASSISTANCE_VERSION);
     }
 
@@ -873,13 +902,19 @@ add_action('admin_enqueue_scripts', function ($hook_suffix) {
 
     $settings = mozzy_assistance_branding_settings();
     $base = MOZZY_ASSISTANCE_URL.'assets/branding/';
-    wp_enqueue_style('mozzy-assistance-branding-icons', $base.'icons.css', [], MOZZY_ASSISTANCE_VERSION);
-    wp_enqueue_style('mozzy-assistance-branding', $base.'admin.css', ['mozzy-assistance-branding-icons'], MOZZY_ASSISTANCE_VERSION);
+    if ($settings['icon_style'] === 'twentytwo') wp_enqueue_style('mozzy-assistance-branding-icons', $base.'icons.css', [], MOZZY_ASSISTANCE_VERSION);
+    wp_enqueue_style('mozzy-assistance-branding', $base.'admin.css', $settings['icon_style'] === 'twentytwo' ? ['mozzy-assistance-branding-icons'] : [], MOZZY_ASSISTANCE_VERSION);
     wp_add_inline_style('mozzy-assistance-branding', 'body.wp-admin.mozzy-admin-theme{--creative-brand:'.esc_attr($settings['primary']).';--creative-brand-hover:'.esc_attr($settings['secondary']).';}');
     wp_enqueue_script('mozzy-assistance-branding-reveal', $base.'reveal.js', [], MOZZY_ASSISTANCE_VERSION, false);
     if ($settings['mode'] === 'dark') {
         wp_enqueue_style('mozzy-assistance-branding-dark', $base.'dark.css', ['mozzy-assistance-branding'], MOZZY_ASSISTANCE_VERSION);
     }
+    if ($settings['icon_style'] !== 'wordpress') wp_enqueue_style('mozzy-assistance-branding-sidebar-icons', $base.'sidebar-icons.css', [$settings['mode'] === 'dark' ? 'mozzy-assistance-branding-dark' : 'mozzy-assistance-branding'], MOZZY_ASSISTANCE_VERSION);
+    if ($settings['icon_style'] !== 'wordpress') {
+        wp_enqueue_style('mozzy-assistance-branding-plugin-compat', $base.'plugin-compat.css', ['mozzy-assistance-branding-sidebar-icons'], MOZZY_ASSISTANCE_VERSION);
+    }
+    if ($settings['icon_style'] === 'material') wp_enqueue_style('mozzy-assistance-branding-material-icons', $base.'material-icons.css', ['mozzy-assistance-branding-sidebar-icons'], MOZZY_ASSISTANCE_VERSION);
+    if (in_array($settings['icon_style'], ['lucide', 'phosphor'], true)) wp_enqueue_style('mozzy-assistance-branding-'.$settings['icon_style'].'-icons', $base.$settings['icon_style'].'-icons.css', ['mozzy-assistance-branding-sidebar-icons'], MOZZY_ASSISTANCE_VERSION);
     wp_enqueue_style('mozzy-assistance-branding-toolbar-icons', $base.'toolbar-icons.css', [$settings['mode'] === 'dark' ? 'mozzy-assistance-branding-dark' : 'mozzy-assistance-branding'], MOZZY_ASSISTANCE_VERSION);
     wp_enqueue_style('mozzy-assistance-branding-toolbar-dropdown', $base.'toolbar-dropdown.css', ['mozzy-assistance-branding-toolbar-icons'], MOZZY_ASSISTANCE_VERSION);
     wp_enqueue_style('mozzy-assistance-branding-toolbar-profile', $base.'toolbar-profile.css', ['mozzy-assistance-branding-toolbar-dropdown'], MOZZY_ASSISTANCE_VERSION);
@@ -921,6 +956,8 @@ add_action('wp_enqueue_scripts', function () {
         wp_enqueue_style('mozzy-assistance-branding-toolbar-dark', MOZZY_ASSISTANCE_URL.'assets/branding/toolbar-dark.css', ['mozzy-assistance-branding-toolbar'], MOZZY_ASSISTANCE_VERSION);
     }
     wp_enqueue_style('mozzy-assistance-branding-toolbar-icons', MOZZY_ASSISTANCE_URL.'assets/branding/toolbar-icons.css', [$settings['mode'] === 'dark' ? 'mozzy-assistance-branding-toolbar-dark' : 'mozzy-assistance-branding-toolbar'], MOZZY_ASSISTANCE_VERSION);
+    if ($settings['icon_style'] === 'material') wp_enqueue_style('mozzy-assistance-branding-material-icons', MOZZY_ASSISTANCE_URL.'assets/branding/material-icons.css', ['mozzy-assistance-branding-toolbar-icons'], MOZZY_ASSISTANCE_VERSION);
+    if (in_array($settings['icon_style'], ['lucide', 'phosphor'], true)) wp_enqueue_style('mozzy-assistance-branding-'.$settings['icon_style'].'-icons', MOZZY_ASSISTANCE_URL.'assets/branding/'.$settings['icon_style'].'-icons.css', ['mozzy-assistance-branding-toolbar-icons'], MOZZY_ASSISTANCE_VERSION);
     wp_enqueue_style('mozzy-assistance-branding-toolbar-dropdown', MOZZY_ASSISTANCE_URL.'assets/branding/toolbar-dropdown.css', ['mozzy-assistance-branding-toolbar-icons'], MOZZY_ASSISTANCE_VERSION);
     wp_enqueue_style('mozzy-assistance-branding-toolbar-profile', MOZZY_ASSISTANCE_URL.'assets/branding/toolbar-profile.css', ['mozzy-assistance-branding-toolbar-dropdown'], MOZZY_ASSISTANCE_VERSION);
     wp_enqueue_style('mozzy-assistance-branding-logout', MOZZY_ASSISTANCE_URL.'assets/branding/logout.css', ['mozzy-assistance-branding-toolbar-profile'], MOZZY_ASSISTANCE_VERSION);

@@ -1,0 +1,40 @@
+/* Only WordPress navigation icons are normalised; plugin screens keep their own UI. */
+body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top > a.menu-top {
+  --mozzy-menu-icon-color: var(--creative-brand);
+}
+body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top:is(.current, .wp-has-current-submenu) > a.menu-top {
+  --mozzy-menu-icon-color: #fff;
+}
+@media (min-width: 783px) {
+  body.wp-admin.mozzy-admin-theme.folded #adminmenu > li.wp-has-submenu:is(.creative-hover-ready, :focus-within, .opensub) > a.menu-top {
+    --mozzy-menu-icon-color: #fff;
+  }
+}
+@media (min-width: 783px) and (max-width: 960px) {
+  body.wp-admin.mozzy-admin-theme.auto-fold #adminmenu > li.wp-has-submenu:is(.creative-hover-ready, :focus-within, .opensub) > a.menu-top {
+    --mozzy-menu-icon-color: #fff;
+  }
+}
+body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top > a.menu-top .wp-menu-image::before,
+body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top > a.menu-top .wp-menu-image svg {
+  color: var(--mozzy-menu-icon-color) !important;
+}
+body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top > a.menu-top .wp-menu-image svg [fill]:not([fill="none"]),
+body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top > a.menu-top .wp-menu-image svg[fill]:not([fill="none"]) {
+  fill: currentColor !important;
+}
+body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top > a.menu-top .wp-menu-image svg [stroke]:not([stroke="none"]),
+body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top > a.menu-top .wp-menu-image svg[stroke]:not([stroke="none"]) {
+  stroke: currentColor !important;
+}
+/* Raster assets retain their shape, with neutral colour as the general fallback. */
+body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top > a.menu-top .wp-menu-image img {
+  filter: grayscale(1);
+  opacity: 1;
+}
+body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top:is(.current, .wp-has-current-submenu) > a.menu-top .wp-menu-image img {
+  filter: brightness(0) invert(1);
+}
+body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_mozzy-assistance > a.menu-top .wp-menu-image::before {
+  background-color: var(--mozzy-menu-icon-color) !important;
+}

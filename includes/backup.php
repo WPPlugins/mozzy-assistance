@@ -1542,7 +1542,7 @@ function mozzy_assistance_backup_render()
                 </div>
                 <div class="mozzy-assistance-destination-action">
                     <?php mozzy_assistance_backup_default_control('local', true); ?>
-                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-mozzy-destination-test><input type="hidden" name="action" value="mozzy_assistance_backup_test_destination"><input type="hidden" name="backup_destination" value="local"><?php wp_nonce_field('mozzy_assistance_backup_test_destination'); ?><button class="button button-secondary" type="submit">Test Local Storage</button></form>
+                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-mozzy-destination-test><input type="hidden" name="action" value="mozzy_assistance_backup_test_destination"><input type="hidden" name="backup_destination" value="local"><?php wp_nonce_field('mozzy_assistance_backup_test_destination'); ?><button class="button button-secondary mozzy-storage-test" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg><span>Test Local Storage</span></button></form>
                 </div>
             </div>
         </details>
@@ -1566,7 +1566,7 @@ function mozzy_assistance_backup_render()
                 </form>
                 <?php if ($connected) { ?>
                 <div class="mozzy-assistance-destination-action">
-                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-mozzy-destination-test><input type="hidden" name="action" value="mozzy_assistance_backup_test_destination"><input type="hidden" name="backup_destination" value="google_drive"><?php wp_nonce_field('mozzy_assistance_backup_test_destination'); ?><button class="button button-secondary" type="submit">Check connection</button></form>
+                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-mozzy-destination-test><input type="hidden" name="action" value="mozzy_assistance_backup_test_destination"><input type="hidden" name="backup_destination" value="google_drive"><?php wp_nonce_field('mozzy_assistance_backup_test_destination'); ?><button class="button button-secondary mozzy-storage-test" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg><span>Check connection</span></button></form>
                         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="mozzy_assistance_google_disconnect"><?php wp_nonce_field('mozzy_assistance_google_disconnect'); ?><button class="button button-secondary mozzy-action-disconnect" type="submit">Disconnect Google Drive</button></form>
 
                 </div>
@@ -1604,7 +1604,7 @@ function mozzy_assistance_backup_render()
                     </form>
                     <div class="mozzy-assistance-destination-action">
                         <button class="button button-secondary" type="submit" form="mozzy-storage-settings-<?php echo esc_attr($storage_key); ?>">Save <?php echo esc_html($storage['name']); ?> settings</button>
-                        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-mozzy-destination-test><input type="hidden" name="action" value="mozzy_assistance_backup_test_destination"><input type="hidden" name="backup_destination" value="<?php echo esc_attr($storage_key); ?>"><?php wp_nonce_field('mozzy_assistance_backup_test_destination'); ?><button class="button button-secondary" type="submit">Test <?php echo esc_html($storage['name']); ?></button></form>
+                        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-mozzy-destination-test><input type="hidden" name="action" value="mozzy_assistance_backup_test_destination"><input type="hidden" name="backup_destination" value="<?php echo esc_attr($storage_key); ?>"><?php wp_nonce_field('mozzy_assistance_backup_test_destination'); ?><button class="button button-secondary mozzy-storage-test" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg><span>Test <?php echo esc_html($storage['name']); ?></span></button></form>
                         <?php if ($storage_connected) { ?><form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="mozzy_assistance_object_storage_disconnect"><input type="hidden" name="storage_provider" value="<?php echo esc_attr($storage_key); ?>"><?php wp_nonce_field('mozzy_assistance_object_storage_disconnect'); ?><button class="button button-secondary mozzy-action-disconnect" type="submit">Disconnect <?php echo esc_html($storage['name']); ?></button></form><?php } ?>
                     </div>
                 </div>

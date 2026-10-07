@@ -98,6 +98,14 @@
       saveButton.disabled = false;
     });
   }
+  var iconStyle = document.querySelector('[data-mozzy-icon-style]');
+  var iconPreview = document.querySelector('[data-mozzy-icon-preview]');
+  if (iconStyle && iconPreview) {
+    iconStyle.addEventListener('change', function () {
+      iconPreview.setAttribute('data-mozzy-icon-preview', iconStyle.value);
+    });
+  }
+
   var themeSwitch = document.querySelector('[data-mozzy-admin-theme-switch]');
   var modeInputs = document.querySelectorAll('.mozzy-branding-settings input[name="mode"]');
   function displayMode() {

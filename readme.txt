@@ -4,7 +4,7 @@ Tags: monitoring, backup, google drive, health check, wordpress maintenance
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.2.119
+Stable tag: 3.2.144
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -233,6 +233,84 @@ and securely retain every recovery-key file, including older keys kept after a
 rotation. Importing the matching key makes its encrypted archives restorable.
 
 == Changelog ==
+
+= 3.2.144 =
+* Style plugin and theme ZIP upload panels and native file chooser buttons with the selected custom admin palette, including responsive layouts.
+
+= 3.2.143 =
+* Pin Collapse Menu to the bottom of the custom admin sidebar, keeping the navigation above it scrollable in expanded and compact modes.
+
+= 3.2.142 =
+* Add Lucide and Phosphor Regular icon families to Branding, with live previews and matching sidebar, toolbar and Collapse Menu icons.
+* Bundle selected SVGs and licenses locally; keep the current icon choice and Material Rounded default.
+
+= 3.2.141 =
+* Add 16px breathing room above sticky Branding actions in custom and standard admin modes, with scrolling content masked behind the gap.
+
+= 3.2.140 =
+* Keep automatic plan sync working when the compact Overview has no Refresh button or feedback element.
+* Fix logo and favicon chooser labels in Branding.
+* Add an aligned Collapse Menu icon, with compact expand mode and the selected icon style.
+
+= 3.2.139 =
+* Choose Google Material Rounded, TwentyTwo or WordPress original navigation icons in Branding, with a preview before saving.
+* New branding configurations default to locally bundled Material Rounded icons; existing configurations keep TwentyTwo until changed.
+
+= 3.2.138 =
+* Share custom admin colours with Fonts and editor controls, progress indicators, spinners and update notices.
+* Remove custom admin focus outlines and correct theme detail modal placement.
+* Animate theme detail navigation in the selected direction, respecting reduced motion.
+
+= 3.2.137 =
+* Apply custom admin colours to the active theme footer and Add Theme hover and focus states.
+
+= 3.2.136 =
+* Use font weight 500 for WordPress page headings in the custom admin UI.
+
+= 3.2.135 =
+* Make sidebar menus more responsive with 300ms hover opening, 150ms animation, and 250ms closing grace in both modes.
+* Keep keyboard opening immediate and respect reduced motion preferences.
+
+= 3.2.134 =
+* Remove the WordPress hover inset shadow that obscures the left edge of selected parent menu buttons.
+* Keep existing sidebar spacing and a visible keyboard focus outline.
+
+= 3.2.132 =
+* Share sidebar icon colours across selected and collapsed hover states, including the Mozzy logo.
+* Add isolated plugin icon compatibility with a readable themed Brevo monogram.
+
+= 3.2.131 =
+* Match secondary WordPress toolbar dropdown groups to the custom admin theme.
+
+= 3.2.130 =
+* Keep the block editor header and save panels below the branded admin toolbar.
+
+= 3.2.129 =
+* Refine Branding confirmations and keep the dismiss button inside the toast with branding on or off.
+
+= 3.2.128 =
+* Align tool heading weights and Branding intro spacing with Overview and Site Tuner.
+* Keep Branding confirmations above the header.
+* Share the Backups shell border, radius, and light background across Overview, Site Tuner, and Access.
+
+= 3.2.127 =
+* Match Save Branding to the Mozzy Works backend orange in idle, hover, focus, and saving states.
+
+= 3.2.126 =
+* Require confirmed uploads, fresh reverse health checks, and site detail sync before reporting a verified connection.
+* Show unverified or attention states when the server cannot confirm both directions; expire old verification results.
+* Return a fresh health challenge so cached pages cannot pass verification.
+
+= 3.2.125 =
+* Match primary buttons to the Mozzy Works backend blended orange, brighter hover, and soft shadow.
+* Align product links and accent text with the backend orange palette.
+* Combine site details sync into Test connection and remove the separate sync action.
+* Match the welcome logo to the Mozzy Works login wordmark.
+* Remove top padding from the welcome screen on desktop and mobile.
+* Show Overview connection status only after connecting a website.
+* Refresh Overview and Backups with the light Mozzy Works palette, warm surfaces, and quieter controls.
+* Match destination test buttons to the scheduled-backup control.
+* Default downloaded connectors to the live Mozzy service.
 
 = 3.2.119 =
 * Refine agency branding across WordPress admin screens, editors, notices, navigation, and the admin toolbar.

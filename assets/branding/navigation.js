@@ -66,7 +66,7 @@
     var originalMenuLabels = new WeakMap();
 
     function syncMenuIconMasks() {
-      if ( ! menu ) return;
+      if ( ! menu || document.body.classList.contains( 'mozzy-icons-wordpress' ) ) return;
       menu.querySelectorAll( '.wp-menu-image' ).forEach( function ( icon ) {
         var image = icon.classList.contains( 'svg' )
           ? icon.style.backgroundImage || window.getComputedStyle( icon ).backgroundImage
@@ -194,7 +194,7 @@
           measureSubmenu( item );
           updateSidebarFades();
           window.requestAnimationFrame( function () { revealSubmenu( item, false ); } );
-        }, 1000 );
+        }, 300 );
       }
 
       item.addEventListener( 'mouseenter', function () {
@@ -202,7 +202,7 @@
         scheduleOpen();
       } );
 
-      item.addEventListener( 'mouseleave', function () {
+      function scheduleClose() {
         window.clearTimeout( timer );
         window.clearTimeout( closeTimer );
         closeTimer = window.setTimeout( function () {
@@ -210,10 +210,14 @@
             item.classList.remove( 'creative-hover-ready' );
             updateSidebarFades();
           }
-        }, isCompactMenu() ? 0 : 650 );
-      } );
+        }, 250 );
+      }
+
+      item.addEventListener( 'mouseleave', scheduleClose );
+      item.addEventListener( 'focusout', scheduleClose );
 
       item.addEventListener( 'focusin', function () {
+        window.clearTimeout( closeTimer );
         alignSubmenu( item );
         measureSubmenu( item );
         window.requestAnimationFrame( function () { revealSubmenu( item, false ); } );

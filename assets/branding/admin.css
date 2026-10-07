@@ -100,6 +100,8 @@ body.wp-admin.mozzy-admin-theme .wrap > h2:first-child {
   margin: 0 0 18px;
 }
 
+body.wp-admin.mozzy-admin-theme .wrap h1 { font-weight: 500; }
+
 body.wp-admin.mozzy-admin-theme a { color: var(--creative-brand); }
 body.wp-admin.mozzy-admin-theme a:hover { color: var(--creative-link-hover); }
 
@@ -572,7 +574,16 @@ body.index-php.mozzy-admin-theme #welcome-panel .welcome-panel-column a {
 }
 
 @media (min-width: 783px) {
-  html.wp-toolbar { padding-top: 56px; }
+  html.wp-toolbar:has(> body.mozzy-admin-theme) {
+    --wp-admin--admin-bar--height: 56px;
+    padding-top: 56px;
+  }
+
+  /* Core uses a fixed 32px offset outside fullscreen mode. */
+  body.wp-admin.mozzy-admin-theme.block-editor-page :is(.editor-editor-interface, .edit-post-layout).interface-interface-skeleton,
+  body.wp-admin.mozzy-admin-theme.block-editor-page .is-entity-save-view-open .interface-interface-skeleton__actions:is(:focus, :focus-within) {
+    top: 56px;
+  }
 
   body.wp-admin.mozzy-admin-theme #adminmenuback,
   body.wp-admin.mozzy-admin-theme #adminmenuwrap,
@@ -699,7 +710,7 @@ body.index-php.mozzy-admin-theme #welcome-panel .welcome-panel-column a {
     padding: 0;
     pointer-events: none;
     position: static !important;
-    transition: max-height .3s cubic-bezier(.2, .7, .2, 1), opacity .2s ease, visibility 0s linear .3s;
+    transition: max-height .15s cubic-bezier(.2, .7, .2, 1), opacity .15s ease, visibility 0s linear .15s;
     visibility: hidden;
     width: 100%;
   }
@@ -710,7 +721,7 @@ body.index-php.mozzy-admin-theme #welcome-panel .welcome-panel-column a {
     max-height: var(--creative-submenu-height, 720px);
     opacity: 1;
     pointer-events: auto;
-    transition: max-height .3s cubic-bezier(.2, .7, .2, 1), opacity .2s ease, visibility 0s;
+    transition: max-height .15s cubic-bezier(.2, .7, .2, 1), opacity .15s ease, visibility 0s;
     visibility: visible;
   }
 
@@ -1031,6 +1042,7 @@ body.index-php.mozzy-admin-theme #welcome-panel .welcome-panel-column a {
   body.wp-admin.mozzy-admin-theme #wpadminbar {
     background: var(--creative-surface);
     border-bottom: 1px solid var(--creative-border);
+    box-sizing: border-box;
     height: 56px;
   }
 
@@ -1319,7 +1331,7 @@ body.wp-admin.mozzy-admin-theme #wpadminbar .quicklinks:has(#wp-admin-bar-mozzy-
   html.mozzy-admin-reveal-pending body.wp-admin.mozzy-admin-theme > :not(.mozzy-admin-reveal-cells) { opacity: 1; transition: none; }
 
   body.wp-admin.mozzy-admin-theme #collapse-button { animation: none; }
-  body.wp-admin.mozzy-admin-theme #adminmenu .wp-submenu { transition: none; }
+  body.wp-admin.mozzy-admin-theme #adminmenu .wp-submenu { transition: none !important; animation: none !important; }
 
   body.wp-admin.mozzy-admin-theme :is(button, input[type="button"], input[type="submit"], input[type="reset"], a.button, a.page-title-action, a.add-new-h2, a[role="button"]):active {
     scale: 1;
@@ -1453,7 +1465,7 @@ body.wp-admin.mozzy-admin-theme #adminmenu .wp-submenu a:is(:hover, :focus-visib
 /* Informational notices follow Branding; success, warning and error retain meaning. */
 body.wp-admin.mozzy-admin-theme .notice-info { border-left-color: var(--creative-brand); }
 body.wp-admin.mozzy-admin-theme .notice-success { border-left-color: #00a32a; }
-body.wp-admin.mozzy-admin-theme .notice-warning { border-left-color: #dba617; }
+body.wp-admin.mozzy-admin-theme .notice-warning { border-left-color: var(--creative-link-hover); }
 body.wp-admin.mozzy-admin-theme .notice-error { border-left-color: #d63638; }
 body.wp-admin.mozzy-admin-theme :is(.components-snackbar, .MuiSnackbarContent-root) {
   background: var(--creative-surface) !important;
@@ -1557,9 +1569,9 @@ body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-duplicate-post:is(:hov
 
 body.wp-admin.mozzy-admin-theme :is(input, select, textarea, button, .button, [role="button"]):not(:disabled):not([aria-disabled="true"]):is(:focus, :active),
 body.wp-admin.mozzy-admin-theme a:focus-visible {
-  outline: 2px solid var(--creative-focus) !important;
+  outline: none !important;
   outline-offset: 2px;
-  box-shadow: 0 0 0 1px var(--creative-brand) !important;
+  box-shadow: none !important;
 }
 body.wp-admin.mozzy-admin-theme :is(input, select, textarea):focus {
   border-color: var(--creative-brand) !important;
@@ -1619,4 +1631,272 @@ body.wp-admin.mozzy-admin-theme .e-notice .e-button--outline:is(:hover, :focus) 
     line-height: 1.4;
     text-align: center;
   }
+}
+
+/* Core's 4px currentColor inset shadow masks the left edge of selected buttons. */
+body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top > a.menu-top,
+body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top > a.menu-top:is(:hover, :focus) {
+  box-shadow: none !important;
+}
+body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top > a.menu-top:focus-visible {
+  outline: 2px solid var(--creative-brand);
+  outline-offset: 2px;
+}
+
+@keyframes mozzy-submenu-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (min-width: 783px) {
+  body.wp-admin.mozzy-admin-theme.folded #adminmenu li.creative-hover-ready > .wp-submenu,
+  body.wp-admin.mozzy-admin-theme.folded #adminmenu li:focus-within > .wp-submenu {
+    animation: mozzy-submenu-reveal .15s ease-out;
+  }
+}
+@media (min-width: 783px) and (max-width: 960px) {
+  body.wp-admin.mozzy-admin-theme.auto-fold #adminmenu li.creative-hover-ready > .wp-submenu,
+  body.wp-admin.mozzy-admin-theme.auto-fold #adminmenu li:focus-within > .wp-submenu {
+    animation: mozzy-submenu-reveal .15s ease-out;
+  }
+}
+
+/* Theme cards follow the custom admin palette rather than WordPress's colour scheme. */
+body.wp-admin.mozzy-admin-theme .theme-browser .theme.active .theme-name {
+  background: var(--creative-brand);
+  color: #fff;
+  box-shadow: none;
+}
+body.wp-admin.mozzy-admin-theme .theme-browser .theme.active .theme-actions {
+  background: transparent;
+  box-shadow: none;
+}
+body.wp-admin.mozzy-admin-theme .theme-browser .theme.active .theme-actions .button-primary {
+  background: transparent;
+  border-color: #fff;
+  color: #fff;
+  box-shadow: none;
+}
+body.wp-admin.mozzy-admin-theme .theme-browser .theme.active .theme-actions .button-primary:is(:hover, :focus-visible) {
+  background: #fff;
+  border-color: #fff;
+  color: var(--creative-brand);
+}
+body.wp-admin.mozzy-admin-theme .theme-browser .theme.add-new-theme a:is(:hover, :focus)::after {
+  background: var(--creative-brand);
+  border-color: transparent;
+}
+body.wp-admin.mozzy-admin-theme .theme-browser .theme.add-new-theme a:is(:hover, :focus) span::after {
+  background: #fff;
+  color: var(--creative-brand);
+}
+body.wp-admin.mozzy-admin-theme .theme-browser .theme.add-new-theme .theme-name {
+  background: transparent;
+}
+body.wp-admin.mozzy-admin-theme .theme-browser .theme.add-new-theme a:is(:hover, :focus) .theme-name {
+  color: #fff;
+}
+
+/* React controls maintain a separate palette from classic wp-admin controls. */
+body.wp-admin.mozzy-admin-theme {
+  --mozzy-progress-color: color-mix(in srgb, var(--creative-brand) 65%, var(--creative-muted));
+  --wp-components-color-accent: var(--creative-brand);
+  --wp-components-color-accent-darker-10: color-mix(in srgb, var(--creative-brand) 90%, black);
+  --wp-components-color-accent-darker-20: var(--creative-link-hover);
+  --wp-components-color-accent-inverted: #fff;
+  --wpds-color-background-interactive-brand-strong: var(--creative-brand);
+  --wpds-color-background-interactive-brand-strong-active: var(--creative-link-hover);
+  --wpds-color-background-interactive-brand-weak-active: color-mix(in srgb, var(--creative-brand) 12%, var(--creative-surface));
+  --wpds-color-background-surface-brand: color-mix(in srgb, var(--creative-brand) 8%, var(--creative-surface));
+  --wpds-color-background-thumb-brand: var(--creative-brand);
+  --wpds-color-background-thumb-brand-active: var(--creative-link-hover);
+  --wpds-color-foreground-interactive-brand: var(--creative-brand);
+  --wpds-color-foreground-interactive-brand-active: var(--creative-link-hover);
+  --wpds-color-foreground-interactive-brand-strong: #fff;
+  --wpds-color-foreground-interactive-brand-strong-active: #fff;
+  --wpds-color-stroke-interactive-brand: var(--creative-brand);
+  --wpds-color-stroke-interactive-brand-active: var(--creative-link-hover);
+  --wpds-color-stroke-surface-brand: color-mix(in srgb, var(--creative-brand) 30%, var(--creative-border));
+  --wpds-color-stroke-surface-brand-strong: var(--creative-brand);
+  --wpds-border-width-focus: 0px;
+  --wp-admin-border-width-focus: 0px;
+}
+/* Override earlier branded focus rules, without removing structural control borders. */
+body.wp-admin.mozzy-admin-theme.mozzy-admin-theme :is(:focus, :focus-visible, :active),
+body.wp-admin.mozzy-admin-theme.mozzy-admin-theme :is(:focus, :focus-visible, :active)::before,
+body.wp-admin.mozzy-admin-theme.mozzy-admin-theme :is(:focus, :focus-visible, :active)::after {
+  outline: none !important;
+  box-shadow: none !important;
+}
+body.wp-admin.mozzy-admin-theme.mozzy-admin-theme :is(input, select, textarea):focus {
+  border-color: var(--creative-border) !important;
+}
+body.wp-admin.mozzy-admin-theme .notice-warning {
+  border-left-color: var(--creative-link-hover) !important;
+}
+/* Align theme details with the custom 216px sidebar (56px when collapsed). */
+@media (min-width: 783px) {
+  body.wp-admin.mozzy-admin-theme .theme-overlay .theme-wrap { left: 246px; top: 86px; }
+  body.wp-admin.mozzy-admin-theme.folded .theme-overlay .theme-wrap { left: 86px; }
+}
+@media (min-width: 783px) and (max-width: 960px) {
+  body.wp-admin.mozzy-admin-theme.auto-fold .theme-overlay .theme-wrap { left: 86px; }
+}
+body.wp-admin.mozzy-admin-theme .theme-overlay :is(.theme-wrap, .theme-header, .theme-actions) {
+  background: var(--creative-surface);
+  color: var(--creative-ink);
+  border-color: var(--creative-border);
+}
+body.wp-admin.mozzy-admin-theme .theme-overlay .theme-about { color: var(--creative-ink); }
+body.wp-admin.mozzy-admin-theme .theme-overlay .theme-header button:is(:hover, :focus) {
+  background: color-mix(in srgb, var(--creative-brand) 10%, var(--creative-surface));
+  color: var(--creative-brand);
+}
+/* Native, React and Mozzy progress indicators share a subdued primary tone. */
+body.wp-admin.mozzy-admin-theme progress { accent-color: var(--mozzy-progress-color); }
+body.wp-admin.mozzy-admin-theme progress::-webkit-progress-value { background: var(--mozzy-progress-color); }
+body.wp-admin.mozzy-admin-theme progress::-moz-progress-bar { background: var(--mozzy-progress-color); }
+body.wp-admin.mozzy-admin-theme :is(div, span):has(> progress):not(:has(> :not(div, progress))) > div:only-of-type,
+body.wp-admin.mozzy-admin-theme .mozzy-assistance-progress-fill {
+  background-color: var(--mozzy-progress-color) !important;
+}
+body.wp-admin.mozzy-admin-theme .components-spinner { color: var(--mozzy-progress-color) !important; }
+body.wp-admin.mozzy-admin-theme .components-spinner path { stroke: var(--mozzy-progress-color) !important; }
+body.wp-admin.mozzy-admin-theme .components-spinner circle { stroke: color-mix(in srgb, var(--mozzy-progress-color) 22%, transparent) !important; }
+body.wp-admin.mozzy-admin-theme :is(.spinner, .mozzy-button-spinner) {
+  background-image: none !important;
+  box-sizing: border-box;
+  border: 2px solid color-mix(in srgb, var(--mozzy-progress-color) 22%, transparent);
+  border-top-color: var(--mozzy-progress-color);
+  border-radius: 50%;
+  animation: mozzy-admin-spinner .75s linear infinite;
+}
+body.wp-admin.mozzy-admin-theme .updating-message::before,
+body.wp-admin.mozzy-admin-theme .updating-message p::before { color: var(--mozzy-progress-color) !important; }
+@keyframes mozzy-admin-spinner { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  body.wp-admin.mozzy-admin-theme :is(.spinner, .mozzy-button-spinner) { animation: none !important; }
+}
+
+/* Keep supplied SVG shapes/colours when original navigation icons are selected. */
+body.wp-admin.mozzy-admin-theme.mozzy-icons-wordpress #adminmenu .wp-menu-image.svg { filter: none !important; }
+
+/* Keep Collapse Menu in the same icon column as navigation links. */
+@media (min-width: 480px) {
+  body.wp-admin.mozzy-admin-theme #collapse-button {
+    align-items: center; display: flex; gap: 10px;
+    margin: 3px 8px; padding: 0 10px; width: calc(100% - 16px);
+    min-height: 44px; border-radius: 5px;
+  }
+  body.wp-admin.mozzy-admin-theme #collapse-button .collapse-button-icon {
+    display: flex; align-items: center; justify-content: center;
+    position: static; width: 28px; height: 28px; flex: 0 0 28px;
+  }
+  body.wp-admin.mozzy-admin-theme #collapse-button .collapse-button-icon::after {
+    content: ''; top: 0; width: 24px; height: 24px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%274%27%20width%3D%2718%27%20height%3D%2716%27%20rx%3D%273%27%2F%3E%3Cpath%20d%3D%27M9%204v16m8-11-3%203%203%203m-3-3h5%27%2F%3E%3C%2Fsvg%3E") center / 22px no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%274%27%20width%3D%2718%27%20height%3D%2716%27%20rx%3D%273%27%2F%3E%3Cpath%20d%3D%27M9%204v16m8-11-3%203%203%203m-3-3h5%27%2F%3E%3C%2Fsvg%3E") center / 22px no-repeat;
+  }
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-wordpress #collapse-button .collapse-button-icon::after {
+    content: '\f148'; background: none; -webkit-mask: none; mask: none;
+  }
+  body.wp-admin.mozzy-admin-theme #collapse-button .collapse-button-label { text-align: left; }
+  body.wp-admin.mozzy-admin-theme.folded #collapse-button {
+    justify-content: center; gap: 0; margin: 3px 4px; padding: 0; width: calc(100% - 8px);
+  }
+  body.wp-admin.mozzy-admin-theme.folded #collapse-button .collapse-button-label { display: none !important; }
+}
+@media (min-width: 783px) and (max-width: 960px) {
+  body.wp-admin.mozzy-admin-theme.auto-fold #collapse-button {
+    justify-content: center; gap: 0; margin: 3px 4px; padding: 0; width: calc(100% - 8px);
+  }
+  body.wp-admin.mozzy-admin-theme.auto-fold #collapse-button .collapse-button-label { display: none !important; }
+  body.wp-admin.mozzy-admin-theme.auto-fold #collapse-button .collapse-button-icon::after { transform: rotate(180deg); }
+  body.wp-admin.mozzy-admin-theme.auto-fold.rtl #collapse-button .collapse-button-icon::after { transform: none; }
+}
+
+/* The footer stays visible while the navigation list scrolls above it. */
+@media (min-width: 783px) {
+  body.wp-admin.mozzy-admin-theme #adminmenuwrap,
+  body.wp-admin.mozzy-admin-theme #adminmenuwrap::after {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+  body.wp-admin.mozzy-admin-theme #adminmenu #collapse-menu {
+    position: fixed; left: 0; right: auto; bottom: 0;
+    box-sizing: border-box; width: 216px;
+    height: calc(68px + env(safe-area-inset-bottom, 0px));
+    margin: 0; padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px));
+    background: var(--creative-surface);
+    border-right: 1px solid var(--creative-border);
+    z-index: 9992;
+  }
+  body.wp-admin.mozzy-admin-theme.folded #adminmenu #collapse-menu { width: 56px; }
+  body.wp-admin.mozzy-admin-theme.rtl #adminmenu #collapse-menu { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--creative-border); }
+}
+@media (min-width: 783px) and (max-width: 960px) {
+  body.wp-admin.mozzy-admin-theme.auto-fold #adminmenu #collapse-menu { width: 56px; }
+}
+
+/* Native ZIP pickers keep their filename and upload behaviour inside a branded card. */
+body.wp-admin.mozzy-admin-theme :is(.upload-plugin, .upload-theme) .wp-upload-form {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: min(100%, 600px);
+  margin: 24px 0;
+  padding: 24px;
+  border: 1px dashed color-mix(in srgb, var(--creative-brand) 35%, var(--creative-border));
+  border-radius: 14px;
+  background: var(--creative-surface);
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--creative-ink) 4%, transparent);
+  text-align: start;
+}
+body.wp-admin.mozzy-admin-theme :is(.upload-plugin, .upload-theme) .wp-upload-form input[type="file"] {
+  flex: 1 1 300px;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--creative-muted);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  background: transparent;
+  border: 0;
+}
+body.wp-admin.mozzy-admin-theme :is(.upload-plugin, .upload-theme) input[type="file"]::file-selector-button {
+  margin-inline-end: 14px;
+  padding: 10px 16px;
+  min-height: 42px;
+  border: 1px solid color-mix(in srgb, var(--creative-brand) 30%, var(--creative-border));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--creative-brand) 9%, var(--creative-surface));
+  color: var(--creative-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+body.wp-admin.mozzy-admin-theme :is(.upload-plugin, .upload-theme) input[type="file"]::file-selector-button:hover {
+  background: color-mix(in srgb, var(--creative-brand) 16%, var(--creative-surface));
+  border-color: var(--creative-brand);
+}
+body.wp-admin.mozzy-admin-theme :is(.upload-plugin, .upload-theme) .wp-upload-form input[type="submit"].button {
+  flex: 0 0 auto;
+  margin: 0;
+  min-height: 42px;
+}
+@media (max-width: 600px) {
+  body.wp-admin.mozzy-admin-theme :is(.upload-plugin, .upload-theme) .wp-upload-form {
+    gap: 16px;
+    padding: 20px;
+  }
+  body.wp-admin.mozzy-admin-theme :is(.upload-plugin, .upload-theme) .wp-upload-form input[type="file"] { flex-basis: 100%; }
+  body.wp-admin.mozzy-admin-theme :is(.upload-plugin, .upload-theme) .wp-upload-form input[type="submit"].button { margin-inline-start: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.wp-admin.mozzy-admin-theme :is(.upload-plugin, .upload-theme) input[type="file"]::file-selector-button { transition: none; }
 }

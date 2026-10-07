@@ -8,28 +8,28 @@
 }
 
 @media (min-width: 480px) {
-  body.wp-admin.mozzy-admin-theme #menu-dashboard .wp-menu-image::before,
-  body.wp-admin.mozzy-admin-theme #menu-media .wp-menu-image::before,
-  body.wp-admin.mozzy-admin-theme #menu-pages .wp-menu-image::before,
-  body.wp-admin.mozzy-admin-theme #toplevel_page_wpcf7 .wp-menu-image::before,
-  body.wp-admin.mozzy-admin-theme #menu-appearance .wp-menu-image::before,
-  body.wp-admin.mozzy-admin-theme #menu-plugins .wp-menu-image::before,
-  body.wp-admin.mozzy-admin-theme #menu-users .wp-menu-image::before,
-  body.wp-admin.mozzy-admin-theme #menu-tools .wp-menu-image::before,
-  body.wp-admin.mozzy-admin-theme #menu-settings .wp-menu-image::before,
-  body.wp-admin.mozzy-admin-theme #menu-posts .wp-menu-image::before {
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-twentytwo #menu-dashboard .wp-menu-image::before,
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-twentytwo #menu-media .wp-menu-image::before,
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-twentytwo #menu-pages .wp-menu-image::before,
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-twentytwo #toplevel_page_wpcf7 .wp-menu-image::before,
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-twentytwo #menu-appearance .wp-menu-image::before,
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-twentytwo #menu-plugins .wp-menu-image::before,
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-twentytwo #menu-users .wp-menu-image::before,
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-twentytwo #menu-tools .wp-menu-image::before,
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-twentytwo #menu-settings .wp-menu-image::before,
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-twentytwo #menu-posts .wp-menu-image::before {
     font-family: twentytwo-icons;
   }
 
-  body.wp-admin.mozzy-admin-theme #adminmenu #menu-dashboard .wp-menu-image::before { content: "\e99a"; }
-  body.wp-admin.mozzy-admin-theme #adminmenu #menu-posts .wp-menu-image::before { content: "\e94c"; }
-  body.wp-admin.mozzy-admin-theme #adminmenu #menu-media .wp-menu-image::before { content: "\e94a"; }
-  body.wp-admin.mozzy-admin-theme #adminmenu #menu-pages .wp-menu-image::before { content: "\e94e"; }
-  body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_wpcf7 .wp-menu-image::before { content: "\e999"; }
-  body.wp-admin.mozzy-admin-theme #adminmenu #menu-appearance .wp-menu-image::before { content: "\e94b"; }
-  body.wp-admin.mozzy-admin-theme #adminmenu #menu-plugins .wp-menu-image::before { content: "\e9e9"; }
-  body.wp-admin.mozzy-admin-theme #adminmenu #menu-users .wp-menu-image::before { content: "\e9f9"; }
-  body.wp-admin.mozzy-admin-theme #adminmenu #menu-tools .wp-menu-image::before { content: "\e94d"; }
-  body.wp-admin.mozzy-admin-theme #adminmenu #menu-settings .wp-menu-image::before { content: "\e99c"; }
-  body.wp-admin.mozzy-admin-theme #adminmenu #menu-posts-product .wp-menu-image::before { content: "\e9a2"; }
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-twentytwo #adminmenu #menu-dashboard .wp-menu-image::before { content: "\e99a"; }
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-twentytwo #adminmenu #menu-posts .wp-menu-image::before { content: "\e94c"; }
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-twentytwo #adminmenu #menu-media .wp-menu-image::before { content: "\e94a"; }
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-twentytwo #adminmenu #menu-pages .wp-menu-image::before { content: "\e94e"; }
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-twentytwo #adminmenu #toplevel_page_wpcf7 .wp-menu-image::before { content: "\e999"; }
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-twentytwo #adminmenu #menu-appearance .wp-menu-image::before { content: "\e94b"; }
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-twentytwo #adminmenu #menu-plugins .wp-menu-image::before { content: "\e9e9"; }
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-twentytwo #adminmenu #menu-users .wp-menu-image::before { content: "\e9f9"; }
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-twentytwo #adminmenu #menu-tools .wp-menu-image::before { content: "\e94d"; }
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-twentytwo #adminmenu #menu-settings .wp-menu-image::before { content: "\e99c"; }
+  body.wp-admin.mozzy-admin-theme.mozzy-icons-twentytwo #adminmenu #menu-posts-product .wp-menu-image::before { content: "\e9a2"; }
 }

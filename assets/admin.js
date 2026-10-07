@@ -1076,11 +1076,14 @@ document.addEventListener('click', function (event) {
     if (!panel) return;
     var button = panel.querySelector('[data-license-refresh]');
     var feedback = panel.querySelector('[data-license-feedback]');
+    var content = panel.querySelector('[data-license-content]');
+    if (!content) return;
     var busy = false;
     var checkedAt = 0;
     async function refresh() {
         if (busy) return;
-        busy = true; button.disabled = true; button.textContent = 'Checking…';
+        busy = true;
+        if (button) { button.disabled = true; button.textContent = 'Checking…'; }
         panel.setAttribute('aria-busy', 'true');
         var controller = new AbortController();
         var timeout = setTimeout(function () { controller.abort(); }, 15000);
@@ -1091,22 +1094,22 @@ document.addEventListener('click', function (event) {
             });
             var result = await response.json();
             if (!response.ok || !result.success) {
-                if (result.data && result.data.html) panel.querySelector('[data-license-content]').innerHTML = result.data.html;
-                feedback.textContent = result.data && result.data.message || 'Could not refresh. Reload this page and try again.';
+                if (result.data && result.data.html) content.innerHTML = result.data.html;
+                if (feedback) feedback.textContent = result.data && result.data.message || 'Could not refresh. Reload this page and try again.';
                 return;
             }
             // Markup comes only from our nonce-protected same-origin PHP renderer.
-            panel.querySelector('[data-license-content]').innerHTML = result.data.html;
-            feedback.textContent = result.data.message;
+            content.innerHTML = result.data.html;
+            if (feedback) feedback.textContent = result.data.message;
             checkedAt = Date.now();
         } catch (error) {
-            feedback.textContent = 'Unable to reach Mozzy. Showing the last saved plan; try again shortly.';
+            if (feedback) feedback.textContent = 'Unable to reach Mozzy. Showing the last saved plan; try again shortly.';
         } finally {
-            clearTimeout(timeout); busy = false; button.disabled = false;
-            button.textContent = 'Refresh plan'; panel.removeAttribute('aria-busy');
+            clearTimeout(timeout); busy = false; if (button) button.disabled = false;
+            if (button) button.textContent = 'Refresh plan'; panel.removeAttribute('aria-busy');
         }
     }
-    button.addEventListener('click', refresh);
+    if (button) button.addEventListener('click', refresh);
     document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - checkedAt > 60000) refresh(); });
     setInterval(function () { if (!document.hidden && Date.now() - checkedAt >= 60000) refresh(); }, 60000);
     refresh();

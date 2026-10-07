@@ -1,8 +1,8 @@
 .mozzy-assistance-admin {
-    --mozzy-orange: #ff6b35;
-    --mozzy-ink: #24211d;
-    --mozzy-muted: #6f6a62;
-    --mozzy-line: #ded8ce;
+    --mozzy-orange: #ad4e29;
+    --mozzy-ink: #24231f;
+    --mozzy-muted: #65635b;
+    --mozzy-line: #dedbd3;
     max-width: 980px;
     margin-top: 22px;
     color: var(--mozzy-ink);
@@ -15,15 +15,16 @@
     background: #fff;
     border: 1px solid var(--mozzy-line);
     border-radius: 16px;
-    box-shadow: 0 18px 48px rgba(49, 42, 32, 0.1);
+    box-shadow: 0 4px 18px rgba(36, 35, 31, 0.04);
 }
 .mozzy-assistance-hero {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 18px;
     padding: 28px 30px;
-    color: #f9f6ef;
-    background: linear-gradient(135deg, #292722, #1e1d1a);
+    color: var(--mozzy-ink);
+    background: #f4f1ea;
+    border-bottom: 1px solid var(--mozzy-line);
 }
 .mozzy-assistance-brand {
     display: flex;
@@ -38,8 +39,8 @@
     align-items: center;
     justify-content: center;
     line-height: 0;
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.11);
+    background: #fffdfa;
+    border: 1px solid var(--mozzy-line);
     border-radius: 13px;
 }
 .mozzy-assistance-mark svg {
@@ -53,36 +54,38 @@
     margin: 0;
 }
 .mozzy-assistance-brand span {
-    color: #aaa59c;
+    color: #777268;
     font-size: 10px;
     font-weight: 800;
     text-transform: uppercase;
 }
 .mozzy-assistance-title {
-    color: #fff;
-    font-size: 25px;
-    font-weight: 400;
+    color: var(--mozzy-ink);
+    font-size: 28px;
+    font-weight: 650;
+    letter-spacing: -0.7px;
     line-height: 1.3;
 }
 .mozzy-assistance-status {
     align-self: start;
     padding: 8px 11px;
-    background: rgba(255, 255, 255, 0.07);
+    background: #fffdfa;
+    border: 1px solid var(--mozzy-line);
     border-radius: 999px;
     font-size: 12px;
     font-weight: 750;
 }
 .mozzy-assistance-status.is-enabled {
-    color: #a9e8b9;
+    color: #386249;
 }
 .mozzy-assistance-status.is-disabled {
-    color: #f3c384;
+    color: #776341;
 }
 .mozzy-assistance-intro {
     grid-column: 1/-1;
     max-width: 670px;
     margin: 0;
-    color: #bbb5ac;
+    color: var(--mozzy-muted);
     line-height: 1.6;
 }
 .mozzy-assistance-body {
@@ -655,10 +658,8 @@
 
 /* Separate primary actions, connection checks and disconnect actions. */
 .mozzy-assistance-backup .mozzy-assistance-settings-save { margin-top: 30px; }
-.mozzy-assistance-backup .button.mozzy-action-neutral,
-.mozzy-assistance-backup [data-mozzy-destination-test] .button { background: #383633; border-color: #383633; color: #fff; }
-.mozzy-assistance-backup .button.mozzy-action-neutral:hover,
-.mozzy-assistance-backup [data-mozzy-destination-test] .button:hover { background: #22211f; border-color: #22211f; color: #fff; }
+.mozzy-assistance-backup .button.mozzy-action-neutral { background: #383633; border-color: #383633; color: #fff; }
+.mozzy-assistance-backup .button.mozzy-action-neutral:hover { background: #22211f; border-color: #22211f; color: #fff; }
 .mozzy-assistance-backup .mozzy-assistance-destination .button-primary { background: #383633; border-color: #383633; color: #fff; }
 .mozzy-assistance-backup .mozzy-assistance-destination .button-primary:hover { background: #22211f; border-color: #22211f; color: #fff; }
 .mozzy-assistance-backup .button.mozzy-action-disconnect { background: #fff5f4; border-color: #dba49f; color: #a12920; }
@@ -693,9 +694,9 @@
 .mozzy-backup-settings-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
 .mozzy-backup-icon-choice { position: relative; cursor: pointer; }
 .mozzy-backup-icon-choice input { position: absolute; width: 1px; height: 1px; margin: -1px; clip-path: inset(50%); overflow: hidden; }
-.mozzy-backup-icon-choice > span { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; box-sizing: border-box; padding: 10px 12px; border: 1px solid #d7d1c9; border-radius: 8px; color: #625b52; background: #faf8f4; font-weight: 600; }
-.mozzy-backup-icon-choice svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.mozzy-backup-icon-choice:hover > span { background: #fff0e8; border-color: #efb397; }
+.mozzy-backup-icon-choice > span, .mozzy-assistance-admin .button.mozzy-storage-test { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; box-sizing: border-box; padding: 10px 12px; border: 1px solid #d7d1c9; border-radius: 8px; color: #625b52; background: #faf8f4; font-weight: 600; }
+.mozzy-backup-icon-choice svg, .mozzy-storage-test svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mozzy-backup-icon-choice:hover > span, .mozzy-assistance-admin .button.mozzy-storage-test:hover { background: #fff0e8; border-color: #efb397; }
 .mozzy-backup-icon-choice input:checked + span { background: #ff6b35; border-color: #c74616; color: #fff; }
 .mozzy-backup-icon-choice input:focus-visible + span { outline: 2px solid #aa360d; outline-offset: 3px; }
 
@@ -1060,12 +1061,12 @@ body.toplevel_page_mozzy-assistance:has(.mozzy-connected-scene) #wpfooter { disp
 .mozzy-backup-unavailable { color: #625b52; font-size: 12px; line-height: 1.4; }
 
 /* Connected Overview dashboard. */
-.mozzy-assistance-admin.mozzy-connected-scene { background: radial-gradient(circle at 78% 12%, rgba(255,104,64,.09), transparent 34%), #0d0f0e; padding: 48px 40px; }
+.mozzy-assistance-admin.mozzy-connected-scene { background: #f4f1ea; padding: 48px 40px; }
 .mozzy-connected-scene > .mozzy-assistance-shell { max-width: 1120px; background: transparent; border: 0; box-shadow: none; overflow: visible; }
 .mozzy-connected-scene .mozzy-assistance-hero { padding: 0 0 28px; background: transparent; }
 .mozzy-connected-scene .mozzy-assistance-body { padding: 0; }
 .mozzy-overview-grid { display: grid; grid-template-columns: minmax(0,1.7fr) minmax(260px,1fr); gap: 22px; align-items: start; }
-.mozzy-overview-main,.mozzy-overview-resource { background: #fff; border: 1px solid #e5e1db; border-radius: 16px; padding: 28px; box-shadow: 0 16px 36px #0002; }
+.mozzy-overview-main,.mozzy-overview-resource { background: #fff; border: 1px solid #e5e1db; border-radius: 16px; padding: 28px; box-shadow: 0 4px 18px #24231f06; }
 .mozzy-overview-main h2,.mozzy-overview-resource h2 { margin: 0 0 10px; font-size: 20px; line-height: 1.3; color: #24211d; }
 .mozzy-overview-lead,.mozzy-overview-resource p { margin: 0 0 22px; color: #6f6a62; line-height: 1.7; }
 .mozzy-overview-side { display: grid; gap: 20px; }
@@ -1078,7 +1079,7 @@ body.toplevel_page_mozzy-assistance:has(.mozzy-connected-scene) #wpfooter { disp
 .mozzy-overview-main .mozzy-assistance-actions { gap: 10px; }
 .mozzy-overview-version { margin: 22px 0 0; font-size: 11px; color: #827a70; }
 .mozzy-overview-eyebrow { display: block; margin-bottom: 10px; font-size: 10px; letter-spacing: 1.2px; font-weight: 700; color: #9b502f; }
-.mozzy-overview-resource-link { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; color: #b84015; text-decoration: none; border-top: 1px solid #eee9e3; font-weight: 600; }
+.mozzy-overview-resource-link { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; color: #d94b17; text-decoration: none; border-top: 1px solid #eee9e3; font-weight: 600; }
 .mozzy-overview-resource-link:hover { color: #e95725; }
 @media(max-width:1000px) { .mozzy-overview-grid { grid-template-columns: 1fr; } .mozzy-overview-side { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media(max-width:600px) { .mozzy-assistance-admin.mozzy-connected-scene { padding: 28px 18px; } .mozzy-overview-side { grid-template-columns: 1fr; } .mozzy-overview-main,.mozzy-overview-resource { padding: 22px; } .mozzy-overview-main .mozzy-assistance-overview { grid-template-columns: 1fr; } }
@@ -1115,7 +1116,7 @@ body.toplevel_page_mozzy-assistance:has(.mozzy-connected-scene) #wpfooter { disp
 .mozzy-project-identity { margin: 22px 0 16px; }
 .mozzy-project-identity > span { display: block; color: #756e64; font-size: 11px; text-transform: uppercase; letter-spacing: .6px; }
 .mozzy-project-identity > strong { display: block; margin-top: 6px; font-size: 20px; line-height: 1.4; }
-.mozzy-project-identity a { color: #b84015; text-decoration: none; }
+.mozzy-project-identity a { color: #d94b17; text-decoration: none; }
 .mozzy-project-identity a:hover { text-decoration: underline; }
 .mozzy-sync-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
 .mozzy-sync-pills > span { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 7px; padding: 7px 11px; border-radius: 999px; background: #f5f3ef; color: #756e64; font-size: 11px; line-height: 1.5; }
@@ -1378,11 +1379,11 @@ body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .mozzy-connected-scen
 
 /* Keep Mozzy's product screens orange even when the surrounding admin UI is branded. */
 body.wp-admin #wpbody-content :is(.mozzy-assistance-admin, .mozzy-tuner-settings, .mozzy-access-settings) {
-  --creative-brand: #d44b1a;
-  --creative-brand-hover: #b84015;
-  --creative-link-hover: #b84015;
+  --creative-brand: #d94b17;
+  --creative-brand-hover: #ff6b35;
+  --creative-link-hover: #d94b17;
   --creative-focus: color-mix(in srgb, #d44b1a 65%, var(--creative-surface, #fff));
-  --wp-admin-theme-color: #d44b1a;
+  --wp-admin-theme-color: #ff6b35;
   --wp-admin-theme-color--rgb: 212, 75, 26;
   --wp-admin-theme-color-darker-10: #c04418;
   --wp-admin-theme-color-darker-20: #b84015;
@@ -1410,17 +1411,19 @@ body.wp-admin #wpbody-content .mozzy-access-settings input[type="checkbox"]:chec
 body.wp-admin #wpbody-content .mozzy-access-settings input[type="checkbox"]:checked::before { color: #fff; filter: brightness(0) invert(1); }
 
 /* A clear plan comparison replaces the disconnected welcome panel. */
-.mozzy-welcome { padding: 64px 28px 40px; align-items: flex-start; }
-.mozzy-welcome-content { max-width: 1140px; padding: 24px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.mozzy-welcome-logo { width: 58px; height: 58px; margin-bottom: 18px; }
-.mozzy-plans-eyebrow { color: #b84015; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; margin: 0 0 12px; }
+.mozzy-welcome { padding: 0 28px 40px; align-items: flex-start; }
+.mozzy-welcome-content { max-width: 1140px; padding: 8px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.mozzy-welcome-brand { display: flex; justify-content: center; align-items: center; gap: 9px; margin: 0 auto 18px; color: #24231f; font-size: 22px; line-height: 1.2; font-weight: 600; }
+.mozzy-welcome-brand .mozzy-welcome-logo { width: 36px; height: 36px; margin: 0; }
+.mozzy-welcome-brand-works { color: #716d64; font-weight: 450; }
+.mozzy-plans-eyebrow { color: #d94b17; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; margin: 0 0 12px; }
 .mozzy-welcome-content h2 { font-size: clamp(28px, 3vw, 40px); letter-spacing: -1px; margin-bottom: 18px; }
 .mozzy-welcome-intro { max-width: 680px; font-size: 15px; line-height: 1.7; }
 .mozzy-plan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; text-align: left; }
 .mozzy-plan-card { display: flex; flex-direction: column; padding: 28px 24px; border: 1px solid #ded8ce; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px #312a200a; }
-.mozzy-plan-card.is-featured { border: 2px solid #d44b1a; padding: 27px 23px; box-shadow: 0 12px 32px #d44b1a12; }
+.mozzy-plan-card.is-featured { border: 2px solid #ad4e29; padding: 27px 23px; box-shadow: 0 12px 32px #d44b1a12; }
 .mozzy-plan-kicker { margin: 0 0 10px; color: #6f6a62; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
-.is-featured .mozzy-plan-kicker { color: #b84015; }
+.is-featured .mozzy-plan-kicker { color: #d94b17; }
 .mozzy-plan-card h3 { margin: 0 0 10px; font-size: 26px; line-height: 1.2; color: #24211d; }
 .mozzy-plan-description { margin: 0 0 24px; min-height: 44px; color: #6f6a62; font-size: 13px; line-height: 1.7; }
 .mozzy-plan-price { display: flex; align-items: baseline; gap: 4px; color: #6f6a62; font-size: 12px; }
@@ -1428,9 +1431,138 @@ body.wp-admin #wpbody-content .mozzy-access-settings input[type="checkbox"]:chec
 .mozzy-plan-billing { margin: 8px 0 20px; font-size: 11px; color: #6f6a62; }
 .mozzy-plan-card ul { padding: 18px 0 0; margin: 0 0 28px; border-top: 1px solid #eee9e3; list-style: none; flex: 1; }
 .mozzy-plan-card li { position: relative; padding-left: 20px; margin-bottom: 12px; color: #514d47; font-size: 13px; line-height: 1.6; }
-.mozzy-plan-card li::before { content: '\2713'; position: absolute; left: 0; color: #b84015; font-weight: 700; }
+.mozzy-plan-card li::before { content: '\2713'; position: absolute; left: 0; color: #d94b17; font-weight: 700; }
 .mozzy-plan-card form { margin-top: auto; }
 .mozzy-welcome-content .mozzy-plan-card .button { display: block; width: 100%; min-height: 46px; padding: 8px 12px; font-size: 13px; }
 .mozzy-welcome-content .mozzy-assistance-connect-help { max-width: 680px; margin-top: 24px; }
-@media(max-width:1000px) { .mozzy-welcome { padding: 64px 20px 32px; } .mozzy-plan-grid { gap: 12px; } .mozzy-plan-card { padding: 24px 18px; } .mozzy-plan-card.is-featured { padding: 23px 17px; } }
+@media(max-width:1000px) { .mozzy-welcome { padding: 0 20px 32px; } .mozzy-plan-grid { gap: 12px; } .mozzy-plan-card { padding: 24px 18px; } .mozzy-plan-card.is-featured { padding: 23px 17px; } }
 @media(max-width:820px) { .mozzy-plan-grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; } .mozzy-plan-description { min-height: 0; } }
+
+/* Mozzy Works: warm, light product surfaces within any WordPress admin theme. */
+body.wp-admin #wpbody-content .mozzy-assistance-admin {
+  --mozzy-ink: #24231f;
+  --mozzy-muted: #65635b;
+  --mozzy-line: #dedbd3;
+  --creative-ink: #24231f;
+  --creative-muted: #65635b;
+  --creative-surface: #fffdfa;
+  --creative-surface-alt: #f4f1ea;
+  --creative-border: #dedbd3;
+  color-scheme: light;
+  color: var(--mozzy-ink);
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-assistance-shell {
+  background: #fffdfa;
+  border-color: var(--mozzy-line);
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero {
+  background: #f4f1ea;
+  color: var(--mozzy-ink);
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-assistance-title { color: var(--mozzy-ink); }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-assistance-intro { color: var(--mozzy-muted); }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-assistance-mark { background: #fffdfa; border-color: var(--mozzy-line); }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-assistance-status.is-enabled { color: #386249; background: #edf3e9; border-color: #d4e1cd; }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-assistance-status.is-disabled { color: #776341; background: #eee8da; border-color: #e2d8c4; }
+body.wp-admin #wpbody-content .mozzy-assistance-admin :is(.mozzy-overview-main, .mozzy-overview-resource, .mozzy-plan-card, .mozzy-assistance-destination, .mozzy-assistance-restore-dialog) { background: #fffdfa; border-color: var(--mozzy-line); color: var(--mozzy-ink); }
+body.wp-admin #wpbody-content .mozzy-assistance-admin :is(.mozzy-assistance-stat, .mozzy-backup-overview-card, .mozzy-assistance-backup-component, .mozzy-application-card) { background: #f4f1ea; border-color: var(--mozzy-line); color: var(--mozzy-ink); }
+body.wp-admin #wpbody-content .mozzy-assistance-admin :is(h2, h3, h4, label, legend, strong, dt, dd) { color: var(--mozzy-ink); }
+body.wp-admin #wpbody-content .mozzy-assistance-admin :is(.mozzy-assistance-intro, .mozzy-overview-lead, .mozzy-overview-resource p, .mozzy-assistance-help, .mozzy-assistance-backup-steps li, .mozzy-backup-unavailable, .mozzy-assistance-stat span) { color: var(--mozzy-muted); }
+body.wp-admin #wpbody-content .mozzy-assistance-admin :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { background-color: #fffdfa; border-color: var(--mozzy-line); color: var(--mozzy-ink); }
+body.wp-admin #wpbody-content .mozzy-assistance-admin :is(.widefat, .widefat th, .widefat td) { background: #fffdfa; border-color: var(--mozzy-line); color: var(--mozzy-ink); }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .widefat thead :is(th, td) { background: #f4f1ea; }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .widefat tbody tr:nth-child(odd) :is(th, td) { background: #faf8f3; }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .button:not(.button-primary) { background: #fffdfa; border-color: var(--mozzy-line) !important; color: var(--mozzy-ink) !important; box-shadow: none; }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .button:not(.button-primary):hover { background: #f5ede3; border-color: #cbb9a5 !important; }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .button.mozzy-storage-test,
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-backup-icon-choice > span { min-height: 52px; padding: 10px 12px; background: #faf8f4; border: 1px solid #d7d1c9 !important; border-radius: 8px; color: #625b52 !important; font-weight: 600; }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .button.mozzy-storage-test { gap: 8px; line-height: 1.4; }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .button.mozzy-storage-test:hover,
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-backup-icon-choice:hover > span { background: #f5ede3; border-color: #cbb9a5 !important; }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-backup-icon-choice input:checked + span { background: #f4dfcf; color: #6f3c24 !important; border-color: #d8b99f !important; }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-welcome { background: #f4f1ea; }
+body.wp-admin #wpbody-content .mozzy-assistance-admin.mozzy-connected-scene { background: #f4f1ea; align-content: start; }
+body.wp-admin #wpbody-content .mozzy-connected-scene > .mozzy-assistance-shell { background: transparent; }
+body.wp-admin #wpbody-content .mozzy-connected-scene .mozzy-assistance-hero { background: transparent; }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-plan-card.is-featured { border-color: #ad4e29; box-shadow: 0 6px 20px #ad4e290a; }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-welcome-content .button.button-primary { box-shadow: none; transform: none; }
+@media (max-width: 600px) {
+  .mozzy-assistance-hero { padding: 24px 20px; gap: 16px; }
+  .mozzy-assistance-title { font-size: 25px; }
+  .mozzy-assistance-body { padding: 24px 20px; }
+  .mozzy-overview-main .mozzy-assistance-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mozzy-overview-main .mozzy-assistance-actions form:first-child { grid-column: 1 / -1; }
+}
+
+/* Match Mozzy Works backend actions, including the blended orange and soft shadow. */
+body.wp-admin #wpbody-content :is(.mozzy-assistance-admin, .mozzy-tuner-settings, .mozzy-access-settings) .button-primary {
+  background: #d8653b !important;
+  background: color-mix(in srgb, #ff6b35 76%, #5d514c) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  border-radius: 8px;
+  font-weight: 700;
+  box-shadow: 0 5px 14px rgba(180, 77, 40, .16) !important;
+  text-shadow: none;
+}
+body.wp-admin #wpbody-content :is(.mozzy-assistance-admin, .mozzy-tuner-settings, .mozzy-access-settings) .button-primary:is(:hover, :focus, :active) {
+  background: #ff6b35 !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  box-shadow: 0 5px 14px rgba(180, 77, 40, .16) !important;
+  transform: none;
+}
+body.wp-admin #wpbody-content :is(.mozzy-assistance-admin, .mozzy-tuner-settings, .mozzy-access-settings) .button-primary:focus-visible {
+  outline: 2px solid #ff6b35;
+  outline-offset: 3px;
+}
+
+/* Share Backups' product shell and Overview's heading weight across Mozzy tools. */
+body.wp-admin #wpbody-content :is(.mozzy-tuner-settings, .mozzy-access-settings) {
+  box-sizing: border-box;
+  max-width: 980px;
+  margin-top: 22px;
+  padding: 28px 30px;
+  border: 1px solid #dedbd3;
+  border-radius: 16px;
+  background: #fffdfa;
+  color: #24231f;
+  --creative-ink: #24231f;
+  --creative-muted: #65635b;
+  --creative-surface: #fffdfa;
+  --creative-border: #dedbd3;
+}
+body.wp-admin #wpbody-content :is(.mozzy-tuner-settings, .mozzy-access-settings) > h1 {
+  margin: 0;
+  padding: 0;
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 40px;
+  color: #24231f;
+}
+body.wp-admin #wpbody-content :is(.mozzy-tuner-settings, .mozzy-access-settings) > h1 + p { margin: 12px 0 24px; color: #65635b; }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-assistance-title { font-weight: 500; }
+body.wp-admin #wpbody-content .mozzy-assistance-admin.mozzy-connected-scene {
+  min-height: 0;
+  margin: 22px 20px 0 0;
+  padding: 0;
+  background: transparent;
+}
+body.wp-admin #wpbody-content .mozzy-connected-scene > .mozzy-assistance-shell {
+  padding: 28px 30px;
+  border: 1px solid #dedbd3;
+  border-radius: 16px;
+  background: #fffdfa;
+  box-shadow: 0 4px 18px rgba(36, 35, 31, .04);
+}
+body.wp-admin #wpbody-content .mozzy-connected-scene .mozzy-overview-main {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+@media (max-width: 600px) {
+  body.wp-admin #wpbody-content :is(.mozzy-tuner-settings, .mozzy-access-settings),
+  body.wp-admin #wpbody-content .mozzy-connected-scene > .mozzy-assistance-shell { padding: 24px 20px; }
+  body.wp-admin #wpbody-content .mozzy-assistance-admin.mozzy-connected-scene { margin-right: 10px; }
+}
