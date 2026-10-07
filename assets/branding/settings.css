@@ -492,3 +492,8 @@ body.wp-admin .mozzy-branding-settings .mozzy-branding-toast .notice-dismiss:foc
   content: ''; position: absolute; top: -16px; left: 0; right: 0;
   height: 16px; background: inherit; pointer-events: none;
 }
+
+.mozzy-branding-settings .mozzy-workspace-branding-note { margin-top: 12px; max-width: 600px; }
+.mozzy-branding-settings .mozzy-workspace-branding-note .description { margin: 0 0 6px; font-size: 13px; line-height: 1.6; }
+.mozzy-branding-settings .mozzy-workspace-branding-note > a { display: inline-block; font-size: 13px; font-weight: 600; text-decoration: none; }
+.mozzy-branding-settings .mozzy-workspace-branding-note > a:hover { text-decoration: underline; }

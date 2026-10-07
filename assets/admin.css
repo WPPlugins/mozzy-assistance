@@ -1566,3 +1566,39 @@ body.wp-admin #wpbody-content .mozzy-connected-scene .mozzy-overview-main {
   body.wp-admin #wpbody-content .mozzy-connected-scene > .mozzy-assistance-shell { padding: 24px 20px; }
   body.wp-admin #wpbody-content .mozzy-assistance-admin.mozzy-connected-scene { margin-right: 10px; }
 }
+
+/* Overview resources share one compact frame and continuous grid dividers. */
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-overview-side {
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--mozzy-line, #dedbd3);
+  border-radius: 10px;
+  overflow: hidden;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-overview-side > .mozzy-overview-resource {
+  min-width: 0;
+  margin: 0;
+  padding: 20px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-overview-side > .mozzy-overview-resource + .mozzy-overview-resource {
+  border-block-start: 1px solid var(--mozzy-line, #dedbd3);
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-overview-side h2 { font-size: 18px; }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-overview-side p { margin-bottom: 14px; }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-overview-side .mozzy-overview-eyebrow { margin-bottom: 8px; }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-overview-side .mozzy-branding-offer-icon { top: 20px; right: 20px; }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-overview-side .mozzy-backup-summary div { padding: 8px 0; }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-overview-side .mozzy-overview-resource-link { padding: 10px 0; }
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-overview-side .button[data-open-dialog="mozzy-support-dialog"] { margin-bottom: 12px; }
+@media (min-width: 781px) and (max-width: 1000px) {
+  body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-overview-side {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-overview-side > .mozzy-overview-resource + .mozzy-overview-resource {
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--mozzy-line, #dedbd3);
+  }
+}

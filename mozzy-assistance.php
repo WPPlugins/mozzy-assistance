@@ -3,7 +3,7 @@
  * Plugin Name: Mozzy Assistance
  * Plugin URI: https://mozzy.au/wordpress
  * Description: Private WordPress monitoring plus verified, optionally encrypted local and Google Drive backups.
- * Version: 3.2.144
+ * Version: 3.2.149
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Mozzy
@@ -14,7 +14,7 @@
  */
 defined('ABSPATH') || exit;
 
-define('MOZZY_ASSISTANCE_VERSION', '3.2.144');
+define('MOZZY_ASSISTANCE_VERSION', '3.2.149');
 define('MOZZY_ASSISTANCE_PLANS', 'W3sic2x1ZyI6ImZyZWUiLCJuYW1lIjoiRnJlZSIsIm1vbnRobHlfcHJpY2VfY2VudHMiOjAsIndvcmtzcGFjZV9saW1pdCI6MSwicHJvamVjdF9saW1pdCI6MTB9LHsic2x1ZyI6InN0dWRpbyIsIm5hbWUiOiJQcm8iLCJtb250aGx5X3ByaWNlX2NlbnRzIjo3MDAsIndvcmtzcGFjZV9saW1pdCI6NSwicHJvamVjdF9saW1pdCI6MjB9LHsic2x1ZyI6ImFnZW5jeSIsIm5hbWUiOiJBZ2VuY3kiLCJtb250aGx5X3ByaWNlX2NlbnRzIjoxMjAwLCJ3b3Jrc3BhY2VfbGltaXQiOjE1LCJwcm9qZWN0X2xpbWl0IjpudWxsfV0=');
 define('MOZZY_ASSISTANCE_ENDPOINT', 'https://mozzy.au/api/v1/assistance/events');
 define('MOZZY_ASSISTANCE_CONNECT_URL', 'https://mozzy.au/connect/wordpress');
@@ -1036,7 +1036,7 @@ function mozzy_assistance_render_admin_screen($screen)
                         <li><strong>Stays private</strong><span>Mozzy does not send passwords, cookies, form contents, database records, users, visitor IP addresses, backup archives, object-storage credentials or recovery keys.</span></li>
                         <li><strong>Google Drive</strong><span>With easy connection, Mozzy securely manages Google authorization and stores your selected destination.</span></li>
                     </ul></section></details>
-                    <details name="mozzy-overview-details" class="mozzy-overview-privacy mozzy-php-accordion"><summary>PHP requirements</summary><div class="mozzy-php-content">
+                    <details name="mozzy-overview-details" class="mozzy-overview-privacy mozzy-php-accordion" open><summary>PHP requirements</summary><div class="mozzy-php-content">
                         <table><thead><tr><th>Setting</th><th>Current</th><th>Recommended</th></tr></thead><tbody>
                         <tr><th>PHP version</th><td><?php echo esc_html(PHP_VERSION); ?></td><td>8.4 or newer, with compatible plugins</td></tr>
                         <tr><th>Memory limit</th><td><?php echo esc_html(ini_get('memory_limit')); ?></td><td>512M for larger sites</td></tr>

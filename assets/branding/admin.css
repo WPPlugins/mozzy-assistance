@@ -967,7 +967,7 @@ body.index-php.mozzy-admin-theme #welcome-panel .welcome-panel-column a {
   body.wp-admin.mozzy-admin-theme.folded #adminmenu li.menu-top.wp-has-submenu:is(.creative-hover-ready, :focus-within, .opensub) > a.menu-top .wp-menu-image::before {
     color: #fff !important;
   }
-  body.wp-admin.mozzy-admin-theme.folded #adminmenu li.menu-top.wp-has-submenu:is(.creative-hover-ready, :focus-within, .opensub) > a.menu-top :is(.wp-menu-image.svg, .wp-menu-image img) {
+  body.wp-admin.mozzy-admin-theme.folded #adminmenu li.menu-top.wp-has-submenu:is(.creative-hover-ready, :focus-within, .opensub) > a.menu-top .wp-menu-image.svg {
     filter: brightness(0) invert(1) !important;
   }
   body.wp-admin.mozzy-admin-theme.folded #adminmenu .creative-menu-indicator {
@@ -1103,7 +1103,7 @@ body.index-php.mozzy-admin-theme #welcome-panel .welcome-panel-column a {
   body.wp-admin.mozzy-admin-theme.auto-fold #adminmenu li.menu-top.wp-has-submenu:is(.creative-hover-ready, :focus-within, .opensub) > a.menu-top .wp-menu-image::before {
     color: #fff !important;
   }
-  body.wp-admin.mozzy-admin-theme.auto-fold #adminmenu li.menu-top.wp-has-submenu:is(.creative-hover-ready, :focus-within, .opensub) > a.menu-top :is(.wp-menu-image.svg, .wp-menu-image img) {
+  body.wp-admin.mozzy-admin-theme.auto-fold #adminmenu li.menu-top.wp-has-submenu:is(.creative-hover-ready, :focus-within, .opensub) > a.menu-top .wp-menu-image.svg {
     filter: brightness(0) invert(1) !important;
   }
   body.wp-admin.mozzy-admin-theme.auto-fold #adminmenu .creative-menu-indicator {

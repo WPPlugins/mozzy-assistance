@@ -27,13 +27,30 @@ body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top > a.menu-top .wp-menu-i
 body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top > a.menu-top .wp-menu-image svg[stroke]:not([stroke="none"]) {
   stroke: currentColor !important;
 }
-/* Raster assets retain their shape, with neutral colour as the general fallback. */
+/* Image files keep their artwork, with a contrasting 28px tile for transparent logos. */
 body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top > a.menu-top .wp-menu-image img {
-  filter: grayscale(1);
+  box-sizing: border-box;
+  display: block;
+  width: 28px;
+  height: 28px;
+  padding: 4px;
+  margin: 0;
+  object-fit: contain;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--creative-brand) 75%, #253746);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--creative-surface) 25%, transparent);
+  filter: none !important;
   opacity: 1;
 }
 body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top:is(.current, .wp-has-current-submenu) > a.menu-top .wp-menu-image img {
-  filter: brightness(0) invert(1);
+  background: color-mix(in srgb, var(--creative-brand) 55%, #253746);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 30%);
+}
+@media (min-width: 783px) {
+  body.wp-admin.mozzy-admin-theme:is(.folded, .auto-fold) #adminmenu > li.menu-top.wp-has-submenu:is(.creative-hover-ready, :focus-within, .opensub) > a.menu-top .wp-menu-image img {
+    background: color-mix(in srgb, var(--creative-brand) 55%, #253746);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 30%);
+  }
 }
 body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_mozzy-assistance > a.menu-top .wp-menu-image::before {
   background-color: var(--mozzy-menu-icon-color) !important;

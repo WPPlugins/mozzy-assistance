@@ -4,7 +4,7 @@ Tags: monitoring, backup, google drive, health check, wordpress maintenance
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.2.144
+Stable tag: 3.2.149
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -233,6 +233,21 @@ and securely retain every recovery-key file, including older keys kept after a
 rotation. Importing the matching key makes its encrypted archives restorable.
 
 == Changelog ==
+
+= 3.2.149 =
+* Show PHP requirements expanded by default in Overview.
+
+= 3.2.148 =
+* Combine Overview resources into a compact bordered grid with shared dividers and responsive columns.
+
+= 3.2.147 =
+* Keep plugin sidebar image icons in their original colours with a contrasting rounded badge, including selected and collapsed states.
+
+= 3.2.146 =
+* Open workspace branding using the connected project’s canonical owner and workspace URL; guide missing connections to Overview.
+
+= 3.2.145 =
+* Add a compact workspace branding description and direct link below the admin branding toggle.
 
 = 3.2.144 =
 * Style plugin and theme ZIP upload panels and native file chooser buttons with the selected custom admin palette, including responsive layouts.

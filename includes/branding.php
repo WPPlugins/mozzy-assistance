@@ -50,6 +50,24 @@ add_action('admin_enqueue_scripts', function () {
     wp_dequeue_script('121creative-admin-actions');
 }, 999);
 
+function mozzy_assistance_workspace_branding_url()
+{
+    $connection = (array) get_option('mozzy_assistance_settings', []);
+    if (empty($connection['token'])) return '';
+    $sync = (array) get_option('mozzy_assistance_branding_sync', []);
+    foreach ([$connection['project_url'] ?? '', $sync['project_url'] ?? ''] as $project_url) {
+        if (! is_string($project_url)) continue;
+        $parts = wp_parse_url($project_url);
+        // Pairing and heartbeat responses carry the canonical owner/workspace dashboard URL.
+        if (! is_array($parts) || ($parts['scheme'] ?? '') !== 'https' || empty($parts['host'])
+            || isset($parts['user']) || isset($parts['pass'])
+            || ! preg_match('#^/([a-z0-9]+(?:-[a-z0-9]+)*)/([a-z0-9]+(?:-[a-z0-9]+)*)/?$#', $parts['path'] ?? '', $matches)) continue;
+        $origin = 'https://'.$parts['host'].(isset($parts['port']) ? ':'.$parts['port'] : '');
+        return $origin.'/'.$matches[1].'/'.$matches[2].'/workspace/agency-branding';
+    }
+    return '';
+}
+
 function mozzy_assistance_branding_settings()
 {
     $saved = (array) get_option('mozzy_assistance_branding', []);
@@ -593,6 +611,7 @@ function mozzy_assistance_render_branding_page()
 
     $settings = mozzy_assistance_branding_settings();
     $agency_sync = (array) get_option('mozzy_assistance_branding_sync', []);
+    $workspace_branding_url = mozzy_assistance_workspace_branding_url();
     ?>
     <div class="wrap mozzy-branding-settings">
         <?php if (! empty($agency_sync['version'])) : ?>
@@ -623,6 +642,14 @@ function mozzy_assistance_render_branding_page()
             <table class="form-table" role="presentation">
                 <tr><th scope="row"><?php esc_html_e('Branding', 'mozzy-assistance'); ?></th><td>
                     <label class="mozzy-setting-switch"><input type="checkbox" name="enabled" value="yes" role="switch" data-mozzy-admin-theme-switch <?php checked($settings['enabled'], 'yes'); ?>><span class="mozzy-switch-track" aria-hidden="true"></span><span><?php esc_html_e('Enable admin branding', 'mozzy-assistance'); ?></span></label>
+                    <div class="mozzy-workspace-branding-note">
+                        <p class="description"><?php esc_html_e('Manage branding across your active WordPress connections in Mozzy → Workspace → Branding. Select the sites to update, then publish once. Included with Pro and Agency.', 'mozzy-assistance'); ?></p>
+                        <?php if ($workspace_branding_url) : ?>
+                        <a href="<?php echo esc_url($workspace_branding_url); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Manage workspace branding', 'mozzy-assistance'); ?> <span aria-hidden="true">↗</span><span class="screen-reader-text"><?php esc_html_e(' (opens in a new tab)', 'mozzy-assistance'); ?></span></a>
+                        <?php else : ?>
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=mozzy-assistance')); ?>"><?php esc_html_e('Open Overview to connect or refresh workspace details', 'mozzy-assistance'); ?> <span aria-hidden="true">→</span></a>
+                        <?php endif; ?>
+                    </div>
                 </td></tr>
             </table></section>
             <?php if ($settings['enabled'] === 'yes') : ?>
