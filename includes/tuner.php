@@ -96,7 +96,7 @@ function mozzy_assistance_render_tuner_page()
 }
 
 add_action('admin_enqueue_scripts', function ($hook_suffix) {
-    if ($hook_suffix === 'mozzy_page_mozzy-assistance-tuner') {
+    if (in_array($hook_suffix, ['geckada_page_mozzy-assistance-tuner', 'mozzy_page_mozzy-assistance-tuner'], true)) {
         wp_enqueue_style('mozzy-assistance-branding-settings', MOZZY_ASSISTANCE_URL.'assets/branding/settings.css', [], MOZZY_ASSISTANCE_VERSION);
         wp_enqueue_script('mozzy-assistance-tuner', MOZZY_ASSISTANCE_URL.'assets/tuner.js', [], MOZZY_ASSISTANCE_VERSION, true);
     }

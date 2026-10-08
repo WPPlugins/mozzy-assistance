@@ -497,3 +497,32 @@ body.wp-admin .mozzy-branding-settings .mozzy-branding-toast .notice-dismiss:foc
 .mozzy-branding-settings .mozzy-workspace-branding-note .description { margin: 0 0 6px; font-size: 13px; line-height: 1.6; }
 .mozzy-branding-settings .mozzy-workspace-branding-note > a { display: inline-block; font-size: 13px; font-weight: 600; text-decoration: none; }
 .mozzy-branding-settings .mozzy-workspace-branding-note > a:hover { text-decoration: underline; }
+
+/* Branding follows its chosen theme; only the product Save Branding action uses Geckada colours. */
+body.wp-admin.wp-core-ui .mozzy-branding-settings .button.mozzy-branding-save,
+body.wp-admin.wp-core-ui .mozzy-branding-settings .button.mozzy-branding-save.is-saving {
+  background: linear-gradient(110deg, #b90e69 0%, #d63263 60%, #dc405d 100%) !important;
+  border-color: #b90e69 !important;
+  color: #fff !important;
+  box-shadow: 0 5px 14px rgb(185 14 105 / 18%) !important;
+}
+body.wp-admin.wp-core-ui .mozzy-branding-settings .button.mozzy-branding-save:not(.is-saving):is(:hover, :focus, :active) {
+  background: linear-gradient(110deg, #a90d5d, #c82f54) !important;
+  border-color: #a90d5d !important;
+}
+body.wp-admin.wp-core-ui .mozzy-branding-settings .button.mozzy-branding-save:focus-visible {
+  outline: 2px solid #a90d5d;
+  outline-offset: 3px;
+}
+
+/* Site Tuner uses Geckada colours for its own controls. */
+body.wp-admin .mozzy-tuner-settings {
+  --creative-brand: #c51470;
+  --creative-brand-hover: #a90d5d;
+}
+body.wp-admin .mozzy-tuner-settings .mozzy-setting-switch input:checked + .mozzy-switch-track {
+  background: #c51470;
+}
+body.wp-admin .mozzy-tuner-settings .mozzy-setting-switch input:focus-visible + .mozzy-switch-track {
+  outline-color: #a90d5d;
+}

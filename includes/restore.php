@@ -689,7 +689,7 @@ function mozzy_assistance_restore_health_step(&$job)
     mozzy_assistance_restore_end(
         $job,
         'success',
-        'Restore completed and passed database and filesystem health checks. Protected files such as wp-config.php and Mozzy Assistance were preserved.'
+        'Restore completed and passed database and filesystem health checks. Protected files such as wp-config.php and Geckada were preserved.'
     );
 }
 
@@ -931,7 +931,7 @@ function mozzy_assistance_restore_render($history)
                 <input type="hidden" name="action" value="mozzy_assistance_restore_start"><input type="hidden" name="backup_file" value="<?php echo esc_attr($filename); ?>"><?php wp_nonce_field('mozzy_assistance_restore_start'); ?>
                 <h2>Restore this verified backup?</h2>
                 <p><strong><?php echo esc_html($filename); ?></strong></p>
-                <p>Mozzy will first create a fresh safety backup. It then overlays site files and restores the database in background batches. <code>wp-config.php</code> and the active Mozzy Assistance plugin are preserved.</p>
+                <p>Mozzy will first create a fresh safety backup. It then overlays site files and restores the database in background batches. <code>wp-config.php</code> and the active Geckada plugin are preserved.</p>
                 <label class="mozzy-assistance-field"><span>Type RESTORE to confirm</span><input name="restore_confirmation" pattern="RESTORE" autocomplete="off" required></label>
                 <div class="mozzy-assistance-backup-actions"><button class="button" type="button" data-close-dialog>Cancel</button><button class="button button-primary" type="submit">Create safety backup and restore</button></div>
             </form>

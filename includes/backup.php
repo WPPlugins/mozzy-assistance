@@ -1,6 +1,6 @@
 <?php
 /**
- * Local and Google Drive backups for Mozzy Assistance.
+ * Local and Google Drive backups for Geckada.
  *
  * This file intentionally uses only WordPress and PHP APIs so the connector does
  * not ship an SDK that can collide with another plugin's Composer dependencies.
@@ -1359,7 +1359,9 @@ function mozzy_assistance_backup_render()
     $managed_policy = mozzy_assistance_backup_managed_policy();
     $next = wp_next_scheduled($managed_policy ? 'mozzy_assistance_managed_backup' : 'mozzy_assistance_backup');
     $redirect_uri = admin_url('admin-post.php?action=mozzy_assistance_google_callback');
-    $history = array_slice((array) get_option('mozzy_assistance_backup_history', []), 0, 5);
+    // The option stores at most 20 records. Show every record so deleting one
+    // cannot make a similar-looking older record silently take its place.
+    $history = (array) get_option('mozzy_assistance_backup_history', []);
     $providers = (array) mozzy_assistance_backup_providers();
     $connected_provider_labels = array_values(array_map(function ($provider) {
         return $provider['label'];
@@ -1409,6 +1411,7 @@ function mozzy_assistance_backup_render()
             <section class="mozzy-assistance-backup-history" data-backup-history aria-labelledby="mozzy-backup-history-title">
             <div class="mozzy-backup-history-heading"><h3 id="mozzy-backup-history-title">Recent backups</h3><?php echo $top_backup_actions; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
             </div>
+            <p class="mozzy-backup-history-explainer">Showing all <?php echo esc_html(count($history)); ?> backup records. Deleting a row removes that record from this list.</p>
             <div class="mozzy-backup-history-scroll">
             <table class="widefat striped"><thead><tr><th>Created</th><th>Size</th><th>Destination</th><th></th></tr></thead><tbody>
             <?php foreach ($history as $item) {
@@ -1657,9 +1660,10 @@ function mozzy_assistance_backup_delete_local($filename)
         $path = mozzy_assistance_backup_existing_file($filename);
         if (! mozzy_assistance_set_delete_files($filename)) return new WP_Error('delete_failed', 'A backup part could not be removed.');
         if ($path !== false) { wp_delete_file($path); clearstatcache(true, $path); if (is_file($path)) return new WP_Error('delete_failed', 'The backup could not be deleted. Check the storage folder permissions.'); }
+        $deleted = reset($matches);
         $history = array_values(array_filter($history, function ($item) use ($filename) { return !is_array($item) || ($item['filename'] ?? '') !== $filename; }));
-        update_option('mozzy_assistance_backup_history', $history, false);
-        return true;
+        if (!update_option('mozzy_assistance_backup_history', $history, false)) return new WP_Error('history_update_failed', 'The backup file was removed, but the history entry could not be updated. Try deleting it again.');
+        return ['created_at' => (int) ($deleted['created_at'] ?? 0)];
     } finally { flock($lock, LOCK_UN); fclose($lock); }
 }
 
@@ -1669,7 +1673,10 @@ add_action('admin_post_mozzy_assistance_backup_delete', function () {
     if (!is_string($filename)) wp_die('Invalid backup.', '', ['response' => 400]);
     check_admin_referer('mozzy_assistance_backup_delete_'.$filename);
     $result = mozzy_assistance_backup_delete_local($filename);
-    mozzy_assistance_set_notice(is_wp_error($result) ? 'error' : 'success', is_wp_error($result) ? $result->get_error_message() : 'Local backup and history entry deleted. Any remote copies remain in their destination.');
+    $message = is_wp_error($result)
+        ? $result->get_error_message()
+        : 'Backup from '.wp_date('j M Y, g:i a', $result['created_at']).' deleted from local storage and history. Remote copies remain in their destination.';
+    mozzy_assistance_set_notice(is_wp_error($result) ? 'error' : 'success', $message);
     mozzy_assistance_backup_redirect();
 });
 

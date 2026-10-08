@@ -261,52 +261,52 @@ body.wp-admin.mozzy-admin-theme .wp-mail-smtp-page-title a.tab:not(.active) { bo
 
 /* Mozzy's backup workspace has its own light palette. Keep its dark colours
    local to this screen so the overview and public branding previews are intact. */
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-admin {
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-admin {
   --mozzy-ink: #ededed;
   --mozzy-muted: #bcbcbc;
   --mozzy-line: #454545;
   color: var(--mozzy-ink);
 }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-shell,
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-destination,
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-restore-dialog {
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-shell,
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-destination,
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-restore-dialog {
   background: #282828;
   color: var(--mozzy-ink);
   border-color: var(--mozzy-line);
 }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-body { color: var(--mozzy-ink); }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-body :is(h2, h3, h4, legend, label, strong) { color: var(--mozzy-ink); }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-body :is(p, small, .description, .mozzy-assistance-help) { color: var(--mozzy-muted); }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme :is(.mozzy-assistance-backup-component, .mozzy-assistance-backup-status, .mozzy-assistance-destination-body, .mozzy-assistance-encryption, .mozzy-assistance-progress-card, .mozzy-assistance-segments, .mozzy-backup-icon-choice > span) {
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-body { color: var(--mozzy-ink); }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-body :is(h2, h3, h4, legend, label, strong) { color: var(--mozzy-ink); }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-body :is(p, small, .description, .mozzy-assistance-help) { color: var(--mozzy-muted); }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme :is(.mozzy-assistance-backup-component, .mozzy-assistance-backup-status, .mozzy-assistance-destination-body, .mozzy-assistance-encryption, .mozzy-assistance-progress-card, .mozzy-assistance-segments, .mozzy-backup-icon-choice > span) {
   background: #303030;
   color: var(--mozzy-ink);
   border-color: var(--mozzy-line);
 }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme :is(.mozzy-assistance-discs span, .mozzy-assistance-step-dot, .mozzy-assistance-destination-body code) {
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme :is(.mozzy-assistance-discs span, .mozzy-assistance-step-dot, .mozzy-assistance-destination-body code) {
   background: #383838;
   color: var(--mozzy-ink);
   border-color: #555;
 }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-segments span { color: #d0d0d0; }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-destination:not([open]) > summary:hover { background: #473b36; color: #ffd2bf; }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme :is(.mozzy-assistance-segments, .mozzy-assistance-discs) input:checked + span,
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-backup-icon-choice input:checked + span { background: var(--creative-brand); color: #fff; border-color: var(--creative-brand); }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-admin .button:not(.button-primary):not(.mozzy-action-disconnect) { background: #383838; color: #ededed; border-color: #606060; }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-admin .button:not(.button-primary):not(.mozzy-action-disconnect):is(:hover, :focus-visible) { background: #484848; border-color: #8a8a8a; }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-admin .button.mozzy-action-disconnect { background: #452d2d; color: #ffc6c0; border-color: #865650; }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-provider-name { color: var(--mozzy-ink); }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-destination-status { background: #45403b; color: #e0d6c9; }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-destination-status.is-connected { background: #253c30; color: #a9e8b9; }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-destination-status.is-not-connected { background: #51432c; color: #ffdfa0; }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-destination-status.is-not-configured { background: #393f47; color: #cfdae8; }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-backup-steps li { color: #c6c6c6; }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-backup-steps li::before { background: #555; }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-progress-track { background: #464646; }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-retention-info-button { color: #d7d7d7; border-color: #858585; }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-backup input[type="checkbox"]:where(:not(.mozzy-backup-icon-choice input)) { background: #343434; border-color: #8a8a8a; }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-backup input[type="checkbox"]:is(:checked, :indeterminate) { background: var(--creative-brand); border-color: var(--creative-brand); }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-encryption input[type="file"] { background: #303030; border-color: #606060; color: #d4d4d4; }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-encryption input[type="file"]::file-selector-button { background: #48403c; color: #ffceb9; }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-segments span { color: #d0d0d0; }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-destination:not([open]) > summary:hover { background: #473b36; color: #ffd2bf; }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme :is(.mozzy-assistance-segments, .mozzy-assistance-discs) input:checked + span,
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-backup-icon-choice input:checked + span { background: var(--creative-brand); color: #fff; border-color: var(--creative-brand); }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-admin .button:not(.button-primary):not(.mozzy-action-disconnect) { background: #383838; color: #ededed; border-color: #606060; }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-admin .button:not(.button-primary):not(.mozzy-action-disconnect):is(:hover, :focus-visible) { background: #484848; border-color: #8a8a8a; }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-admin .button.mozzy-action-disconnect { background: #452d2d; color: #ffc6c0; border-color: #865650; }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-provider-name { color: var(--mozzy-ink); }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-destination-status { background: #45403b; color: #e0d6c9; }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-destination-status.is-connected { background: #253c30; color: #a9e8b9; }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-destination-status.is-not-connected { background: #51432c; color: #ffdfa0; }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-destination-status.is-not-configured { background: #393f47; color: #cfdae8; }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-backup-steps li { color: #c6c6c6; }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-backup-steps li::before { background: #555; }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-progress-track { background: #464646; }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-retention-info-button { color: #d7d7d7; border-color: #858585; }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-backup input[type="checkbox"]:where(:not(.mozzy-backup-icon-choice input)) { background: #343434; border-color: #8a8a8a; }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-backup input[type="checkbox"]:is(:checked, :indeterminate) { background: var(--creative-brand); border-color: var(--creative-brand); }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-encryption input[type="file"] { background: #303030; border-color: #606060; color: #d4d4d4; }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-encryption input[type="file"]::file-selector-button { background: #48403c; color: #ffceb9; }
 
 /* Mozzy tables share WordPress's striped table markup, which otherwise paints
    a white background beneath dark text rules. */
@@ -330,9 +330,9 @@ body.woocommerce-settings-payments-tab.mozzy-admin-theme :is(.woocommerce-offici
 body.woocommerce-settings-payments-tab.mozzy-admin-theme .other-payment-gateways { background: #2f2f2f; border-color: var(--creative-border); }
 body.woocommerce-settings-payments-tab.mozzy-admin-theme :is(.other-payment-gateways__header, .components-country-select-control__button) svg { fill: #d7d7d7; }
 body.woocommerce-settings-payments-tab.mozzy-admin-theme .components-country-select-control__label { color: #c3c3c3; }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-backup-unavailable { color: #c2c2c2; }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-application-card { background: #303030; border-color: var(--mozzy-line); color: var(--mozzy-ink); }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-application-card h4 span { background: #263c2e; color: #a9e8b9; }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-backup-unavailable { color: #c2c2c2; }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-application-card { background: #303030; border-color: var(--mozzy-line); color: var(--mozzy-ink); }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-application-card h4 span { background: #263c2e; color: #a9e8b9; }
 
 /* WordPress core metadata and update links must remain legible beside dark rows. */
 body.upload-php.mozzy-admin-theme .wp-list-table .filename { color: #bdbdbd; }
@@ -374,8 +374,8 @@ body.woocommerce-admin-page__home.mozzy-admin-theme .woocommerce-product-content
 body.woocommerce-settings-payments-tab.mozzy-admin-theme .settings-payment-gateways__header { border-color: var(--creative-border); }
 body.woocommerce-settings-payments-tab.mozzy-admin-theme .settings-payment-gateways__list .woocommerce-list__item :is(.drag-handle svg, .woocommerce-list__item-after svg) { color: #d4d4d4; fill: #d4d4d4; }
 body.woocommerce-settings-payments-tab.mozzy-admin-theme .woocommerce-incentive-banner__actions .is-tertiary { color: #c9b8ff; }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-history-actions .button[data-action-tooltip] { width: 40px; min-width: 40px; height: 40px; min-height: 40px; }
-body.mozzy_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-history-actions .button svg { width: 18px; height: 18px; min-width: 18px; flex: 0 0 18px; }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-history-actions .button[data-action-tooltip] { width: 40px; min-width: 40px; height: 40px; min-height: 40px; }
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-history-actions .button svg { width: 18px; height: 18px; min-width: 18px; flex: 0 0 18px; }
 
 /* Keep keyboard focus visible through the control state without a drawn ring. */
 body.wp-admin.mozzy-admin-theme :is(a, button, [role="button"], [role="tab"], .nav-tab):focus-visible {
@@ -489,3 +489,36 @@ body.plugins-php.mozzy-admin-theme .wp-list-table.plugins tr.plugin-update-tr .u
 body.plugin-install-php.mozzy-admin-theme .plugins-popular-tags-wrapper .popular-tags { background: #2b2b2b; border: 1px solid var(--creative-border); border-radius: 8px; padding: 16px 18px; }
 body.plugin-install-php.mozzy-admin-theme .plugins-popular-tags-wrapper .popular-tags a { color: #d4c4ff; }
 body.plugin-install-php.mozzy-admin-theme .plugins-popular-tags-wrapper .popular-tags a:is(:hover, :focus-visible) { color: #fff; }
+
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-destination > summary:is(:hover, :focus-visible) {
+  background: #4a2d3e;
+  color: #ffd8e9;
+}
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-destination > summary:is(:hover, :focus-visible) :is(.mozzy-accordion-symbol, .mozzy-assistance-provider-name),
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-destination > summary:is(:hover, :focus-visible)::after {
+  color: #ffd8e9;
+}
+
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-backup-children {
+  scrollbar-color: #d43b78 #332831;
+}
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-backup-children::-webkit-scrollbar-track {
+  background: #332831;
+}
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-backup-children::-webkit-scrollbar-thumb {
+  background: #d43b78;
+  border-color: #332831;
+}
+body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme .mozzy-assistance-backup-children::-webkit-scrollbar-thumb:hover {
+  background: #ed5d94;
+}
+
+html:has(body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme) {
+  scrollbar-color: #d43b78 #332831;
+}
+html:has(body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme)::-webkit-scrollbar-track { background: #332831; }
+html:has(body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme)::-webkit-scrollbar-thumb {
+  background: #d43b78;
+  border-color: #332831;
+}
+html:has(body.geckada_page_mozzy-assistance-backups.mozzy-admin-theme)::-webkit-scrollbar-thumb:hover { background: #ed5d94; }

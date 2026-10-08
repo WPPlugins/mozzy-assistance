@@ -1,12 +1,12 @@
 <?php
 /**
- * Plugin Name: Mozzy Assistance
+ * Plugin Name: Geckada
  * Plugin URI: https://mozzy.au/wordpress
  * Description: Private WordPress monitoring plus verified, optionally encrypted local and Google Drive backups.
- * Version: 3.2.149
+ * Version: 3.2.160
  * Requires at least: 6.0
  * Requires PHP: 7.4
- * Author: Mozzy
+ * Author: Geckada
  * Author URI: https://mozzy.au
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -14,7 +14,7 @@
  */
 defined('ABSPATH') || exit;
 
-define('MOZZY_ASSISTANCE_VERSION', '3.2.149');
+define('MOZZY_ASSISTANCE_VERSION', '3.2.160');
 define('MOZZY_ASSISTANCE_PLANS', 'W3sic2x1ZyI6ImZyZWUiLCJuYW1lIjoiRnJlZSIsIm1vbnRobHlfcHJpY2VfY2VudHMiOjAsIndvcmtzcGFjZV9saW1pdCI6MSwicHJvamVjdF9saW1pdCI6MTB9LHsic2x1ZyI6InN0dWRpbyIsIm5hbWUiOiJQcm8iLCJtb250aGx5X3ByaWNlX2NlbnRzIjo3MDAsIndvcmtzcGFjZV9saW1pdCI6NSwicHJvamVjdF9saW1pdCI6MjB9LHsic2x1ZyI6ImFnZW5jeSIsIm5hbWUiOiJBZ2VuY3kiLCJtb250aGx5X3ByaWNlX2NlbnRzIjoxMjAwLCJ3b3Jrc3BhY2VfbGltaXQiOjE1LCJwcm9qZWN0X2xpbWl0IjpudWxsfV0=');
 define('MOZZY_ASSISTANCE_ENDPOINT', 'https://mozzy.au/api/v1/assistance/events');
 define('MOZZY_ASSISTANCE_CONNECT_URL', 'https://mozzy.au/connect/wordpress');
@@ -40,7 +40,7 @@ function mozzy_assistance_enqueue_admin_assets($hook_suffix)
         wp_enqueue_script('heartbeat');
     }
 
-    if (! in_array($hook_suffix, ['toplevel_page_mozzy-assistance', 'mozzy_page_mozzy-assistance-backups'], true)) {
+    if (! in_array($hook_suffix, ['toplevel_page_mozzy-assistance', 'geckada_page_mozzy-assistance-backups', 'mozzy_page_mozzy-assistance-backups'], true)) {
         return;
     }
 
@@ -49,9 +49,9 @@ function mozzy_assistance_enqueue_admin_assets($hook_suffix)
 }
 add_action('admin_enqueue_scripts', 'mozzy_assistance_enqueue_admin_assets');
 
-// Mozzy's own screens retain its product palette, independently of custom Branding.
+// Geckada's own screens retain its product palette, independently of custom Branding.
 add_action('admin_enqueue_scripts', function ($hook_suffix) {
-    if (! in_array($hook_suffix, ['toplevel_page_mozzy-assistance', 'mozzy_page_mozzy-assistance-backups', 'mozzy_page_mozzy-assistance-tuner', 'mozzy_page_mozzy-assistance-access'], true)) return;
+    if (! in_array($hook_suffix, ['toplevel_page_mozzy-assistance', 'geckada_page_mozzy-assistance-backups', 'geckada_page_mozzy-assistance-tuner', 'geckada_page_mozzy-assistance-access', 'mozzy_page_mozzy-assistance-backups', 'mozzy_page_mozzy-assistance-tuner', 'mozzy_page_mozzy-assistance-access'], true)) return;
     wp_enqueue_style('mozzy-assistance-admin', MOZZY_ASSISTANCE_URL.'assets/admin.css', [], MOZZY_ASSISTANCE_VERSION);
 }, 1000);
 
@@ -157,7 +157,7 @@ function mozzy_assistance_clear_events()
 function mozzy_assistance_send($payload, $timeout = 4)
 {
     if (! mozzy_assistance_is_enabled() || ! function_exists('wp_remote_post')) {
-        return new WP_Error('mozzy_disabled', 'Mozzy Assistance is not connected or is paused.');
+        return new WP_Error('mozzy_disabled', 'Geckada is not connected or is paused.');
     }
 
     $settings = mozzy_assistance_settings();
@@ -221,16 +221,16 @@ function mozzy_assistance_response_error($response)
         $message = $response->get_error_message();
         // Classify transport errors without displaying URLs, credentials or response bodies.
         if (stripos($message, 'cURL error 28') !== false || stripos($message, 'timed out') !== false) {
-            return 'The request timed out before Mozzy confirmed receipt. Try again; if it repeats, check the host connection to Mozzy.';
+            return 'The request timed out before Geckada confirmed receipt. Try again; if it repeats, check the host connection to Geckada.';
         }
         if (stripos($message, 'cURL error 6:') !== false || stripos($message, 'resolve host') !== false) {
-            return 'DNS lookup failed. The host could not resolve the Mozzy server address.';
+            return 'DNS lookup failed. The host could not resolve the Geckada server address.';
         }
         if (preg_match('/cURL error (35|51|58|60|77):/i', $message) || stripos($message, 'certificate') !== false) {
             return 'The HTTPS connection failed during TLS or certificate verification. Check the host certificate configuration.';
         }
         if (stripos($message, 'cURL error 7:') !== false) {
-            return 'The host could not connect to Mozzy. Check outbound HTTPS access and firewall rules.';
+            return 'The host could not connect to Geckada. Check outbound HTTPS access and firewall rules.';
         }
         if ($response->get_error_code() === 'mozzy_disabled') {
             return 'Monitoring is paused or no connector token is saved.';
@@ -243,26 +243,26 @@ function mozzy_assistance_response_error($response)
     $body = json_decode(wp_remote_retrieve_body($response), true);
     if ($status >= 200 && $status < 300 && is_array($body) && isset($body['accepted']) && $body['accepted'] === false) {
         return isset($body['status']) && $body['status'] === 'paused'
-            ? 'Mozzy has paused this connection. Resume monitoring in Mozzy and try again.'
-            : 'Mozzy responded but did not accept the upload.';
+            ? 'Geckada has paused this connection. Resume monitoring in Geckada and try again.'
+            : 'Geckada responded but did not accept the upload.';
     }
 
     if ($status >= 200 && $status < 300 && (! is_array($body) || ! isset($body['accepted']))) {
-        return 'The server returned an unexpected response without confirming receipt. A web page or proxy response is not a successful Mozzy upload.';
+        return 'The server returned an unexpected response without confirming receipt. A web page or proxy response is not a successful Geckada upload.';
     }
 
     $guidance = [
-        401 => 'Mozzy rejected the connector token. Reconnect this website.',
-        403 => 'Access was denied. Check Mozzy account access and firewall rules.',
-        404 => 'The connector endpoint was not found. Check the configured Mozzy address.',
+        401 => 'Geckada rejected the connector token. Reconnect this website.',
+        403 => 'Access was denied. Check Geckada account access and firewall rules.',
+        404 => 'The connector endpoint was not found. Check the configured Geckada address.',
         413 => 'The upload was too large for the server to accept.',
-        422 => 'Mozzy rejected the submitted data. Check the connector version and server validation logs.',
+        422 => 'Geckada rejected the submitted data. Check the connector version and server validation logs.',
         429 => 'Too many requests. Wait a minute before trying again.',
     ];
 
     return 'HTTP '.$status.'. '.(isset($guidance[$status]) ? $guidance[$status]
-        : ($status >= 500 ? 'The server returned an error. Check Mozzy and proxy logs, then try again.'
-            : 'Mozzy did not confirm the upload. Check the server response in the host logs.'));
+        : ($status >= 500 ? 'The server returned an error. Check Geckada and proxy logs, then try again.'
+            : 'Geckada did not confirm the upload. Check the server response in the host logs.'));
 }
 
 function mozzy_assistance_current_url()
@@ -444,7 +444,7 @@ function mozzy_assistance_apply_project_response($response)
         if (! empty($last_check['verified'])) {
             $last_check['verified'] = false;
             $last_check['reverse'] = false;
-            $last_check['message'] = 'Mozzy reports a health-check problem. Run Test connection to verify both directions again.';
+            $last_check['message'] = 'Geckada reports a health-check problem. Run Test connection to verify both directions again.';
             update_option('mozzy_assistance_connection_check', $last_check, false);
         }
     }
@@ -506,7 +506,7 @@ function mozzy_assistance_schedule_inventory_sync()
 add_filter('cron_schedules', function ($schedules) {
     $schedules['mozzy_five_minutes'] = [
         'interval' => 300,
-        'display' => 'Every five minutes for Mozzy Assistance',
+        'display' => 'Every five minutes for Geckada',
     ];
 
     return $schedules;
@@ -606,7 +606,7 @@ add_action('admin_init', function () {
     if (isset($_GET['error'], $_GET['state'])) {
         $state = sanitize_text_field(wp_unslash($_GET['state']));
         delete_transient('mozzy_assistance_pairing_'.$state);
-        mozzy_assistance_set_notice('warning', 'Mozzy connection was cancelled. No credentials were saved.');
+        mozzy_assistance_set_notice('warning', 'Geckada connection was cancelled. No credentials were saved.');
         mozzy_assistance_redirect_to_settings();
     }
 
@@ -634,14 +634,14 @@ add_action('admin_init', function () {
     delete_transient('mozzy_assistance_pairing_'.$state);
 
     if (is_wp_error($response) || ! mozzy_assistance_response_ok($response, false)) {
-        mozzy_assistance_set_notice('error', 'WordPress could not finish the secure exchange with Mozzy. Start the connection again.');
+        mozzy_assistance_set_notice('error', 'WordPress could not finish the secure exchange with Geckada. Start the connection again.');
         mozzy_assistance_redirect_to_settings();
     }
 
     $payload = json_decode(wp_remote_retrieve_body($response), true);
 
     if (! is_array($payload) || empty($payload['token']) || empty($payload['connection_id'])) {
-        mozzy_assistance_set_notice('error', 'Mozzy returned an incomplete connection. Start the connection again.');
+        mozzy_assistance_set_notice('error', 'Geckada returned an incomplete connection. Start the connection again.');
         mozzy_assistance_redirect_to_settings();
     }
 
@@ -676,7 +676,7 @@ add_action('admin_post_mozzy_assistance_manual_connect', function () {
     $token = isset($_POST['connector_token']) ? sanitize_text_field(wp_unslash($_POST['connector_token'])) : '';
 
     if (strpos($token, 'mz_live_') !== 0 || strlen($token) > 100) {
-        mozzy_assistance_set_notice('error', 'Enter a valid Mozzy connector token.');
+        mozzy_assistance_set_notice('error', 'Enter a valid Geckada connector token.');
         mozzy_assistance_redirect_to_settings();
     }
 
@@ -694,7 +694,7 @@ add_action('admin_post_mozzy_assistance_manual_connect', function () {
     mozzy_assistance_set_notice(
         mozzy_assistance_response_ok($response) ? 'success' : 'error',
         mozzy_assistance_response_ok($response)
-            ? 'Mozzy received the heartbeat. Run Test connection to verify the return connection.'
+            ? 'Geckada received the heartbeat. Run Test connection to verify the return connection.'
             : 'The token was saved, but the connection test failed. '.mozzy_assistance_response_error($response),
     );
     mozzy_assistance_redirect_to_settings();
@@ -715,18 +715,18 @@ add_action('admin_post_mozzy_assistance_action', function () {
         delete_option('mozzy_assistance_connection_check');
         delete_option('mozzy_assistance_last_successful_upload');
         delete_option('mozzy_assistance_last_inventory_sync');
-        mozzy_assistance_set_notice('success', 'Mozzy credentials were removed from this WordPress website.');
+        mozzy_assistance_set_notice('success', 'Geckada credentials were removed from this WordPress website.');
     } elseif ($action === 'toggle') {
         $enabled = mozzy_assistance_is_enabled();
         mozzy_assistance_update_settings(['enabled' => $enabled ? 'no' : 'yes']);
         $enabled ? mozzy_assistance_clear_events() : mozzy_assistance_schedule_events();
-        mozzy_assistance_set_notice('success', $enabled ? 'Mozzy monitoring is paused.' : 'Mozzy monitoring resumed.');
+        mozzy_assistance_set_notice('success', $enabled ? 'Geckada monitoring is paused.' : 'Geckada monitoring resumed.');
     } elseif ($action === 'inventory') {
         $response = mozzy_assistance_inventory();
         mozzy_assistance_set_notice(
             mozzy_assistance_response_ok($response) ? 'success' : 'error',
             mozzy_assistance_response_ok($response)
-                ? 'Software inventory synced with Mozzy.'
+                ? 'Software inventory synced with Geckada.'
                 : 'Software inventory sync failed. '.mozzy_assistance_response_error($response),
         );
     } else {
@@ -739,9 +739,9 @@ add_action('admin_post_mozzy_assistance_action', function () {
             && is_string($check['challenge']) && hash_equals($challenge, $check['challenge']);
         $inventory_ok = $outbound_ok && mozzy_assistance_response_ok(mozzy_assistance_inventory(), true);
         $verified = $outbound_ok && $reverse_ok && $inventory_ok;
-        $message = ! $outbound_ok ? 'WordPress could not confirm delivery to Mozzy. '.mozzy_assistance_response_error($response)
-            : (! $reverse_ok ? 'WordPress can send to Mozzy, but Mozzy could not verify the return connection. '.(empty($check) ? 'The Mozzy server has not returned a fresh reverse-check result. Full connection is unverified.' : sanitize_text_field($check['message'] ?? 'Check the public WordPress REST endpoint, firewall, and caching rules.'))
-                : (! $inventory_ok ? 'Both connection directions passed, but site details could not be synced. Try Test connection again.' : 'Connection verified in both directions. Site details synced with Mozzy.'));
+        $message = ! $outbound_ok ? 'WordPress could not confirm delivery to Geckada. '.mozzy_assistance_response_error($response)
+            : (! $reverse_ok ? 'WordPress can send to Geckada, but Geckada could not verify the return connection. '.(empty($check) ? 'The Geckada server has not returned a fresh reverse-check result. Full connection is unverified.' : sanitize_text_field($check['message'] ?? 'Check the public WordPress REST endpoint, firewall, and caching rules.'))
+                : (! $inventory_ok ? 'Both connection directions passed, but site details could not be synced. Try Test connection again.' : 'Connection verified in both directions. Site details synced with Geckada.'));
         update_option('mozzy_assistance_connection_check', ['verified' => $verified, 'outbound' => $outbound_ok, 'reverse' => $reverse_ok, 'inventory' => $inventory_ok, 'checked_at' => time(), 'message' => $message], false);
         mozzy_assistance_set_notice($verified ? 'success' : ($outbound_ok ? 'warning' : 'error'), $message);
     }
@@ -827,13 +827,13 @@ register_shutdown_function(function () {
 
 function mozzy_assistance_admin_menu_icon()
 {
-    return MOZZY_ASSISTANCE_URL.'assets/mozzy-logo-white.webp';
+    return MOZZY_ASSISTANCE_URL.'assets/geckada-white-logo.webp';
 }
 
 add_action('admin_menu', function () {
     add_menu_page(
-        'Mozzy Assistance',
-        'Mozzy',
+        'Geckada',
+        'Geckada',
         'mozzy_access_overview',
         'mozzy-assistance',
         'mozzy_assistance_render_admin_page',
@@ -842,7 +842,7 @@ add_action('admin_menu', function () {
     );
     add_submenu_page(
         'mozzy-assistance',
-        'Mozzy Assistance Overview',
+        'Geckada Overview',
         'Overview',
         'mozzy_access_overview',
         'mozzy-assistance',
@@ -850,7 +850,7 @@ add_action('admin_menu', function () {
     );
     add_submenu_page(
         'mozzy-assistance',
-        'Mozzy Assistance Backups',
+        'Geckada Backups',
         'Backups',
         'mozzy_access_backups',
         'mozzy-assistance-backups',
@@ -894,9 +894,9 @@ function mozzy_assistance_render_admin_screen($screen)
     if ($screen === 'overview' && ! $configured && mozzy_assistance_access_allowed('owner')) {
         ?>
         <div class="wrap mozzy-assistance-admin mozzy-welcome-admin">
-            <h1 class="screen-reader-text">Mozzy Assistance</h1>
+            <h1 class="screen-reader-text">Geckada</h1>
             <hr class="wp-header-end">
-            <section class="mozzy-welcome" aria-label="Connect to Mozzy">
+            <section class="mozzy-welcome" aria-label="Connect to Geckada">
 
 
                 <div class="mozzy-welcome-content" data-water-obstacle>
@@ -904,12 +904,11 @@ function mozzy_assistance_render_admin_screen($screen)
                         <div class="mozzy-assistance-notice <?php echo $notice['type'] === 'success' ? 'is-success' : ($notice['type'] === 'warning' ? 'is-warning' : 'is-error'); ?>" role="<?php echo $notice['type'] === 'error' ? 'alert' : 'status'; ?>" data-mozzy-notice><?php echo esc_html($notice['message']); ?></div>
                     <?php } ?>
                     <div class="mozzy-welcome-brand">
-                        <img class="mozzy-welcome-logo" src="<?php echo esc_url(MOZZY_ASSISTANCE_URL.'assets/mozzy-logo.webp'); ?>" alt="" width="36" height="36">
-                        <span>Mozzy <span class="mozzy-welcome-brand-works">Works</span></span>
+                        <img class="mozzy-welcome-logo" src="<?php echo esc_url(MOZZY_ASSISTANCE_URL.'assets/geckada.webp'); ?>" alt="Geckada" width="128" height="115">
                     </div>
                     <h2>One place to look after your websites</h2>
-                    <p class="mozzy-welcome-intro">Monitor WordPress health, back up your websites, and manage updates from one place. Start free, or support the Mozzy project with Pro or Agency.</p>
-                    <div class="mozzy-plan-grid" aria-label="Mozzy plans">
+                    <p class="mozzy-welcome-intro">Monitor WordPress health, back up your websites, and manage updates from one place. Start free, or support the Geckada project with Pro or Agency.</p>
+                    <div class="mozzy-plan-grid" aria-label="Geckada plans">
                     <?php foreach ((array) json_decode(base64_decode(MOZZY_ASSISTANCE_PLANS), true) as $plan) {
                         if (!is_array($plan) || !in_array($plan['slug'] ?? '', ['free', 'studio', 'pro', 'agency'], true)) continue;
                         $tier = $plan['slug'] === 'studio' ? 'pro' : $plan['slug'];
@@ -922,7 +921,7 @@ function mozzy_assistance_render_admin_screen($screen)
                             <h3 id="mozzy-plan-<?php echo esc_attr($tier); ?>"><?php echo esc_html($name); ?></h3>
                             <p class="mozzy-plan-description"><?php echo esc_html($descriptions[$tier]); ?></p>
                             <div class="mozzy-plan-price"><span>AUD</span> <strong>$<?php echo esc_html(number_format($price, (int) $plan['monthly_price_cents'] % 100 === 0 ? 0 : 2)); ?></strong><span> / month</span></div>
-                            <p class="mozzy-plan-billing"><?php echo $tier === 'free' ? 'Free to get started' : 'Billed monthly · yearly option in Mozzy<br>Cancel your subscription anytime at Mozzy.au.'; ?></p>
+                            <p class="mozzy-plan-billing"><?php echo $tier === 'free' ? 'Free to get started' : 'Billed monthly · yearly option in Geckada<br>Cancel your subscription anytime in Geckada.'; ?></p>
                             <ul>
                                 <li><?php echo (int) $plan['workspace_limit']; ?> <?php echo (int) $plan['workspace_limit'] === 1 ? 'workspace' : 'workspaces'; ?></li>
                                 <li><?php echo $plan['project_limit'] === null ? 'Unlimited projects per workspace' : esc_html((string) $plan['project_limit']).' projects per workspace'; ?></li>
@@ -935,12 +934,12 @@ function mozzy_assistance_render_admin_screen($screen)
                             <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                                 <input type="hidden" name="action" value="mozzy_assistance_connect">
                                 <?php wp_nonce_field('mozzy_assistance_connect'); ?>
-                                <button class="button <?php echo $tier === 'pro' ? 'button-primary' : 'button-secondary'; ?>" type="submit" aria-label="<?php echo esc_attr('Connect to Mozzy — '.$name); ?>">Connect to Mozzy</button>
+                                <button class="button <?php echo $tier === 'pro' ? 'button-primary' : 'button-secondary'; ?>" type="submit" aria-label="<?php echo esc_attr('Connect to Geckada — '.$name); ?>">Connect to Geckada</button>
                             </form>
                         </article>
                     <?php } ?>
                     </div>
-                    <p class="mozzy-assistance-connect-help">Already a member? Connect with your existing account. Your account’s current plan applies; you can choose or change plans in Mozzy.</p>
+                    <p class="mozzy-assistance-connect-help">Already a member? Connect with your existing account. Your account’s current plan applies; you can choose or change plans in Geckada.</p>
                 </div>
             </section>
         </div>
@@ -954,7 +953,7 @@ function mozzy_assistance_render_admin_screen($screen)
 
         <?php } ?>
 
-        <h1 class="screen-reader-text">Mozzy Assistance</h1>
+        <h1 class="screen-reader-text">Geckada</h1>
         <hr class="wp-header-end">
 
         <div class="mozzy-assistance-shell"<?php if ($screen === 'overview') { ?> data-water-obstacle<?php } ?>>
@@ -975,8 +974,8 @@ function mozzy_assistance_render_admin_screen($screen)
             <?php if ($screen !== 'overview') { ?>
             <header class="mozzy-assistance-hero">
                 <div class="mozzy-assistance-brand">
-                    <span class="mozzy-assistance-mark" aria-hidden="true"><img src="<?php echo esc_url(MOZZY_ASSISTANCE_URL.'assets/mozzy-logo.webp'); ?>" alt="" width="36" height="36"></span>
-                    <div><span><?php echo $screen === 'backups' ? 'Mozzy Assistance' : 'Mozzy'; ?></span><div class="mozzy-assistance-title"><?php echo $screen === 'backups' ? ($show_backup_progress ? 'Backup progress' : 'Backups') : 'Overview'; ?></div></div>
+                    <span class="mozzy-assistance-mark" aria-hidden="true"><img src="<?php echo esc_url(MOZZY_ASSISTANCE_URL.'assets/geckada-icon.jpg'); ?>" alt="" width="36" height="36"></span>
+                    <div><span>Geckada</span><div class="mozzy-assistance-title"><?php echo $screen === 'backups' ? ($show_backup_progress ? 'Backup progress' : 'Backups') : 'Overview'; ?></div></div>
                 </div>
                 <?php if ($show_backup_progress) { ?>
                     <div class="mozzy-header-progress-pills"><span class="mozzy-header-destination" aria-label="Backup destination"><?php echo esc_html($header_destination_label); ?></span><span class="mozzy-header-progress-state" data-progress-state role="status">In progress</span></div>
@@ -984,8 +983,8 @@ function mozzy_assistance_render_admin_screen($screen)
                 <?php } else { ?>
                 <div class="mozzy-assistance-status <?php echo $enabled ? 'is-enabled' : 'is-disabled'; ?>"><?php echo $enabled ? '● Monitoring enabled' : ($configured ? '● Paused' : '○ Not connected'); ?></div>
                 <p class="mozzy-assistance-intro"><?php echo $screen === 'backups'
-                    ? 'Create, protect, store, recover, and verify website backups independently from Mozzy monitoring.'
-                    : 'Connect this website to your Mozzy account to remotely monitor WordPress health, manage plugin, theme and core updates, and check supported errors.'; ?></p>
+                    ? 'Create, protect, store, recover, and verify website backups independently from Geckada monitoring.'
+                    : 'Connect this website to your Geckada account to remotely monitor WordPress health, manage plugin, theme and core updates, and check supported errors.'; ?></p>
                 <?php } ?>
             </header>
             <?php } ?>
@@ -999,9 +998,9 @@ function mozzy_assistance_render_admin_screen($screen)
                     <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                         <input type="hidden" name="action" value="mozzy_assistance_connect">
                         <?php wp_nonce_field('mozzy_assistance_connect'); ?>
-                        <button class="button button-primary" type="submit">Connect to Mozzy</button>
+                        <button class="button button-primary" type="submit">Connect to Geckada</button>
                     </form>
-                    <p class="mozzy-assistance-connect-help">Sign in to Mozzy, choose a project, and approve the connection to get started.</p>
+                    <p class="mozzy-assistance-connect-help">Sign in to Geckada, choose a project, and approve the connection to get started.</p>
                 <?php } elseif ($screen === 'overview') { ?>
                     <?php
 
@@ -1012,9 +1011,9 @@ function mozzy_assistance_render_admin_screen($screen)
                     $managed_backup_at = wp_next_scheduled('mozzy_assistance_managed_backup');
                     if ($managed_backup_at && (! $next_backup_at || $managed_backup_at < $next_backup_at)) { $next_backup_at = $managed_backup_at; }
                     ?>
-                    <div class="mozzy-overview-grid"><section class="mozzy-overview-main"><header class="mozzy-overview-card-heading"><div class="mozzy-overview-card-brand"><img src="<?php echo esc_url(MOZZY_ASSISTANCE_URL.'assets/mozzy-logo.webp'); ?>" alt="Mozzy" width="40" height="40"><h2>Overview</h2></div><span class="mozzy-assistance-status <?php echo $enabled && $connection_verified ? 'is-enabled' : 'is-disabled'; ?>"><?php echo esc_html($connection_label); ?></span></header><section class="mozzy-project-identity" aria-label="Mozzy project"><span>Mozzy project</span><strong><?php if (! empty($settings['project_url'])) { ?><a href="<?php echo esc_url($settings['project_url']); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html($settings['project_name'] ?: 'Open project'); ?> <span aria-hidden="true">↗</span></a><?php } else { echo esc_html($settings['project_name'] ?: 'Waiting for project details'); } ?></strong></section>
+                    <div class="mozzy-overview-grid"><section class="mozzy-overview-main"><header class="mozzy-overview-card-heading"><div class="mozzy-overview-card-brand"><img src="<?php echo esc_url(MOZZY_ASSISTANCE_URL.'assets/geckada.webp'); ?>" alt="Geckada" width="92" height="83"><h2>Overview</h2></div><span class="mozzy-assistance-status <?php echo $enabled && $connection_verified ? 'is-enabled' : 'is-disabled'; ?>"><?php echo esc_html($connection_label); ?></span></header><section class="mozzy-project-identity" aria-label="Geckada project"><span>Geckada project</span><strong><?php if (! empty($settings['project_url'])) { ?><a href="<?php echo esc_url($settings['project_url']); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html($settings['project_name'] ?: 'Open project'); ?> <span aria-hidden="true">↗</span></a><?php } else { echo esc_html($settings['project_name'] ?: 'Waiting for project details'); } ?></strong></section>
                     <?php mozzy_assistance_license_render(); ?>
-                    <div class="mozzy-sync-pills"><span><strong>Last sync</strong> <?php echo $last_inventory_sync ? esc_html(wp_date('j ', $last_inventory_sync).strtoupper(wp_date('M', $last_inventory_sync)).wp_date(', g:i a', $last_inventory_sync)) : 'Not yet synced'; ?></span><span><strong>Last report</strong> <?php echo $last_successful_upload ? esc_html(wp_date('j ', $last_successful_upload).strtoupper(wp_date('M', $last_successful_upload)).wp_date(', g:i a', $last_successful_upload)) : 'Not yet sent'; ?></span><a class="mozzy-dashboard-link" href="<?php echo esc_url($settings['project_url'] ?: preg_replace('#^(https?://[^/]+).*$#', '$1/login', MOZZY_ASSISTANCE_CONNECT_URL)); ?>" target="_blank" rel="noopener noreferrer">Mozzy dashboard <span aria-hidden="true">↗</span></a></div>
+                    <div class="mozzy-sync-pills"><span><strong>Last sync</strong> <?php echo $last_inventory_sync ? esc_html(wp_date('j ', $last_inventory_sync).strtoupper(wp_date('M', $last_inventory_sync)).wp_date(', g:i a', $last_inventory_sync)) : 'Not yet synced'; ?></span><span><strong>Last report</strong> <?php echo $last_successful_upload ? esc_html(wp_date('j ', $last_successful_upload).strtoupper(wp_date('M', $last_successful_upload)).wp_date(', g:i a', $last_successful_upload)) : 'Not yet sent'; ?></span><a class="mozzy-dashboard-link" href="<?php echo esc_url($settings['project_url'] ?: preg_replace('#^(https?://[^/]+).*$#', '$1/login', MOZZY_ASSISTANCE_CONNECT_URL)); ?>" target="_blank" rel="noopener noreferrer">Geckada dashboard <span aria-hidden="true">↗</span></a></div>
                     <?php if ($enabled) { ?><p class="mozzy-assistance-help" role="status"><?php echo esc_html(empty($connection_check) ? 'Monitoring is enabled, but both connection directions have not been verified. Run Test connection.' : ($connection_verified ? $connection_check['message'] : ($connection_check['verified'] ? 'The previous verification has expired. Run Test connection for a fresh result.' : $connection_check['message']))); ?></p><?php } ?>
                     <?php if ($enabled && $last_inventory_sync && time() - $last_inventory_sync > DAY_IN_SECONDS) { ?><p class="mozzy-overview-sync-warning" role="status"><strong>Inventory may be out of date.</strong> No inventory sync has completed in over 24 hours. Use “Test connection” to sync site details and request a fresh check.</p><?php } ?>
                     
@@ -1029,12 +1028,12 @@ function mozzy_assistance_render_admin_screen($screen)
                             </form>
                         <?php } ?>
                     </div>
-<details name="mozzy-overview-details" class="mozzy-overview-privacy"><summary>What data does Mozzy share?</summary><section class="mozzy-assistance-privacy"><ul class="mozzy-privacy-list">
+<details name="mozzy-overview-details" class="mozzy-overview-privacy"><summary>What data does Geckada share?</summary><section class="mozzy-assistance-privacy"><ul class="mozzy-privacy-list">
                         <li><strong>Site details</strong><span>Heartbeats, WordPress and PHP versions, theme and plugin versions, and active plugin status.</span></li>
                         <li><strong>Backups</strong><span>Progress and destination labels. Backup archives stay out of monitoring reports.</span></li>
                         <li><strong>Errors</strong><span>Supported fatal errors, file locations, affected URLs, database failures, failed emails and scheduled-task failures.</span></li>
-                        <li><strong>Stays private</strong><span>Mozzy does not send passwords, cookies, form contents, database records, users, visitor IP addresses, backup archives, object-storage credentials or recovery keys.</span></li>
-                        <li><strong>Google Drive</strong><span>With easy connection, Mozzy securely manages Google authorization and stores your selected destination.</span></li>
+                        <li><strong>Stays private</strong><span>Geckada does not send passwords, cookies, form contents, database records, users, visitor IP addresses, backup archives, object-storage credentials or recovery keys.</span></li>
+                        <li><strong>Google Drive</strong><span>With easy connection, Geckada securely manages Google authorization and stores your selected destination.</span></li>
                     </ul></section></details>
                     <details name="mozzy-overview-details" class="mozzy-overview-privacy mozzy-php-accordion" open><summary>PHP requirements</summary><div class="mozzy-php-content">
                         <table><thead><tr><th>Setting</th><th>Current</th><th>Recommended</th></tr></thead><tbody>
@@ -1047,12 +1046,12 @@ function mozzy_assistance_render_admin_screen($screen)
                         <tr><th>OPcache</th><td><?php echo function_exists('opcache_get_status') && opcache_get_status(false) !== false ? 'Enabled' : 'Disabled or unavailable'; ?></td><td>Enabled</td></tr>
                         </tbody></table><p class="mozzy-overview-note">The plugin’s minimum PHP version is 7.4. Ask your host to adjust server settings. Backups run in short batches; increasing limits alone does not speed up disk scans.</p>
                     </div></details>
-                    <p class="mozzy-overview-version">Mozzy Assistance v<?php echo esc_html(MOZZY_ASSISTANCE_VERSION); ?></p>
+                    <p class="mozzy-overview-version">Geckada v<?php echo esc_html(MOZZY_ASSISTANCE_VERSION); ?></p>
                     </section>
                     <aside class="mozzy-overview-side" aria-label="Resources">
                         <?php mozzy_assistance_license_branding_promotion(); ?>
                         <section class="mozzy-overview-resource"><span class="mozzy-overview-eyebrow">BACKUPS</span><h2>Backup activity</h2><dl class="mozzy-backup-summary"><div><dt>Last completed</dt><dd><?php echo $last_backup_at ? esc_html(wp_date('j M Y, g:i a', $last_backup_at)) : 'No completed backups'; ?></dd></div><div><dt>Next scheduled</dt><dd><?php echo $next_backup_at ? esc_html(wp_date('j M Y, g:i a', $next_backup_at)) : 'Not scheduled'; ?></dd></div></dl><a class="mozzy-overview-resource-link" href="<?php echo esc_url(admin_url('admin.php?page=mozzy-assistance-backups')); ?>">Manage backups <span aria-hidden="true">→</span></a></section>
-                        <section class="mozzy-overview-resource"><span class="mozzy-overview-eyebrow">HELP &amp; FEEDBACK</span><h2>Here to help</h2><p>Get help or share an idea with the Mozzy team.</p><button type="button" class="button button-primary" data-open-dialog="mozzy-support-dialog" aria-haspopup="dialog">Contact Mozzy</button><a class="mozzy-overview-resource-link" href="https://wordpress.org/support/plugin/mozzy-assistance/" target="_blank" rel="noopener noreferrer">Support forum <span aria-hidden="true">↗</span></a><a class="mozzy-overview-resource-link" href="https://wordpress.org/plugins/mozzy-assistance/" target="_blank" rel="noopener noreferrer">Rate Mozzy on WordPress.org <span aria-hidden="true">↗</span></a></section>
+                        <section class="mozzy-overview-resource"><span class="mozzy-overview-eyebrow">HELP &amp; FEEDBACK</span><h2>Here to help</h2><p>Get help or share an idea with the Geckada team.</p><button type="button" class="button button-primary" data-open-dialog="mozzy-support-dialog" aria-haspopup="dialog">Contact Geckada</button><a class="mozzy-overview-resource-link" href="https://wordpress.org/support/plugin/mozzy-assistance/" target="_blank" rel="noopener noreferrer">Support forum <span aria-hidden="true">↗</span></a><a class="mozzy-overview-resource-link" href="https://wordpress.org/plugins/mozzy-assistance/" target="_blank" rel="noopener noreferrer">Rate Geckada on WordPress.org <span aria-hidden="true">↗</span></a></section>
                     </aside></div>
                     <?php mozzy_assistance_support_modal(); ?>
 

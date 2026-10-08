@@ -1602,3 +1602,316 @@ body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-overview-side .butt
     border-inline-start: 1px solid var(--mozzy-line, #dedbd3);
   }
 }
+
+/* Geckada controls use the mark's magenta-to-coral range. Status colours stay semantic. */
+body.wp-admin #wpbody-content :is(.mozzy-assistance-admin, .mozzy-tuner-settings, .mozzy-access-settings) {
+  --geckada-pink: #c51470;
+  --geckada-coral: #dc405d;
+  --geckada-hover: #a90d5d;
+  --geckada-tint: #fff0f6;
+  --geckada-gradient: linear-gradient(110deg, #b90e69 0%, #d63263 60%, #dc405d 100%);
+  --mozzy-orange: var(--geckada-pink);
+  --creative-brand: var(--geckada-pink);
+  --creative-brand-hover: var(--geckada-hover);
+}
+body.wp-admin #adminmenu li#toplevel_page_mozzy-assistance:is(.current, .wp-has-current-submenu) > a.menu-top {
+  background: linear-gradient(110deg, #b90e69, #d63263 72%, #dc405d) !important;
+  color: #fff !important;
+}
+body.wp-admin #adminmenu li#toplevel_page_mozzy-assistance:is(.current, .wp-has-current-submenu) > a.menu-top::after {
+  border-right-color: #f7f4ef;
+}
+body.wp-admin #wpbody-content :is(.mozzy-assistance-admin, .mozzy-tuner-settings, .mozzy-access-settings) .button-primary,
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-welcome-content .button.button-primary,
+.mozzy-support-dialog .button-primary {
+  background: var(--geckada-gradient, linear-gradient(110deg, #b90e69, #dc405d)) !important;
+  border-color: #b90e69 !important;
+  color: #fff !important;
+  box-shadow: 0 5px 14px rgb(185 14 105 / 18%) !important;
+}
+body.wp-admin #wpbody-content :is(.mozzy-assistance-admin, .mozzy-tuner-settings, .mozzy-access-settings) .button-primary:is(:hover, :focus, :active),
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-welcome-content .button.button-primary:is(:hover, :focus, :active),
+.mozzy-support-dialog .button-primary:is(:hover, :focus, :active) {
+  background: linear-gradient(110deg, #a90d5d, #c82f54) !important;
+  border-color: #a90d5d !important;
+  color: #fff !important;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin .button-secondary:not(.mozzy-overview-disconnect):not(.mozzy-action-disconnect):not(.mozzy-action-neutral) {
+  background: #fff0f6 !important;
+  border-color: #e8a3c5 !important;
+  color: #9d155e !important;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin .button-secondary:not(.mozzy-overview-disconnect):not(.mozzy-action-disconnect):not(.mozzy-action-neutral):hover {
+  background: #fbdbe9 !important;
+  border-color: #c51470 !important;
+  color: #82104d !important;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: #c51470;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin :is(input[type="checkbox"], input[type="radio"]):checked {
+  background-color: #c51470;
+  border-color: #c51470;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin input[type="checkbox"]:checked::before,
+body.wp-admin #wpbody-content .mozzy-assistance-admin input[type="checkbox"]:indeterminate::before {
+  color: #fff;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin :is(input[type="checkbox"], input[type="radio"]):focus-visible,
+body.wp-admin #wpbody-content .mozzy-assistance-admin .button:focus-visible {
+  outline: 2px solid #a90d5d;
+  outline-offset: 3px;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin :is(.mozzy-assistance-segments, .mozzy-assistance-discs) input:checked + span,
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-backup-icon-choice input:checked + span {
+  background: var(--geckada-gradient) !important;
+  border-color: #b90e69 !important;
+  color: #fff !important;
+  box-shadow: 0 3px 10px rgb(185 14 105 / 14%);
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin :is(.mozzy-assistance-segments, .mozzy-assistance-discs) input:focus-visible + span,
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-backup-icon-choice input:focus-visible + span {
+  outline: 2px solid #a90d5d;
+  outline-offset: 3px;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-diagnostics-toggle input:checked + .mozzy-diagnostics-switch {
+  background: #c51470;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-diagnostics-toggle input:focus-visible + .mozzy-diagnostics-switch {
+  outline: 2px solid #a90d5d;
+  outline-offset: 3px;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-plan-card.is-featured {
+  border-color: #d63263;
+  box-shadow: 0 10px 30px rgb(197 20 112 / 10%);
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin :is(.is-featured .mozzy-plan-kicker, .mozzy-overview-eyebrow, .mozzy-plans-eyebrow),
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-plan-card li::before {
+  color: #b90e69;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin :is(a:not(.button), .mozzy-project-identity a):hover {
+  color: #a90d5d;
+}
+.mozzy-welcome-brand .mozzy-welcome-logo {
+  width: 128px;
+  height: 115px;
+  object-fit: contain;
+}
+.mozzy-overview-card-brand img {
+  width: 92px;
+  height: 83px;
+  object-fit: contain;
+}
+@media (max-width: 480px) {
+  .mozzy-welcome-brand .mozzy-welcome-logo { width: 108px; height: 97px; }
+  .mozzy-overview-card-brand img { width: 74px; height: 67px; }
+}
+
+/* Complete the Geckada palette across Backups, Site Tuner and Access. */
+body.wp-admin #wpbody-content :is(.mozzy-assistance-admin, .mozzy-tuner-settings, .mozzy-access-settings) {
+  --creative-link-hover: #a90d5d;
+  --creative-focus: rgb(197 20 112 / 32%);
+  --wp-admin-theme-color: #c51470;
+  --wp-admin-theme-color--rgb: 197, 20, 112;
+  --wp-admin-theme-color-darker-10: #ae1163;
+  --wp-admin-theme-color-darker-20: #970e56;
+}
+body.wp-admin #wpbody-content :is(.mozzy-tuner-settings, .mozzy-access-settings) :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: #c51470;
+}
+body.wp-admin #wpbody-content :is(.mozzy-tuner-settings, .mozzy-access-settings) :is(input[type="checkbox"], input[type="radio"]):checked {
+  background-color: #c51470;
+  border-color: #c51470;
+}
+body.wp-admin #wpbody-content :is(.mozzy-tuner-settings, .mozzy-access-settings) :is(.button:not(.button-primary), .button-secondary):hover {
+  background: #fff0f6 !important;
+  border-color: #c51470 !important;
+  color: #9d155e !important;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-assistance-backup .button:not([data-mozzy-backup-now]):hover {
+  background: #fff0f6;
+  border-color: #c51470;
+  color: #9d155e;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-assistance-discs label:hover span,
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-backup-icon-choice label:hover span {
+  border-color: #c51470;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-assistance-backup input[type="checkbox"]:indeterminate,
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-diagnostics-toggle input:checked + span {
+  background: #c51470;
+  border-color: #c51470;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin :is(.mozzy-backup-indicator, .mozzy-guided-restore-close, .mozzy-backup-diagnostic-close):focus-visible {
+  outline-color: #a90d5d;
+}
+
+/* Backups accordion actions match the Geckada mark. */
+body.wp-admin #wpbody-content .mozzy-backup-advanced > summary .mozzy-accordion-symbol {
+  box-sizing: border-box;
+  color: #c51470;
+  background: #fff0f6;
+  border: 1px solid #f0bbd3;
+  border-radius: 9px;
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-assistance-destination > summary:is(:hover, :focus-visible) {
+  background-color: #fff0f6;
+  color: #911657;
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-assistance-destination > summary:focus-visible {
+  outline-color: #a90d5d;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-assistance-destination > summary:is(:hover, :focus-visible) :is(.mozzy-accordion-symbol, .mozzy-assistance-provider-name),
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-assistance-destination > summary:is(:hover, :focus-visible)::after {
+  color: #a90d5d;
+}
+
+/* Selected retention counts and long-list scrollbars use Geckada colours. */
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-assistance-discs input:checked + span strong,
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-assistance-discs label:hover input:checked + span strong {
+  color: #fff;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-assistance-backup-children {
+  scrollbar-color: #c51470 #f8e9f0;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-assistance-backup-children::-webkit-scrollbar-track {
+  background: #f8e9f0;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-assistance-backup-children::-webkit-scrollbar-thumb {
+  background: #c51470;
+  border-color: #f8e9f0;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-assistance-backup-children::-webkit-scrollbar-thumb:hover {
+  background: #a90d5d;
+}
+body.wp-admin #wpbody-content .mozzy-assistance-admin .mozzy-assistance-backup-children:focus-visible {
+  outline-color: #a90d5d;
+}
+
+/* The plugin page scrollbar uses the same palette as its nested backup lists. */
+html {
+  scrollbar-color: #c51470 #f8e9f0;
+}
+html::-webkit-scrollbar { width: 12px; }
+html::-webkit-scrollbar-track { background: #f8e9f0; }
+html::-webkit-scrollbar-thumb {
+  background: #c51470;
+  border: 3px solid #f8e9f0;
+  border-radius: 999px;
+}
+html::-webkit-scrollbar-thumb:hover { background: #a90d5d; }
+
+.mozzy-backup-history-explainer {
+  margin: -4px 0 14px;
+  color: var(--mozzy-muted, #665f56);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Backup progress sits on the light Geckada header. Keep every state legible there. */
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero .mozzy-assistance-progress-card {
+  border-top-color: #ded6d1;
+  color: #2c2927;
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero .mozzy-assistance-progress-card :is(h2, h3, [data-progress-message]) {
+  color: #2c2927;
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero .mozzy-assistance-progress-card [data-progress-message] {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero :is(.mozzy-assistance-help, [data-progress-elapsed]) {
+  color: #625b59;
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-header-destination {
+  background: #fffdfa;
+  border-color: #ded5d0;
+  color: #514a47;
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-header-progress-state {
+  background: #fff0f6;
+  border-color: #e8b2cd;
+  color: #981454;
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero .mozzy-assistance-backup-steps li {
+  color: #56504e;
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero .mozzy-assistance-backup-steps li::before {
+  background: #c8c0bc;
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero .mozzy-assistance-backup-steps li::after {
+  background: #c51470;
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero .mozzy-assistance-step-dot {
+  background: #fffdfa;
+  border-color: #aaa19e;
+  color: #453e3c;
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero .mozzy-assistance-backup-steps .is-current {
+  color: #961253;
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero .is-current .mozzy-assistance-step-dot {
+  background: #c51470;
+  border-color: #c51470;
+  color: #fff;
+  animation-name: geckada-step-pulse;
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero .mozzy-assistance-backup-steps .is-complete {
+  color: #24603f;
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero .is-complete .mozzy-assistance-step-dot {
+  background: #287947;
+  border-color: #287947;
+  color: #fff;
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero .is-attention .mozzy-assistance-step-dot {
+  background: #fff0d4;
+  border-color: #ac6010;
+  color: #7e3600;
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero .mozzy-assistance-progress-track {
+  background: #493d43;
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero .mozzy-assistance-progress-fill {
+  background-color: #a91161;
+  background-image: linear-gradient(105deg, #8c0a52, #bb245f);
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero [data-running="yes"] .mozzy-assistance-progress-fill {
+  background-image: repeating-linear-gradient(110deg, transparent 0 12px, #ffffff35 12px 24px), linear-gradient(105deg, #8c0a52, #bb245f);
+  background-size: 52px 100%, 100% 100%;
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero [data-state="success"] .mozzy-assistance-progress-fill {
+  background: #287947;
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero [data-progress-cancel] .button {
+  background: #fffdfa;
+  border-color: #bfb4b0;
+  color: #453e3c;
+}
+body.wp-admin:not(.mozzy-admin-theme) #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero [data-progress-cancel] .button:hover {
+  background: #fff0f6;
+  border-color: #c51470;
+  color: #961253;
+}
+@keyframes geckada-step-pulse { 50% { box-shadow: 0 0 0 6px #c5147026; } }
+
+/* Keep every backup record visible in a bounded, scrollable list. */
+@media (min-width: 601px) {
+  .mozzy-assistance-backup-history .mozzy-backup-history-scroll {
+    max-height: min(560px, 65vh);
+    overflow: auto;
+    scrollbar-color: #c51470 #f8e9f0;
+  }
+  .mozzy-assistance-backup-history .mozzy-backup-history-scroll thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #faf8f4;
+  }
+  body.mozzy-admin-theme .mozzy-assistance-backup-history .mozzy-backup-history-scroll {
+    scrollbar-color: #b968a0 #332831;
+  }
+  body.mozzy-admin-theme .mozzy-assistance-backup-history .mozzy-backup-history-scroll thead th {
+    background: #303030;
+  }
+}

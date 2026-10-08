@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Remove Mozzy Assistance data owned by this WordPress installation.
+ * Remove Geckada data owned by this WordPress installation.
  */
 defined('WP_UNINSTALL_PLUGIN') || exit;
 

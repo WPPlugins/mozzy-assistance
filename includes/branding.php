@@ -133,7 +133,7 @@ function mozzy_assistance_branding_settings()
     return $settings;
 }
 
-/** Apply only fields published by Mozzy. A completed version is acknowledged on the next heartbeat. */
+/** Apply only fields published by Geckada. A completed version is acknowledged on the next heartbeat. */
 function mozzy_assistance_branding_apply_control_response($response)
 {
     if (! mozzy_assistance_response_ok($response) || ! mozzy_assistance_license_module_allowed('branding')) return;
@@ -221,7 +221,7 @@ function mozzy_assistance_branding_sync_asset($asset)
     $extension = ['image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp'][$asset['mime']];
     $upload = wp_upload_bits('mozzy-agency-'.substr($asset['sha256'], 0, 16).'.'.$extension, null, $bytes);
     if (! empty($upload['error'])) return new WP_Error('mozzy_branding_asset', 'Could not save a branding image.');
-    $id = wp_insert_attachment(['post_mime_type' => $asset['mime'], 'post_title' => 'Mozzy agency branding', 'post_status' => 'inherit'], $upload['file']);
+    $id = wp_insert_attachment(['post_mime_type' => $asset['mime'], 'post_title' => 'Geckada agency branding', 'post_status' => 'inherit'], $upload['file']);
     if (is_wp_error($id)) return $id;
     require_once ABSPATH.'wp-admin/includes/image.php';
     wp_update_attachment_metadata($id, wp_generate_attachment_metadata($id, $upload['file']));
@@ -618,8 +618,8 @@ function mozzy_assistance_render_branding_page()
             <div class="notice notice-info"><p>
                 <?php
                 /* translators: 1: Agency name, 2: Last synchronization time in UTC. */
-                echo esc_html(sprintf(__('Login and admin branding is managed by %1$s. Last synced: %2$s UTC. Managed fields are read-only here; configure project overrides in Mozzy.', 'mozzy-assistance'), $agency_sync['managed_by'] ?? 'your agency', $agency_sync['synced_at'] ?? 'unknown')); ?>
-                <?php if (! empty($agency_sync['project_url'])) : ?><a href="<?php echo esc_url($agency_sync['project_url']); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Open Mozzy project', 'mozzy-assistance'); ?></a><?php endif; ?>
+                echo esc_html(sprintf(__('Login and admin branding is managed by %1$s. Last synced: %2$s UTC. Managed fields are read-only here; configure project overrides in Geckada.', 'mozzy-assistance'), $agency_sync['managed_by'] ?? 'your agency', $agency_sync['synced_at'] ?? 'unknown')); ?>
+                <?php if (! empty($agency_sync['project_url'])) : ?><a href="<?php echo esc_url($agency_sync['project_url']); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Open Geckada project', 'mozzy-assistance'); ?></a><?php endif; ?>
             </p></div>
         <?php endif; ?>
         <?php // phpcs:disable WordPress.Security.NonceVerification.Recommended -- This read-only flag displays a save confirmation. ?>
@@ -633,7 +633,7 @@ function mozzy_assistance_render_branding_page()
         </div>
         <p><?php esc_html_e('Style the WordPress dashboard, login page, and toolbar shown to logged-in visitors on your website.', 'mozzy-assistance'); ?></p>
         <?php if (mozzy_assistance_branding_bypass()) : ?>
-            <div class="notice notice-info"><p><?php esc_html_e('Mozzy styling is off for this page only. Save the settings below to make a lasting change.', 'mozzy-assistance'); ?></p></div>
+            <div class="notice notice-info"><p><?php esc_html_e('Geckada styling is off for this page only. Save the settings below to make a lasting change.', 'mozzy-assistance'); ?></p></div>
         <?php endif; ?>
         <form id="mozzy-branding-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-mozzy-managed-fields="<?php echo esc_attr(wp_json_encode($agency_sync['managed_fields'] ?? [])); ?>">
             <input type="hidden" name="action" value="mozzy_assistance_save_branding">
@@ -643,7 +643,7 @@ function mozzy_assistance_render_branding_page()
                 <tr><th scope="row"><?php esc_html_e('Branding', 'mozzy-assistance'); ?></th><td>
                     <label class="mozzy-setting-switch"><input type="checkbox" name="enabled" value="yes" role="switch" data-mozzy-admin-theme-switch <?php checked($settings['enabled'], 'yes'); ?>><span class="mozzy-switch-track" aria-hidden="true"></span><span><?php esc_html_e('Enable admin branding', 'mozzy-assistance'); ?></span></label>
                     <div class="mozzy-workspace-branding-note">
-                        <p class="description"><?php esc_html_e('Manage branding across your active WordPress connections in Mozzy → Workspace → Branding. Select the sites to update, then publish once. Included with Pro and Agency.', 'mozzy-assistance'); ?></p>
+                        <p class="description"><?php esc_html_e('Manage branding across your active WordPress connections in Geckada → Workspace → Branding. Select the sites to update, then publish once. Included with Pro and Agency.', 'mozzy-assistance'); ?></p>
                         <?php if ($workspace_branding_url) : ?>
                         <a href="<?php echo esc_url($workspace_branding_url); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Manage workspace branding', 'mozzy-assistance'); ?> <span aria-hidden="true">↗</span><span class="screen-reader-text"><?php esc_html_e(' (opens in a new tab)', 'mozzy-assistance'); ?></span></a>
                         <?php else : ?>
@@ -911,7 +911,7 @@ add_action('admin_post_mozzy_assistance_save_branding', function () {
 });
 
 add_action('admin_enqueue_scripts', function ($hook_suffix) {
-    if ($hook_suffix === 'mozzy_page_mozzy-assistance-branding') {
+    if (in_array($hook_suffix, ['geckada_page_mozzy-assistance-branding', 'mozzy_page_mozzy-assistance-branding'], true)) {
         wp_enqueue_media();
         wp_enqueue_script('mozzy-assistance-branding-settings', MOZZY_ASSISTANCE_URL.'assets/branding/settings.js', ['jquery'], MOZZY_ASSISTANCE_VERSION, true);
         wp_enqueue_style('mozzy-assistance-branding-settings', MOZZY_ASSISTANCE_URL.'assets/branding/settings.css', [], MOZZY_ASSISTANCE_VERSION);
@@ -953,7 +953,7 @@ add_action('admin_enqueue_scripts', function ($hook_suffix) {
     wp_enqueue_script('mozzy-assistance-branding-actions', $base.'actions.js', [], MOZZY_ASSISTANCE_VERSION, true);
 }, 9999);
 
-// Keep Mozzy shell styles after other queued admin styles, preserving plugin feature assets.
+// Keep Geckada shell styles after other queued admin styles, preserving plugin feature assets.
 add_action('admin_print_styles', function () {
     if (! mozzy_assistance_branding_enabled()) {
         return;

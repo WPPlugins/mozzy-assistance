@@ -524,7 +524,7 @@ add_action('init', 'mozzy_assistance_protected_update_recover');
 add_filter('upgrader_pre_install', function ($response) {
     $job = mozzy_assistance_protected_update_job();
     if ($job && empty($GLOBALS['mozzy_assistance_protected_update_running'])) {
-        return new WP_Error('mozzy_protected_update_locked', 'Mozzy Assistance has locked software installation while a protected update workflow is active.');
+        return new WP_Error('mozzy_protected_update_locked', 'Geckada has locked software installation while a protected update workflow is active.');
     }
 
     return $response;

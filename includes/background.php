@@ -1,6 +1,6 @@
 <?php
 /**
- * Resumable background job runner for Mozzy Assistance backups.
+ * Resumable background job runner for Geckada backups.
  */
 defined('ABSPATH') || exit;
 
@@ -637,7 +637,7 @@ function mozzy_assistance_backup_run($context = [])
         return $first_is_view === $second_is_view ? 0 : ($first_is_view ? 1 : -1);
     });
 
-    if ($settings['database'] === 'yes' && file_put_contents($database_path, "-- Mozzy Assistance resumable database backup\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n\n") === false) {
+    if ($settings['database'] === 'yes' && file_put_contents($database_path, "-- Geckada resumable database backup\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n\n") === false) {
         delete_option('mozzy_assistance_backup_lock');
 
         return new WP_Error('mozzy_backup_database', 'The resumable database export could not be started.');

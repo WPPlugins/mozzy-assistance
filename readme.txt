@@ -1,68 +1,68 @@
-=== Mozzy Assistance ===
-Contributors: mozzzy
+=== Geckada ===
+Contributors: mozzzy, geckada
 Tags: monitoring, backup, google drive, health check, wordpress maintenance
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.2.149
+Stable tag: 3.2.160
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Connect WordPress to Mozzy for monitoring and protected local, Google Drive, Backblaze B2, and S3-compatible backups.
+Connect WordPress to Geckada for monitoring and protected local, Google Drive, Backblaze B2, and S3-compatible backups.
 
 == Description ==
 
-Mozzy Assistance connects a WordPress website to the Mozzy monitoring service.
-Mozzy > Branding optionally applies a dashboard theme and styles the toolbar for logged-in frontend visitors. Administrators
+Geckada connects a WordPress website to the Geckada monitoring service.
+Geckada > Branding optionally applies a dashboard theme and styles the toolbar for logged-in frontend visitors. Administrators
 can select separate light and dark admin bar logos, an agency favicon for login and
 wp-admin tabs, primary and secondary colours, and light or dark mode. Branding
 also styles the login page and can show optional agency services and contact details in accordions below the login card.
 Turning it off restores WordPress admin styling. Public site content and its favicon are not changed.
-Mozzy > Tuner offers optional controls for post and page comments, emoji assets,
+Geckada > Tuner offers optional controls for post and page comments, emoji assets,
 legacy head tags, and future revision counts. These settings start off and can
 be reversed without deleting comments or existing revisions.
-A Mozzy account is required for hosted monitoring and remote management. Local backups, downloads and restoration remain available without an account. To connect, open Mozzy > Overview and
-select Connect to Mozzy. Sign in, choose or create a project, and approve the
+A Geckada account is required for hosted monitoring and remote management. Local backups, downloads and restoration remain available without an account. To connect, open Geckada > Overview and
+select Connect to Geckada. Sign in, choose or create a project, and approve the
 website. WordPress exchanges a short-lived authorization code directly with
-Mozzy; the permanent connector token is never placed in a browser URL.
+Geckada; the permanent connector token is never placed in a browser URL.
 
 The plugin contacts https://mozzy.au to authorize the connection and send the
 monitoring information described in the Privacy section. Nothing is sent until
 an administrator approves or manually configures a connection.
 
-Mozzy Assistance can also create complete database and file archives, retain
+Geckada can also create complete database and file archives, retain
 protected local copies, and upload them directly to a Google Drive account using
 Google's least-privilege drive.file permission. Backup contents upload directly
-to Google. With easy connection, Mozzy securely manages Google authorization.
+to Google. With easy connection, Geckada securely manages Google authorization.
 Advanced setup can keep your own Google application credentials in WordPress.
 
 Administrators can instead send backups directly to Backblaze B2, Amazon S3,
 Cloudflare R2, Wasabi, DigitalOcean Spaces, or another service with an
 S3-compatible HTTPS endpoint. Credentials and archive contents are sent directly
 from WordPress to the destination selected and configured by the administrator;
-they never pass through Mozzy.
+they never pass through Geckada.
 
 Protected updates let an administrator select pending plugin, theme, and
-WordPress core updates. Mozzy Assistance creates and verifies a new full safety
+WordPress core updates. Geckada creates and verifies a new full safety
 backup first, requires any connected remote upload to succeed, applies updates
 one at a time, refreshes inventory, and runs database and filesystem checks.
 Normal WordPress automatic updates are not intercepted.
 
-Maintenance Autopilot lets an authorized Mozzy user approve specific update
-versions in Mozzy. The connected plugin receives those maintenance commands in
+Maintenance Autopilot lets an authorized Geckada user approve specific update
+versions in Geckada. The connected plugin receives those maintenance commands in
 heartbeat responses and performs the same backup-gated updates locally. If
-post-update verification fails, Mozzy can request an automatic rollback using
+post-update verification fails, Geckada can request an automatic rollback using
 the verified pre-update archive. WordPress creates a failed-state safety backup
 before restoring that archive; this rollback does not require a separate
 confirmation in WordPress.
 
-Remote recovery can browse Mozzy-created Google Drive, Backblaze B2, and
+Remote recovery can browse Geckada-created Google Drive, Backblaze B2, and
 S3-compatible archives and download a selected copy into protected local storage
 in resumable chunks. Transport and archive checks run before the existing
 explicit guided-restore confirmation is enabled.
 
 Optional encrypted backups use authenticated XChaCha20-Poly1305 chunks in a
-Mozzy .mzb container. Encryption and decryption are resumable, plaintext working
+Geckada .mzb container. Encryption and decryption are resumable, plaintext working
 archives are removed after encryption, and weak cryptographic fallbacks are not
 used. Administrators can export offline recovery-key files and rotate to a new
 key while retaining previous keys for older archives. Existing ZIP archives
@@ -75,60 +75,60 @@ Connected cloud destinations receive the parts before the final manifest.
 
 == Installation ==
 
-1. Install and activate Mozzy Assistance.
-2. Open Mozzy > Overview.
-3. Select Connect to Mozzy.
-4. Sign in to Mozzy and choose or create a project.
+1. Install and activate Geckada.
+2. Open Geckada > Overview.
+3. Select Connect to Geckada.
+4. Sign in to Geckada and choose or create a project.
 5. Confirm the connection test in WordPress.
 
-Administrators can alternatively paste a connector token from Mozzy. Monitoring
+Administrators can alternatively paste a connector token from Geckada. Monitoring
 can be paused and local credentials can be removed from the settings page.
 
-Verified local backups can be restored from Mozzy > Backups. Manual
+Verified local backups can be restored from Geckada > Backups. Manual
 guided restore requires explicit administrator confirmation, creates a fresh safety
-backup first, preserves wp-config.php and the active Mozzy recovery component,
+backup first, preserves wp-config.php and the active Geckada recovery component,
 restores in background batches, and finishes with database and filesystem checks.
 
 = Website activation =
 
-Connecting to Mozzy activates this website against its project using a private
+Connecting to Geckada activates this website against its project using a private
 connection token. Each project can activate one WordPress website. Your account's
 project allowance controls new activations. Existing connections remain active
-when a plan limit is lowered. Remove a connection in Mozzy to revoke its token;
+when a plan limit is lowered. Remove a connection in Geckada to revoke its token;
 disconnecting in WordPress removes the local credentials. Local backup and restore
-features remain available without a Mozzy activation. Activation status and plan
+features remain available without a Geckada activation. Activation status and plan
 allowances refresh with successful monitoring heartbeats. Existing clients remain
 compatible; upgrading adds website-URL checks to monitoring requests.
 
 == External services ==
 
-= Mozzy =
+= Geckada =
 
 The plugin contacts https://mozzy.au only after an administrator connects the
 site or manually saves a connector token. It sends the monitoring and backup
 status and maintenance progress listed in the Privacy section to provide the
-Mozzy monitoring and maintenance service. Heartbeat responses can contain managed
+Geckada monitoring and maintenance service. Heartbeat responses can contain managed
 backup settings and requests, approved maintenance updates, or automatic rollback
 commands as described in the FAQ. Easy Google Drive connection also sends authorization
-requests and the selected folder ID/name to Mozzy. Mozzy stores an encrypted Google
+requests and the selected folder ID/name to Geckada. Geckada stores an encrypted Google
 refresh token and issues short-lived access tokens to the authenticated website.
-Mozzy does not receive backup archives, object-storage secrets, or recovery keys.
+Geckada does not receive backup archives, object-storage secrets, or recovery keys.
 
-When you submit Contact Mozzy, your topic, message and reply email are saved in
-Mozzy's support inbox and linked to your connected project. An email notification
-is sent by Mozzy, not by WordPress. WordPress, PHP and Mozzy version numbers are
+When you submit Contact Geckada, your topic, message and reply email are saved in
+Geckada's support inbox and linked to your connected project. An email notification
+is sent by Geckada, not by WordPress. WordPress, PHP and Geckada version numbers are
 included only if you select the optional technical-details checkbox.
 
-Mozzy privacy policy: https://mozzy.au/privacy
-Mozzy terms: https://mozzy.au/terms
+Geckada privacy policy: https://mozzy.au/privacy
+Geckada terms: https://mozzy.au/terms
 
 = Google Drive =
 
-After an administrator selects Connect Google Drive, Mozzy handles Google consent
-and folder selection. Authorization codes and tokens pass through Mozzy; backup
+After an administrator selects Connect Google Drive, Geckada handles Google consent
+and folder selection. Authorization codes and tokens pass through Geckada; backup
 files upload directly from WordPress to Google. Disconnect removes this website's
-Mozzy grant without deleting Drive files or disconnecting other websites. You can
-also revoke Mozzy in your Google account permissions.
+Geckada grant without deleting Drive files or disconnecting other websites. You can
+also revoke Geckada in your Google account permissions.
 
 Advanced setup uses your own Google application with tokens held in WordPress.
 Both modes use
@@ -187,31 +187,31 @@ scheduled-task failures.
 The plugin does not intentionally send passwords, cookies, form contents,
 database records, WordPress users, visitor IP addresses, backup archives, object-storage
 credentials or recovery keys. Easy Google Drive connection stores encrypted Google
-authorization credentials and destination metadata on Mozzy. Review Mozzy's privacy policy at
+authorization credentials and destination metadata on Geckada. Review Geckada's privacy policy at
 https://mozzy.au/privacy and terms at https://mozzy.au/terms.
 
 == Frequently Asked Questions ==
 
-= When does the plugin start contacting Mozzy? =
+= When does the plugin start contacting Geckada? =
 
 Only after a WordPress administrator approves the connection or saves a connector
 token. Deactivating the plugin stops its scheduled events. The connection can also
-be paused or disconnected from Mozzy > Overview.
+be paused or disconnected from Geckada > Overview.
 
-= What can Mozzy remotely control? =
+= What can Geckada remotely control? =
 
-When an administrator enables managed backups, Mozzy can supply the schedule,
+When an administrator enables managed backups, Geckada can supply the schedule,
 retention and backup preset and request a new backup through the authenticated
 heartbeat. WordPress performs every backup locally and uploads directly to the
 configured destination.
 
-Maintenance Autopilot also lets an authorized Mozzy user approve specific plugin,
-theme, and WordPress core update versions. Mozzy sends these limited maintenance
+Maintenance Autopilot also lets an authorized Geckada user approve specific plugin,
+theme, and WordPress core update versions. Geckada sends these limited maintenance
 commands through heartbeat responses. WordPress checks that the requested
 versions are still available and creates and verifies a full safety backup before
 applying updates; connected remote backup uploads must also succeed.
 
-If post-update verification fails, Mozzy can request an automatic rollback using
+If post-update verification fails, Geckada can request an automatic rollback using
 the verified pre-update archive. WordPress validates that archive against its
 protected-update history and creates a failed-state safety backup before
 restoring it. Automatic rollback does not require a separate confirmation in
@@ -221,18 +221,53 @@ logged-in WordPress administrator.
 These commands are limited to the plugin's backup, update, and rollback workflows;
 they do not provide a general-purpose remote shell or arbitrary file editor.
 Recovery keys and object-storage credentials remain in WordPress. Easy Google Drive
-connection keeps the Google refresh token encrypted on Mozzy; WordPress requests
+connection keeps the Google refresh token encrypted on Geckada; WordPress requests
 short-lived access for direct uploads. Advanced Google setup keeps its credentials
-in WordPress. Recovery keys and archives are not sent to Mozzy. Any archive
+in WordPress. Recovery keys and archives are not sent to Geckada. Any archive
 decryption required for restoration happens locally.
 
 = What happens if I lose an encrypted backup recovery key? =
 
-Mozzy cannot decrypt the archive and does not receive a copy of the key. Download
+Geckada cannot decrypt the archive and does not receive a copy of the key. Download
 and securely retain every recovery-key file, including older keys kept after a
 rotation. Importing the matching key makes its encrypted archives restorable.
 
 == Changelog ==
+
+= 3.2.160 =
+* Use Geckada as the plugin name in WordPress, the readme, and backup messages.
+
+= 3.2.159 =
+* Show every recent backup record in a scrollable list so deleted rows no longer appear to be replaced by older backups. Name the deleted backup in the confirmation notice.
+
+= 3.2.158 =
+* Improve contrast and use Geckada colours throughout the live backup progress header.
+
+= 3.2.157 =
+* Clarify how the five newest backups refill after a deletion and report failed history updates.
+
+= 3.2.156 =
+* Match the product page scrollbar to Geckada as well as the nested backup selection list.
+
+= 3.2.155 =
+* Match long backup selection scrollbars to Geckada and keep selected retention numbers white.
+
+= 3.2.154 =
+* Shorten the Backups header to Geckada and refresh the Advanced icon and accordion hover colours.
+
+= 3.2.153 =
+* Restore assets on the Geckada Backups, Branding, Site Tuner and Access pages after the menu rename.
+* Apply the Geckada palette to product controls; only Save Branding changes on the Branding page.
+
+= 3.2.152 =
+* Complete the Geckada wording on the Overview plan cards.
+
+= 3.2.151 =
+* Use the complete Geckada wordmark in Overview and apply its pink-to-coral palette to plugin controls.
+* Keep the supplied white WebP mark in the WordPress sidebar.
+
+= 3.2.150 =
+* Rebrand the WordPress menu, screens, and supplied logos to Geckada.
 
 = 3.2.149 =
 * Show PHP requirements expanded by default in Overview.
@@ -291,7 +326,7 @@ rotation. Importing the matching key makes its encrypted archives restorable.
 * Keep existing sidebar spacing and a visible keyboard focus outline.
 
 = 3.2.132 =
-* Share sidebar icon colours across selected and collapsed hover states, including the Mozzy logo.
+* Share sidebar icon colours across selected and collapsed hover states, including the Geckada logo.
 * Add isolated plugin icon compatibility with a readable themed Brevo monogram.
 
 = 3.2.131 =
@@ -309,7 +344,7 @@ rotation. Importing the matching key makes its encrypted archives restorable.
 * Share the Backups shell border, radius, and light background across Overview, Site Tuner, and Access.
 
 = 3.2.127 =
-* Match Save Branding to the Mozzy Works backend orange in idle, hover, focus, and saving states.
+* Match Save Branding to the Geckada backend orange in idle, hover, focus, and saving states.
 
 = 3.2.126 =
 * Require confirmed uploads, fresh reverse health checks, and site detail sync before reporting a verified connection.
@@ -317,22 +352,22 @@ rotation. Importing the matching key makes its encrypted archives restorable.
 * Return a fresh health challenge so cached pages cannot pass verification.
 
 = 3.2.125 =
-* Match primary buttons to the Mozzy Works backend blended orange, brighter hover, and soft shadow.
+* Match primary buttons to the Geckada backend blended orange, brighter hover, and soft shadow.
 * Align product links and accent text with the backend orange palette.
 * Combine site details sync into Test connection and remove the separate sync action.
-* Match the welcome logo to the Mozzy Works login wordmark.
+* Match the welcome logo to the Geckada login wordmark.
 * Remove top padding from the welcome screen on desktop and mobile.
 * Show Overview connection status only after connecting a website.
-* Refresh Overview and Backups with the light Mozzy Works palette, warm surfaces, and quieter controls.
+* Refresh Overview and Backups with the light Geckada palette, warm surfaces, and quieter controls.
 * Match destination test buttons to the scheduled-backup control.
-* Default downloaded connectors to the live Mozzy service.
+* Default downloaded connectors to the live Geckada service.
 
 = 3.2.119 =
 * Refine agency branding across WordPress admin screens, editors, notices, navigation, and the admin toolbar.
 * Clarify plan access, account branding reset, upgrade offers, and subscription copy on the Overview screen.
 
 = 3.2.94 =
-* Apply and acknowledge agency branding when Mozzy wakes a connected site after publishing, using the existing signed connector request.
+* Apply and acknowledge agency branding when Geckada wakes a connected site after publishing, using the existing signed connector request.
 
 = 3.2.93 =
 * Match the selected sidebar pointer to the dark sidebar and the unselected flyout pointer to its link text.
@@ -342,7 +377,7 @@ rotation. Importing the matching key makes its encrypted archives restorable.
 * Match dark-mode selection controls and sidebar pointers to agency branding, and replace focus outlines on links and buttons with state changes.
 
 = 3.2.91 =
-* Refine dark mode across WordPress and WooCommerce admin screens, including Mozzy Backups and Access tables and WooCommerce Payments.
+* Refine dark mode across WordPress and WooCommerce admin screens, including Geckada Backups and Access tables and WooCommerce Payments.
 
 = 3.2.90 =
 * Replace remaining pale borders and dividers across WordPress lists, editors, Menus, Dashboard widgets, and installed plugin settings in dark mode.
@@ -357,14 +392,14 @@ rotation. Importing the matching key makes its encrypted archives restorable.
 * Match the connected Overview dashboard to dark admin branding, including readable cards, links, status pills, and details.
 
 = 3.2.86 =
-* Receive versioned agency login and admin branding from selected Mozzy projects on the authenticated heartbeat.
+* Receive versioned agency login and admin branding from selected Geckada projects on the authenticated heartbeat.
 * Keep project overrides and unrelated WordPress settings, reuse validated image uploads, and show the managing agency and last sync in Branding.
 
 = 3.2.85 =
-* Add owner-managed section access for selected administrators and enforce Mozzy action permissions.
+* Add owner-managed section access for selected administrators and enforce Geckada action permissions.
 
 = 3.2.84 =
-* Exclude Mozzy Assistance from the Plugin File Editor plugin selector.
+* Exclude Geckada from the Plugin File Editor plugin selector.
 
 = 3.2.83 =
 * Hide the profile Administration Color Scheme picker while admin branding is enabled.
@@ -418,7 +453,7 @@ rotation. Importing the matching key makes its encrypted archives restorable.
 * Add large live login background previews with play/pause and a selection action.
 
 = 3.2.65 =
-* Group Branding settings into sections, simplify labels, and give Mozzy admin styles priority over queued theme and plugin styles.
+* Group Branding settings into sections, simplify labels, and give Geckada admin styles priority over queued theme and plugin styles.
 
 = 3.2.64 =
 * Simplify agency address settings and show map confirmation on a green Address verified! button.
@@ -534,7 +569,7 @@ rotation. Importing the matching key makes its encrypted archives restorable.
 * Match all wp-admin toolbar dropdowns to the frontend toolbar in light and dark modes.
 
 = 3.2.27 =
-* Match the WordPress dashboard welcome panel and login screen to the selected Mozzy admin theme and logo.
+* Match the WordPress dashboard welcome panel and login screen to the selected Geckada admin theme and logo.
 
 = 3.2.26 =
 * Use one shared profile menu style for the WordPress admin and frontend toolbar.
@@ -560,7 +595,7 @@ rotation. Importing the matching key makes its encrypted archives restorable.
 * Keep the admin bar profile trigger plain and make its account menu compact in light and dark mode.
 * Show branding appearance and logo controls only while the admin theme is active, retaining their saved settings when it is off.
 * Use “colour” in Branding controls and guidance.
-* Place the selected admin bar logo first, ahead of other toolbar items, and hide competing theme logo decoration while Mozzy branding is enabled.
+* Place the selected admin bar logo first, ahead of other toolbar items, and hide competing theme logo decoration while Geckada branding is enabled.
 * Show one Change logo button after a logo is selected; use the WordPress media picker to choose or upload its replacement.
 * Hide the toolbar site name when the selected logo is visible, so the logo takes its place.
 * Keep the account profile control on the same toolbar row as the uploaded logo.
@@ -583,7 +618,7 @@ rotation. Importing the matching key makes its encrypted archives restorable.
 * Hide the Comments status from the admin toolbar when Close comments on posts and pages is enabled.
 
 = 3.2.14 =
-* Save Branding and refresh the admin page automatically when Mozzy admin branding is switched on or off.
+* Save Branding and refresh the admin page automatically when Geckada admin branding is switched on or off.
 
 = 3.2.13 =
 * Show Site Tuner check progress in the button and reserve the helper line for errors.
@@ -595,9 +630,9 @@ rotation. Importing the matching key makes its encrypted archives restorable.
 * Simplify Branding guidance for logo uploads and automatic color suggestions.
 
 = 3.2.10 =
-* Let administrators choose WordPress or the existing theme appearance when Mozzy branding is off.
-* Suppress only the known Southern Gulf theme admin design assets while Mozzy branding is on.
-* Add an administrator-only, request-level branding bypass and scope Mozzy styles to its admin body class.
+* Let administrators choose WordPress or the existing theme appearance when Geckada branding is off.
+* Suppress only the known Southern Gulf theme admin design assets while Geckada branding is on.
+* Add an administrator-only, request-level branding bypass and scope Geckada styles to its admin body class.
 
 = 3.2.9 =
 * Add an optional XML-RPC pingback blocker while retaining authenticated XML-RPC methods.
@@ -614,10 +649,10 @@ rotation. Importing the matching key makes its encrypted archives restorable.
 * Place Overview cards at the top and use the same switch control across Branding and Tuner.
 
 = 3.2.5 =
-* Let the standard WordPress admin background show around the Mozzy Overview cards.
+* Let the standard WordPress admin background show around the Geckada Overview cards.
 
 = 3.2.4 =
-* Remove the grid pattern behind the Mozzy Overview and welcome screens.
+* Remove the grid pattern behind the Geckada Overview and welcome screens.
 
 = 3.2.3 =
 * Add a reversible Tuner page for post and page comments, emoji assets, legacy head tags, and future revisions.
@@ -628,7 +663,7 @@ rotation. Importing the matching key makes its encrypted archives restorable.
 
 = 3.2.1 =
 * Add optional admin-only branding with a toolbar logo, custom colors, and light or dark mode.
-* Restore the standard admin styling when Mozzy branding is disabled.
+* Restore the standard admin styling when Geckada branding is disabled.
 
 = 3.2.0 =
 * Replace multipart download dialogs with animated inline download rows and retry handling.
@@ -641,8 +676,8 @@ rotation. Importing the matching key makes its encrypted archives restorable.
 = 3.1.149 =
 * Add resumable multipart backups, component archives and manifest-based recovery with adaptive processing.
 * Cache source-size estimates and improve backup progress, diagnostics and recovery controls.
-* Refresh account plans automatically and verify activations for Mozzy-hosted services while preserving local recovery.
-* Add private support messaging through Mozzy with clearer delivery errors.
+* Refresh account plans automatically and verify activations for Geckada-hosted services while preserving local recovery.
+* Add private support messaging through Geckada with clearer delivery errors.
 * Detect supported active applications and provide native export entry points with bundled product icons.
 * Refine Overview, accordion animations, accessibility labels and backup selection controls.
 
@@ -697,7 +732,7 @@ rotation. Importing the matching key makes its encrypted archives restorable.
 * Show Check connection only after Google Drive is connected, replacing the confusing Test Google Drive label.
 
 = 3.1.7 =
-* Connect Google Drive through Mozzy without entering developer credentials in WordPress.
+* Connect Google Drive through Geckada without entering developer credentials in WordPress.
 * Create or select a backup destination folder and preserve Advanced Google application setup.
 * Keep backup uploads direct and explain how managed Google authorization is stored.
 
@@ -719,14 +754,14 @@ rotation. Importing the matching key makes its encrypted archives restorable.
 * Check for maintenance commands every 30 seconds while an administrator is active in WordPress. Background checks remain every five minutes.
 
 = 3.1.2 =
-* Let Mozzy request a fresh authenticated software inventory before maintenance verification.
+* Let Geckada request a fresh authenticated software inventory before maintenance verification.
 * Deduplicate remote inventory commands and retry them safely when a sync fails.
 
 = 3.1.1 =
 * Store new local backups under the WordPress uploads directory while retaining read access to legacy archives.
 * Require explicit object-storage endpoint entry and clarify the optional Amazon S3 account requirements, transmitted data, and activation behavior.
 * Document installation-root access required for full-site backup, restore, and WordPress core health checks.
-* Clarify Maintenance Autopilot commands, automatic rollback, manual restore confirmation, and maintenance status data sent to Mozzy.
+* Clarify Maintenance Autopilot commands, automatic rollback, manual restore confirmation, and maintenance status data sent to Geckada.
 
 = 3.1.0 =
 * Added Maintenance Autopilot rollback using the exact verified pre-update archive.
@@ -734,7 +769,7 @@ rotation. Importing the matching key makes its encrypted archives restorable.
 
 = 3.0.0 =
 * Add authenticated Maintenance Autopilot commands with exact-version approval.
-* Report backup-gated update progress and results to the Mozzy maintenance record.
+* Report backup-gated update progress and results to the Geckada maintenance record.
 
 = 2.9.3 =
 * Document the live schema reads required to export database structures without stale cache data.
@@ -751,19 +786,19 @@ rotation. Importing the matching key makes its encrypted archives restorable.
 * Confirm request authorization checks and external-service disclosures for WordPress.org review.
 
 = 2.9.0 =
-* Add optional Mozzy-managed backup schedules, including monthly and three-month intervals.
+* Add optional Geckada-managed backup schedules, including monthly and three-month intervals.
 * Accept idempotent remote backup requests through the existing authenticated heartbeat.
 * Report throttled backup progress and terminal results without sending archives or credentials.
 * Keep destination credentials, encryption keys, emergency controls and restores in WordPress.
 
 = 2.8.1 =
-* Replace the generic WordPress shield menu icon with the Mozzy brand mark.
+* Replace the generic WordPress shield menu icon with the Geckada brand mark.
 
 = 2.8.0 =
-* Move Mozzy Assistance from Tools into its own top-level WordPress admin menu.
+* Move Geckada from Tools into its own top-level WordPress admin menu.
 * Add dedicated Overview and Backups child pages.
 * Keep backup, recovery, encryption, and protected-update workflows together on the Backups page.
-* Correct the Mozzy brand mark alignment in the administration header.
+* Correct the Geckada brand mark alignment in the administration header.
 
 = 2.7.0 =
 * Add optional authenticated XChaCha20-Poly1305 backup encryption using PHP sodium.
@@ -777,7 +812,7 @@ rotation. Importing the matching key makes its encrypted archives restorable.
 
 = 2.6.0 =
 * Add provider-neutral remote backup catalogue and recovery contracts.
-* Browse Mozzy-created Google Drive backups from the WordPress administration page.
+* Browse Geckada-created Google Drive backups from the WordPress administration page.
 * Download large remote archives in resumable background chunks with retry and cancellation controls.
 * Add SHA-256 and site-identity metadata to new Google Drive backups.
 * Verify remote MD5 metadata, SHA-256, ZIP integrity, and same-site identity before enabling guided restore.
@@ -787,14 +822,14 @@ rotation. Importing the matching key makes its encrypted archives restorable.
 * Add administrator-approved protected updates for plugins, themes, and WordPress core.
 * Require a new verified safety backup and successful connected remote upload before updating.
 * Apply approved updates one at a time in a recoverable background queue.
-* Verify installed target versions, refresh Mozzy inventory, and run post-update health checks.
+* Verify installed target versions, refresh Geckada inventory, and run post-update health checks.
 * Preserve the safety archive as an explicit rollback source when an update or health check fails.
 
 = 2.4.0 =
 * Add guided restore for verified, same-site local backups.
 * Create and verify a fresh safety backup before restoration begins.
 * Restore files and database statements in resumable background batches.
-* Protect wp-config.php and the active Mozzy recovery runner during file restoration.
+* Protect wp-config.php and the active Geckada recovery runner during file restoration.
 * Add path traversal protection, guarded cancellation, maintenance responses, retries, and post-restore health checks.
 
 = 2.3.0 =
@@ -810,7 +845,7 @@ rotation. Importing the matching key makes its encrypted archives restorable.
 * Add an extensible destination-provider contract for future storage services.
 
 = 2.1.2 =
-* Keep notices from other WordPress plugins outside the Mozzy Assistance hero.
+* Keep notices from other WordPress plugins outside the Geckada hero.
 
 = 2.1.1 =
 * Refresh WordPress update information before inventory scans and support third-party update payload formats.
