@@ -4,74 +4,23 @@ Tags: monitoring, backup, google drive, health check, wordpress maintenance
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.2.160
+Stable tag: 3.2.161
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Connect WordPress to Geckada for monitoring and protected local, Google Drive, Backblaze B2, and S3-compatible backups.
+Monitor, back up and maintain WordPress websites with Geckada.
 
 == Description ==
 
-Geckada connects a WordPress website to the Geckada monitoring service.
-Geckada > Branding optionally applies a dashboard theme and styles the toolbar for logged-in frontend visitors. Administrators
-can select separate light and dark admin bar logos, an agency favicon for login and
-wp-admin tabs, primary and secondary colours, and light or dark mode. Branding
-also styles the login page and can show optional agency services and contact details in accordions below the login card.
-Turning it off restores WordPress admin styling. Public site content and its favicon are not changed.
-Geckada > Tuner offers optional controls for post and page comments, emoji assets,
-legacy head tags, and future revision counts. These settings start off and can
-be reversed without deleting comments or existing revisions.
-A Geckada account is required for hosted monitoring and remote management. Local backups, downloads and restoration remain available without an account. To connect, open Geckada > Overview and
-select Connect to Geckada. Sign in, choose or create a project, and approve the
-website. WordPress exchanges a short-lived authorization code directly with
-Geckada; the permanent connector token is never placed in a browser URL.
+Geckada brings monitoring, backups and maintenance into one WordPress plugin.
 
-The plugin contacts https://mozzy.au to authorize the connection and send the
-monitoring information described in the Privacy section. Nothing is sent until
-an administrator approves or manually configures a connection.
+* See site health, errors and backup status in your Geckada account.
+* Back up your files and database locally, to Google Drive, Backblaze B2 or an S3-compatible service. Cloud backups go directly from WordPress to your chosen provider.
+* Choose optional encryption and keep your recovery key safe. Keep every part of a backup set together to restore it.
+* Update plugins, themes and WordPress after Geckada makes a verified safety backup. Approved remote updates can roll back automatically if checks fail.
+* Add optional light or dark admin branding, and adjust comments, emoji assets and revisions in Site Tuner.
 
-Geckada can also create complete database and file archives, retain
-protected local copies, and upload them directly to a Google Drive account using
-Google's least-privilege drive.file permission. Backup contents upload directly
-to Google. With easy connection, Geckada securely manages Google authorization.
-Advanced setup can keep your own Google application credentials in WordPress.
-
-Administrators can instead send backups directly to Backblaze B2, Amazon S3,
-Cloudflare R2, Wasabi, DigitalOcean Spaces, or another service with an
-S3-compatible HTTPS endpoint. Credentials and archive contents are sent directly
-from WordPress to the destination selected and configured by the administrator;
-they never pass through Geckada.
-
-Protected updates let an administrator select pending plugin, theme, and
-WordPress core updates. Geckada creates and verifies a new full safety
-backup first, requires any connected remote upload to succeed, applies updates
-one at a time, refreshes inventory, and runs database and filesystem checks.
-Normal WordPress automatic updates are not intercepted.
-
-Maintenance Autopilot lets an authorized Geckada user approve specific update
-versions in Geckada. The connected plugin receives those maintenance commands in
-heartbeat responses and performs the same backup-gated updates locally. If
-post-update verification fails, Geckada can request an automatic rollback using
-the verified pre-update archive. WordPress creates a failed-state safety backup
-before restoring that archive; this rollback does not require a separate
-confirmation in WordPress.
-
-Remote recovery can browse Geckada-created Google Drive, Backblaze B2, and
-S3-compatible archives and download a selected copy into protected local storage
-in resumable chunks. Transport and archive checks run before the existing
-explicit guided-restore confirmation is enabled.
-
-Optional encrypted backups use authenticated XChaCha20-Poly1305 chunks in a
-Geckada .mzb container. Encryption and decryption are resumable, plaintext working
-archives are removed after encryption, and weak cryptographic fallbacks are not
-used. Administrators can export offline recovery-key files and rotate to a new
-key while retaining previous keys for older archives. Existing ZIP archives
-remain fully supported.
-
-New backups contain a small manifest archive and numbered component parts. Keep
-all files in a set together: the manifest alone cannot restore the website.
-Recent backups offers separate downloads for the manifest and every part.
-Connected cloud destinations receive the parts before the final manifest.
+Local backup and restore work without a Geckada account. To use hosted monitoring or remote management, open Geckada > Overview, select Connect to Geckada and approve the site. The plugin contacts Geckada only after you connect it or save a connector token. See External services and Privacy below for details.
 
 == Installation ==
 
@@ -104,7 +53,7 @@ compatible; upgrading adds website-URL checks to monitoring requests.
 
 = Geckada =
 
-The plugin contacts https://mozzy.au only after an administrator connects the
+The plugin contacts https://geckada.au only after an administrator connects the
 site or manually saves a connector token. It sends the monitoring and backup
 status and maintenance progress listed in the Privacy section to provide the
 Geckada monitoring and maintenance service. Heartbeat responses can contain managed
@@ -119,8 +68,8 @@ Geckada's support inbox and linked to your connected project. An email notificat
 is sent by Geckada, not by WordPress. WordPress, PHP and Geckada version numbers are
 included only if you select the optional technical-details checkbox.
 
-Geckada privacy policy: https://mozzy.au/privacy
-Geckada terms: https://mozzy.au/terms
+Geckada privacy policy: https://geckada.au/privacy
+Geckada terms: https://geckada.au/terms
 
 = Google Drive =
 
@@ -176,7 +125,7 @@ DigitalOcean terms: https://www.digitalocean.com/legal/terms-of-service-agreemen
 
 == Privacy ==
 
-When connected and enabled, the plugin sends data to https://mozzy.au. Data can
+When connected and enabled, the plugin sends data to https://geckada.au. Data can
 include health heartbeats; WordPress, PHP, theme and plugin names and versions;
 active plugin status; fatal error messages, file locations, line numbers and the
 affected URL; database error messages; backup state, progress, filenames, sizes
@@ -188,7 +137,7 @@ The plugin does not intentionally send passwords, cookies, form contents,
 database records, WordPress users, visitor IP addresses, backup archives, object-storage
 credentials or recovery keys. Easy Google Drive connection stores encrypted Google
 authorization credentials and destination metadata on Geckada. Review Geckada's privacy policy at
-https://mozzy.au/privacy and terms at https://mozzy.au/terms.
+https://geckada.au/privacy and terms at https://geckada.au/terms.
 
 == Frequently Asked Questions ==
 
@@ -233,6 +182,9 @@ and securely retain every recovery-key file, including older keys kept after a
 rotation. Importing the matching key makes its encrypted archives restorable.
 
 == Changelog ==
+
+= 3.2.161 =
+* Shorten the plugin description and update links to geckada.au.
 
 = 3.2.160 =
 * Use Geckada as the plugin name in WordPress, the readme, and backup messages.

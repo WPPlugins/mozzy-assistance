@@ -1,24 +1,24 @@
 <?php
 /**
  * Plugin Name: Geckada
- * Plugin URI: https://mozzy.au/wordpress
- * Description: Private WordPress monitoring plus verified, optionally encrypted local and Google Drive backups.
- * Version: 3.2.160
+ * Plugin URI: https://geckada.au/
+ * Description: Monitor, back up and maintain WordPress websites with Geckada.
+ * Version: 3.2.161
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Geckada
- * Author URI: https://mozzy.au
+ * Author URI: https://geckada.au
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: mozzy-assistance
  */
 defined('ABSPATH') || exit;
 
-define('MOZZY_ASSISTANCE_VERSION', '3.2.160');
+define('MOZZY_ASSISTANCE_VERSION', '3.2.161');
 define('MOZZY_ASSISTANCE_PLANS', 'W3sic2x1ZyI6ImZyZWUiLCJuYW1lIjoiRnJlZSIsIm1vbnRobHlfcHJpY2VfY2VudHMiOjAsIndvcmtzcGFjZV9saW1pdCI6MSwicHJvamVjdF9saW1pdCI6MTB9LHsic2x1ZyI6InN0dWRpbyIsIm5hbWUiOiJQcm8iLCJtb250aGx5X3ByaWNlX2NlbnRzIjo3MDAsIndvcmtzcGFjZV9saW1pdCI6NSwicHJvamVjdF9saW1pdCI6MjB9LHsic2x1ZyI6ImFnZW5jeSIsIm5hbWUiOiJBZ2VuY3kiLCJtb250aGx5X3ByaWNlX2NlbnRzIjoxMjAwLCJ3b3Jrc3BhY2VfbGltaXQiOjE1LCJwcm9qZWN0X2xpbWl0IjpudWxsfV0=');
-define('MOZZY_ASSISTANCE_ENDPOINT', 'https://mozzy.au/api/v1/assistance/events');
-define('MOZZY_ASSISTANCE_CONNECT_URL', 'https://mozzy.au/connect/wordpress');
-define('MOZZY_ASSISTANCE_EXCHANGE_URL', 'https://mozzy.au/api/v1/wordpress/pairings/exchange');
+define('MOZZY_ASSISTANCE_ENDPOINT', 'https://geckada.au/api/v1/assistance/events');
+define('MOZZY_ASSISTANCE_CONNECT_URL', 'https://geckada.au/connect/wordpress');
+define('MOZZY_ASSISTANCE_EXCHANGE_URL', 'https://geckada.au/api/v1/wordpress/pairings/exchange');
 define('MOZZY_ASSISTANCE_FILE', __FILE__);
 define('MOZZY_ASSISTANCE_DIR', plugin_dir_path(__FILE__));
 define('MOZZY_ASSISTANCE_URL', plugin_dir_url(__FILE__));
