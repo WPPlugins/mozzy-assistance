@@ -194,7 +194,7 @@
           measureSubmenu( item );
           updateSidebarFades();
           window.requestAnimationFrame( function () { revealSubmenu( item, false ); } );
-        }, 300 );
+        }, 900 );
       }
 
       item.addEventListener( 'mouseenter', function () {

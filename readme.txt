@@ -4,7 +4,7 @@ Tags: monitoring, backup, google drive, health check, wordpress maintenance
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.2.161
+Stable tag: 3.2.163
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -182,6 +182,12 @@ and securely retain every recovery-key file, including older keys kept after a
 rotation. Importing the matching key makes its encrypted archives restorable.
 
 == Changelog ==
+
+= 3.2.163 =
+* Add a globe link to the front page after the active admin toolbar logo in wp-admin.
+
+= 3.2.162 =
+* Wait 0.9 seconds before opening a sidebar submenu on hover.
 
 = 3.2.161 =
 * Shorten the plugin description and update links to geckada.au.

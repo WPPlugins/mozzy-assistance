@@ -1311,8 +1311,31 @@ body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-mozzy-brand-logo img {
   }
 
   body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-mozzy-brand-logo {
+    order: -2;
+  }
+
+  body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-mozzy-visit-site {
     order: -1;
   }
+}
+
+body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-mozzy-visit-site > .ab-item {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 12px;
+}
+
+body.wp-admin.mozzy-admin-theme #wpadminbar .mozzy-visit-site-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  color: var(--mozzy-toolbar-icon, var(--creative-brand));
+}
+
+body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-mozzy-visit-site:is(:hover, :focus-within) .mozzy-visit-site-icon {
+  color: var(--mozzy-toolbar-icon-hover, var(--creative-brand-hover));
 }
 
 body.wp-admin.mozzy-admin-theme #wpadminbar #wp-admin-bar-root-default:has(> #wp-admin-bar-mozzy-brand-logo) > #wp-admin-bar-site-name {
