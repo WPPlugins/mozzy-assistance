@@ -1,6 +1,7 @@
 <?php
 /** Version 2 backup sets: immutable bounded ZIP parts and a small manifest archive. */
 defined('ABSPATH') || exit;
+require_once __DIR__.'/zip.php';
 
 // Resumable ZIP segments require seekable local streams and partial writes;
 // WP_Filesystem only exposes whole-file reads/writes. Restrict these exceptions
@@ -12,30 +13,30 @@ defined('ABSPATH') || exit;
 
 function mozzy_assistance_set_is_part($name)
 {
-    return mozzy_assistance_set_named_part($name) || (bool) preg_match('/^mozzy-part-[A-Za-z0-9]{20}-(database|core|plugins|themes|uploads|other)-[0-9]+\.(zip|mzb)$/D', basename($name));
+    return mozzy_assistance_set_named_part($name) || (bool) preg_match('/^(?:mozzy|geckada)-part-[A-Za-z0-9]{20}-(database|core|plugins|themes|uploads|other)-[0-9]+\.(zip|mzb)$/D', basename($name));
 }
 
 function mozzy_assistance_set_named_part($name)
 {
-    return (bool) preg_match('/^[a-z0-9-]+-wp-(database|core|plugins|themes|uploads|other)-[0-9]{2}-[A-Za-z]{3}-[0-9]{4}-[0-9]{6}UTC-mozzy-backup-[A-Za-z0-9]{20}(?:-part-[0-9]+)?\.(zip|mzb)$/D', $name);
+    return (bool) preg_match('/^[a-z0-9-]+-wp-(database|core|plugins|themes|uploads|other)-[0-9]{2}-[A-Za-z]{3}-[0-9]{4}-[0-9]{6}UTC-(?:mozzy|geckada)-backup-[A-Za-z0-9]{20}(?:-part-[0-9]+)?\.(zip|mzb)$/D', $name);
 }
 
 function mozzy_assistance_set_safe_name($name)
 {
-    return is_string($name) && basename($name) === $name && (mozzy_assistance_set_named_part($name) || preg_match('/^[a-z0-9-]+-wp-manifest-[0-9]{2}-[A-Za-z]{3}-[0-9]{4}-[0-9]{6}UTC-mozzy-backup-[A-Za-z0-9]{20}\.(zip|mzb)$/D', $name) || preg_match('/^mozzy-[A-Za-z0-9._-]+\.(zip|mzb)$/D', $name));
+    return is_string($name) && basename($name) === $name && (mozzy_assistance_set_named_part($name) || preg_match('/^[a-z0-9-]+-wp-manifest-[0-9]{2}-[A-Za-z]{3}-[0-9]{4}-[0-9]{6}UTC-(?:mozzy|geckada)-backup-[A-Za-z0-9]{20}\.(zip|mzb)$/D', $name) || preg_match('/^(?:mozzy|geckada)-[A-Za-z0-9._-]+\.(zip|mzb)$/D', $name));
 }
 
 function mozzy_assistance_set_name($id, $started, $component, $number = 1)
 {
     $host = preg_replace('/^www\./', '', (string) wp_parse_url(home_url('/'), PHP_URL_HOST));
     $site = sanitize_key(explode('.', $host)[0]);
-    return ($site ?: 'website').'-wp-'.$component.'-'.gmdate('d-M-Y-His', $started).'UTC-mozzy-backup-'.$id.($number > 1 ? '-part-'.sprintf('%03d', $number) : '').'.zip';
+    return ($site ?: 'website').'-wp-'.$component.'-'.gmdate('d-M-Y-His', $started).'UTC-geckada-backup-'.$id.($number > 1 ? '-part-'.sprintf('%03d', $number) : '').'.zip';
 }
 
 function mozzy_assistance_set_group($name)
 {
-    if (preg_match('/-mozzy-backup-([A-Za-z0-9]{20})(?:-part-[0-9]+)?\.(zip|mzb)$/D', basename($name), $m)) { return $m[1]; }
-    if (preg_match('/^mozzy-part-([A-Za-z0-9]{20})-/', basename($name), $m) || preg_match('/-([A-Za-z0-9]{20})\.(zip|mzb)$/D', basename($name), $m)) { return $m[1]; }
+    if (preg_match('/-(?:mozzy|geckada)-backup-([A-Za-z0-9]{20})(?:-part-[0-9]+)?\.(zip|mzb)$/D', basename($name), $m)) { return $m[1]; }
+    if (preg_match('/^(?:mozzy|geckada)-part-([A-Za-z0-9]{20})-/', basename($name), $m) || preg_match('/-([A-Za-z0-9]{20})\.(zip|mzb)$/D', basename($name), $m)) { return $m[1]; }
     return basename($name);
 }
 
@@ -58,8 +59,8 @@ function mozzy_assistance_set_manifest($manifest)
 
 function mozzy_assistance_set_read_manifest($path)
 {
-    $zip = new ZipArchive;
-    if ($zip->open($path, ZipArchive::CHECKCONS) !== true) { throw new RuntimeException('The backup manifest ZIP is unreadable.'); }
+    $zip = mozzy_assistance_zip_archive();
+    if ($zip->open($path, MOZZY_ZIP_CHECKCONS) !== true) { throw new RuntimeException('The backup manifest ZIP is unreadable.'); }
     try {
         $stat = $zip->statName('mozzy-backup.json');
         if (! $stat || $stat['size'] > 16 * 1024 * 1024) { throw new RuntimeException('The backup manifest is missing or too large.'); }
@@ -137,12 +138,15 @@ function mozzy_assistance_set_build_step(&$job)
     $inventory_size = is_file($inventory_path) ? filesize($inventory_path) : 0;
     if (! $database && ($job['settings']['files'] !== 'yes' || (int) $job['archive_offset'] >= $inventory_size)) {
         $manifest = ['format' => 'mozzy-backup-set', 'format_version' => 2, 'set_id' => $job['id'],
+            'php_version'=>PHP_VERSION, 'wordpress_version'=>function_exists('get_bloginfo')?get_bloginfo('version'):'',
             'site_url' => home_url('/'), 'created_at' => gmdate('c', $job['started_at']), 'capture_finished_at' => gmdate('c'),
             'database' => $job['settings']['database'] === 'yes', 'files' => $job['settings']['files'] === 'yes',
+            'table_prefix' => isset($GLOBALS['wpdb']) ? $GLOBALS['wpdb']->prefix : '', 'wordpress_url' => function_exists('site_url') ? site_url('/') : home_url('/'),
+            'multisite' => function_exists('is_multisite') && is_multisite(), 'absolute_path'=>ABSPATH, 'roots'=>$job['settings']['file_selection'],
             'database_bytes' => is_file($job['database_path']) ? (int) filesize($job['database_path']) : 0, 'parts' => $job['set_parts']];
         mozzy_assistance_set_manifest($manifest);
-        $zip = new ZipArchive;
-        if ($zip->open($job['zip_path'], ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true || ! $zip->addFromString('mozzy-backup.json', wp_json_encode($manifest)) || ! $zip->close()) {
+        $zip = mozzy_assistance_zip_archive();
+        if ($zip->open($job['zip_path'], MOZZY_ZIP_CREATE | MOZZY_ZIP_OVERWRITE) !== true || ! $zip->addFromString('mozzy-backup.json', wp_json_encode($manifest)) || ! $zip->close()) {
             throw new RuntimeException('The completed backup set manifest could not be written.');
         }
         @chmod($job['zip_path'], 0600);
@@ -151,13 +155,16 @@ function mozzy_assistance_set_build_step(&$job)
     }
     if (count($job['set_parts']) >= 10000) { throw new RuntimeException('The backup exceeded the supported number of parts.'); }
     $started = microtime(true);
+    $fallback_zip = ! mozzy_assistance_zip_native();
     $limit = max(1024 * 1024, min(64 * 1024 * 1024, (int) apply_filters('mozzy_assistance_backup_part_bytes', 64 * 1024 * 1024)));
+    if ($fallback_zip) { $limit = min($limit, 8 * 1024 * 1024); }
     $records = [];
     $bytes = 0;
     $component = $database ? 'database' : '';
     $inventory = $database ? null : fopen($inventory_path, 'rb');
     if (! $database && (! $inventory || fseek($inventory, $job['archive_offset']) !== 0)) { throw new RuntimeException('The backup inventory could not be resumed.'); }
     if ($database) { $limit = $job['component_part_bytes']['database'] ?? $limit; }
+    if ($fallback_zip) { $limit = min($limit, 8 * 1024 * 1024); }
     $sources = [];
     try {
         while ($bytes < $limit && count($records) < 20000) {
@@ -171,7 +178,7 @@ function mozzy_assistance_set_build_step(&$job)
                 if (! is_string($relative) || $relative === '') { throw new RuntimeException('The backup inventory contains an invalid path.'); }
                 $kind = mozzy_assistance_set_component($relative, $job['settings']['file_selection']);
                 if ($component !== '' && $component !== $kind) { fseek($inventory, $line_start); break; }
-                if ($component === '') { $limit = $job['component_part_bytes'][$kind] ?? $limit; }
+                if ($component === '') { $limit = $job['component_part_bytes'][$kind] ?? $limit; if ($fallback_zip) { $limit = min($limit, 8 * 1024 * 1024); } }
                 $component = $kind;
                 $path = trailingslashit(ABSPATH).$relative;
                 $offset = (int) ($job['set_file_offset'] ?? 0);
@@ -202,11 +209,11 @@ function mozzy_assistance_set_build_step(&$job)
         if ($inventory) { $job['archive_offset'] = ftell($inventory); }
     } finally { if ($inventory) { fclose($inventory); } }
     if (! $records) { return; }
-    $name = 'mozzy-part-'.$job['id'].'-'.$component.'-'.sprintf('%05d', count($job['set_parts']) + 1).'.zip';
+    $name = 'geckada-part-'.$job['id'].'-'.$component.'-'.sprintf('%05d', count($job['set_parts']) + 1).'.zip';
     if (! empty($job['readable_names'])) { $number = 1; foreach ($job['set_parts'] as $part) { if ($part['component'] === $component) $number++; } $name = mozzy_assistance_set_name($job['id'], $job['started_at'], $component, $number); }
     $path = mozzy_assistance_backup_directory().'/'.($job['encryption'] === 'yes' ? '.set-' : '').$name;
-    $zip = new ZipArchive;
-    if ($zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) { throw new RuntimeException('A new backup part could not be opened.'); }
+    $zip = mozzy_assistance_zip_archive();
+    if ($zip->open($path, MOZZY_ZIP_CREATE | MOZZY_ZIP_OVERWRITE) !== true) { throw new RuntimeException('A new backup part could not be opened.'); }
     $opened = microtime(true);
     try {
         $meta = ['format' => 'mozzy-backup-part', 'site_url' => home_url('/'), 'set_id' => $job['id'], 'component' => $component, 'records' => $records];
@@ -230,8 +237,8 @@ function mozzy_assistance_set_build_step(&$job)
         $job['component_part_bytes'][$component] = max(8 * 1024 * 1024, min(64 * 1024 * 1024, (int) ($limit * max(0.5, min(1.5, $target_seconds / max(0.01, $closed - $queued))))));
     }
     $job['last_archive_metrics'] = ['open_ms' => (int) (($opened - $started) * 1000), 'queue_ms' => (int) (($queued - $opened) * 1000), 'close_ms' => (int) (($closed - $queued) * 1000), 'source_bytes' => $bytes, 'archive_bytes' => (int) filesize($path)];
-    $check = new ZipArchive;
-    if ($check->open($path, ZipArchive::CHECKCONS) !== true || $check->numFiles !== count($records) + 1) { throw new RuntimeException('The new backup part failed verification.'); }
+    $check = mozzy_assistance_zip_archive();
+    if ($check->open($path, MOZZY_ZIP_CHECKCONS) !== true || $check->numFiles !== count($records) + 1) { throw new RuntimeException('The new backup part failed verification.'); }
     $check->close();
     $encrypted_name = preg_replace('/\.zip$/', '.mzb', $name);
     $job['set_pending'] = ['id' => $job['id'], 'component' => $component, 'phase' => $job['encryption'] === 'yes' ? 'encrypt' : 'upload',
@@ -265,7 +272,8 @@ function mozzy_assistance_set_stage_step(&$job)
         $job['phase'] = 'set_files'; return;
     }
     $part = $parts[$job['set_index']];
-    $path = mozzy_assistance_backup_existing_file($part['filename']);
+    $path = ! empty($job['import_directory']) ? $job['import_directory'].'/'.$part['filename'] : mozzy_assistance_backup_existing_file($part['filename']);
+    if ($path && (! is_file($path) || is_link($path))) $path = false;
     // Internal failure text is sanitized by the job handler and escaped by the UI renderer.
     // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
     if (! $path) { throw new RuntimeException('Missing backup part: '.$part['filename'].'. Download all parts before restoring.'); }
@@ -276,14 +284,14 @@ function mozzy_assistance_set_stage_step(&$job)
         $job['set_part_verified'] = true;
     }
     if (! empty($part['encrypted'])) {
-        if (! isset($job['set_decrypt'])) { $job['set_decrypt'] = ['phase' => 'decrypt', 'source_path' => $path, 'decrypted_path' => $job['set_directory'].'/part.zip']; }
+        if (! isset($job['set_decrypt'])) { $job['set_decrypt'] = ['phase' => 'decrypt', 'source_path' => $path, 'decrypted_path' => $job['set_directory'].'/part.zip', 'migration_source_host'=>$job['migration']['source_host'] ?? '']; }
         if ($job['set_decrypt']['phase'] === 'decrypt') { mozzy_assistance_archive_decrypt_step($job['set_decrypt']); return; }
         $path = $job['set_decrypt']['source_path'];
     }
     $meta = mozzy_assistance_set_read_manifest($path);
     if (($meta['format'] ?? '') !== 'mozzy-backup-part' || ($meta['set_id'] ?? '') !== $job['set_manifest']['set_id'] || ! is_array($meta['records'] ?? null) || count($meta['records']) > 20000) { throw new RuntimeException('A backup part has invalid identity or records.'); }
     if (array_sum(array_column($meta['records'], 'length')) > 64 * 1024 * 1024) { throw new RuntimeException('A backup part exceeds the staging size limit.'); }
-    $zip = new ZipArchive;
+    $zip = mozzy_assistance_zip_archive();
     if ($zip->open($path) !== true) { throw new RuntimeException('A verified backup part could not be reopened.'); }
     $deadline = microtime(true) + 4;
     try {
@@ -303,7 +311,7 @@ function mozzy_assistance_set_stage_step(&$job)
             $source = $zip->getStream($record['entry']); $out = fopen($target, 'c+b');
             if (! $source || ! $out) { throw new RuntimeException('A segment could not be staged.'); }
             try {
-                if (! ftruncate($out, $record['offset']) || fseek($out, $record['offset']) !== 0 || stream_copy_to_stream($source, $out) !== $record['length']) { throw new RuntimeException('A staged segment was incomplete.'); }
+                if (! ftruncate($out, $record['offset']) || fseek($out, $record['offset']) !== 0 || stream_copy_to_stream($source, $out, $record['length'] + 1) !== $record['length']) { throw new RuntimeException('A staged segment was incomplete.'); }
             } finally { fclose($source); fclose($out); }
             @chmod($target, 0600);
             if ($relative !== 'database.sql' && $record['offset'] + $record['length'] === $record['total']) {
@@ -336,7 +344,10 @@ function mozzy_assistance_set_restore_file_step(&$job)
     try { $record = json_decode(fgets($inventory), true); $next = ftell($inventory); } finally { fclose($inventory); }
     $relative = mozzy_assistance_restore_safe_relative_path($record[0] ?? '');
     if ($relative === false) { throw new RuntimeException('Unsafe staged restore path.'); }
-    if (mozzy_assistance_restore_file_is_protected($relative) || mozzy_assistance_restore_target_has_symlink($relative)) { $job['set_inventory_offset'] = $next; return; }
+    if (! empty($job['migration'])) $relative = mozzy_assistance_migration_map_path($relative, $job['migration']);
+    $relative = mozzy_assistance_restore_safe_relative_path('site/'.$relative);
+    if ($relative === false) throw new RuntimeException('The mapped restore path is unsafe.');
+    if (mozzy_assistance_restore_file_is_protected($relative) || (! empty($job['migration']) && in_array($relative, ['.htaccess', '.user.ini', 'php.ini'], true)) || mozzy_assistance_restore_target_has_symlink($relative)) { $job['set_inventory_offset'] = $next; return; }
     $target = trailingslashit(ABSPATH).$relative;
     if (! wp_mkdir_p(dirname($target))) { throw new RuntimeException('A restore destination could not be created.'); }
     $temp = dirname($target).'/.mozzy-restore-'.$job['id'].'-'.sha1($relative).'.tmp';

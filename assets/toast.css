@@ -1,0 +1,63 @@
+/* Geckada confirmations stay clear of the page heading and WordPress toolbar. */
+.geckada-toast-stack {
+    position: fixed;
+    z-index: 100100;
+    top: 48px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    display: grid;
+    gap: 10px;
+    pointer-events: none;
+}
+body.wp-admin .geckada-toast {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    overflow: hidden;
+    max-width: 560px;
+    min-height: 50px;
+    margin: 0;
+    padding: 14px 48px 16px 16px;
+    border: 1px solid #cfdfc9;
+    border-radius: 10px;
+    background: #f1f7ed;
+    color: #305b39;
+    box-shadow: 0 6px 24px #24231f1a;
+    font: 13px/1.5 system-ui, sans-serif;
+    pointer-events: auto;
+    animation: geckada-toast-enter .26s ease-out both;
+}
+body.wp-admin .geckada-toast p { margin: 0; padding: 0; color: inherit; font: inherit; }
+.geckada-toast-icon { display: grid; place-items: center; flex: 0 0 22px; height: 22px; border-radius: 50%; background: #dfeeda; font-weight: 700; }
+body.wp-admin .geckada-toast-close {
+    position: absolute;
+    top: 9px;
+    right: 8px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    box-shadow: none;
+    cursor: pointer;
+    font: 22px/1 system-ui, sans-serif;
+}
+body.wp-admin .geckada-toast-close:hover { background: #dfeeda; }
+body.wp-admin .geckada-toast-close:focus-visible { outline: 2px solid #386249; outline-offset: 2px; }
+.geckada-toast-progress { position: absolute; inset: auto 0 0; height: 3px; background: #57855f; transform: scaleX(1); transform-origin: left; }
+.geckada-toast.is-counting .geckada-toast-progress { animation: geckada-toast-countdown 4s linear forwards; }
+body.wp-admin .geckada-toast.is-leaving { animation: geckada-toast-exit .26s ease-in both; }
+@keyframes geckada-toast-enter { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes geckada-toast-exit { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-24px); } }
+@keyframes geckada-toast-countdown { to { transform: scaleX(0); } }
+@media (max-width: 782px) { .geckada-toast-stack { top: 62px; } }
+@media (prefers-reduced-motion: reduce) {
+    body.wp-admin .geckada-toast, body.wp-admin .geckada-toast.is-leaving { animation-duration: .01ms; }
+    .geckada-toast.is-counting .geckada-toast-progress { animation-timing-function: steps(4, end); }
+}

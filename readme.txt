@@ -4,7 +4,7 @@ Tags: monitoring, backup, google drive, health check, wordpress maintenance
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.2.163
+Stable tag: 3.2.231
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -181,7 +181,229 @@ Geckada cannot decrypt the archive and does not receive a copy of the key. Downl
 and securely retain every recovery-key file, including older keys kept after a
 rotation. Importing the matching key makes its encrypted archives restorable.
 
+Restore & Migrate works without a Geckada activation. Choose Google Drive,
+Backblaze B2, Amazon S3 or Upload files. Google Drive uses Geckada's managed
+sign-in with read-only recovery access; no OAuth client ID or secret is needed.
+Recovery grants expire after 24 hours and are stored separately from future
+backup destinations. The Google account must have access to the source files.
+Managed recovery requires the corresponding Geckada service update. It does not
+require a site token, create an activation, or use another site's activation.
+
+After replacement consent, the plugin checks every part, staged PHP syntax,
+declared PHP/WordPress requirements and essential database tables. It creates a
+verified full local safety backup; unavailable remote destinations do not block
+that local recovery snapshot. The temporary recovery guard isolates backup/restore
+workers from restored plugins and themes. Public requests stay blocked on failure.
+
+Monitoring stays paused until database, filesystem, frontend, login and REST checks
+pass. Only then can an existing destination activation, or a same-site backup token,
+be validated through Geckada's existing licensing endpoint. This reuses an existing
+activation; it does not allocate another site. Different-site backup credentials
+are never reused. An unavailable/revoked connection does not invalidate a successful
+restoration: reconnect through Overview using the existing project after success.
+Previously paused monitoring remains paused. Restored users determine Geckada access.
+
+The progress capability remains available if restoration replaces the logged-in
+administrator. Sign in with restored credentials after completion. If WordPress
+cannot boot at all, use host-level recovery or prepare a fresh WordPress installation
+at the intended URL, install Geckada and import the backup there. Preserve the
+original files/database and backup set first. This plugin is not a bare-metal
+installer and restoration does not delete unrelated files absent from the backup.
+
 == Changelog ==
+
+= 3.2.231 =
+* Match the backup download drawer to light mode, with readable status, close control and WordPress icon. Preserve a separate dark-mode surface.
+
+= 3.2.230 =
+* Identify the exact Drive part when a download fails, retain confirmed progress and give a clear retry or source-file check.
+* Remove temporary transfer diagnostics after investigating the stalled dummy backup.
+
+= 3.2.225 =
+* Fix staged PHP preflight paths. Accelerate resumable cloud recovery with adaptive ranges, bounded preparation workers and fewer metadata requests. Avoid redundant archive copies, retry interrupted transfers and reduce restore scheduling gaps.
+
+= 3.2.220 =
+* Add subtle dark Settings dividers and soften the light-mode cursor highlight without changing active links.
+
+= 3.2.219 =
+* Use white headings in dark-mode collapsed sidebar flyouts, including automatic tablet collapse.
+
+= 3.2.218 =
+* Keep collapsed flyout parents on a contrasting brand background with white icons; retain a subtle cursor glow only on non-active parents.
+
+= 3.2.217 =
+* Remove the dark Settings table panel and add a subtle cursor-following highlight to inactive sidebar parents, respecting reduced motion and touch devices.
+
+= 3.2.215 =
+* Keep the Backups header white in light mode without changing icon alignment or frame padding.
+
+= 3.2.213 =
+* Centre the Backups heading icon within the same 40px wrapper used by all other Geckada modules.
+
+= 3.2.212 =
+* Use the existing transparent Geckada heading icon across Overview, Backups, Restore, Tuner and Access.
+
+= 3.2.211 =
+* Complete dark surfaces for Geckada modules and Branding controls, simplify plugin catalogue backgrounds, and reserve sidebar pointers for active parents.
+
+= 3.2.208 =
+* Keep the current sidebar submenu at its natural height and refresh animated submenu heights as labels resize.
+
+= 3.2.207 =
+* Improve dark sidebar hover and icon contrast while retaining flush parent highlights, right corners and submenu layout.
+
+= 3.2.206 =
+* Extend active and hovered sidebar parent highlights to the left edge, retaining right corners, content alignment and submenu styling.
+
+= 3.2.205 =
+* Prevent fractional-height clipping in backup destination panels and contain keyboard focus outlines within their buttons.
+
+= 3.2.204 =
+* Round Restore panel heights up to preserve bottom borders; keep keyboard focus rings inside buttons.
+
+= 3.2.203 =
+* Standardise frame padding across Overview, Backups, Restore, Tuner and Access; remove extra space below Save buttons. Branding is unchanged.
+
+= 3.2.201 =
+* Balance Restore & Migrate spacing and remove excess space below backup sources.
+
+= 3.2.200 =
+* Remove the repeated Access table heading and explanatory sentence.
+
+= 3.2.199 =
+* Use one accessible success toast across Geckada modules, with slide animations and a four-second countdown. Keep warnings, errors and recovery status visible.
+
+= 3.2.198 =
+* Manage Overview, Branding, Backups, Restore & Migrate, Tuner and Access in one permission table.
+* Support independent Overview access, delegated recovery and access management while retaining protected ownership.
+
+= 3.2.197 =
+* Use one administrator table for module access and remove the separate administrator selector.
+* Preserve the existing full-access administrator when saving module grants.
+
+= 3.2.196 =
+* Run health checks independently with bounded HTTP requests and browser timeouts.
+* Validate results and distinguish unavailable, unsupported and not-applicable checks from healthy checks.
+* Mark previous results out of date after a failed rerun and retain successful partial results.
+
+= 3.2.195 =
+* Remove redundant Enable/Disable labels beside Tuner switches, retaining accessible names and checked states.
+
+= 3.2.194 =
+* Match Run checks to the rounded neutral buttons and retain its health icon through loading and results.
+
+= 3.2.193 =
+* Place Site health above Tuner settings, with a neutral Run checks button and a clear Site settings divider.
+
+= 3.2.192 =
+* Shorten Tuner setting descriptions while retaining essential effects and exceptions.
+
+= 3.2.191 =
+* Widen the Site Tuner setting-name column on desktop.
+
+= 3.2.190 =
+* Use Geckada admin page URLs, redirecting legacy bookmarks and preserving pending connection callbacks.
+
+= 3.2.189 =
+* Remove the repeated Restore & Migrate label above the backup source heading.
+
+= 3.2.188 =
+* Compact source connection controls and move Backup source navigation beside Restore at the bottom.
+* Shorten Overview branding copy and remove redundant help text.
+
+= 3.2.187 =
+* Match the main tool containers to Overview’s 1120px maximum width.
+
+= 3.2.186 =
+* Center Backups, Restore & Migrate, Site Tuner and Access within Overview-matched admin gutters.
+
+= 3.2.185 =
+* Match Backups icon and compact Geckada heading on Overview, Restore & Migrate, Site Tuner and Access.
+
+= 3.2.184 =
+* Match the Geckada label and title spacing across Restore & Migrate, Site Tuner and Access.
+
+= 3.2.183 =
+* Apply accordion header hover styling only while closed, including the dark theme.
+
+= 3.2.182 =
+* Tighten the spacing between the Geckada label and Backups title.
+
+= 3.2.181 =
+* Add a small Geckada label above the Backups page title.
+
+= 3.2.180 =
+* Place Back before Save Google application at the bottom of manual setup, with matching neutral buttons.
+
+= 3.2.179 =
+* Use Geckada naming for the manual Google OAuth callback, retaining the legacy callback alias.
+* Align tool pages with Overview's white container and place page titles inside it.
+* Simplify Google Drive connection choices, add a compact default switch and slide manual settings into the same panel.
+* Show only Disconnect for an active managed Google connection.
+
+
+= 3.2.178 =
+* Keep recovery sign-in polling across Google popup isolation and close the callback window without an opener.
+* Browse Drive folders hierarchically with pagination, preserving connection status when browsing needs attention.
+
+= 3.2.177 =
+* Count each successful runtime health probe as checkpoint progress instead of stopping before final verification.
+* Keep authenticated recovery controls and plugin updates available while a failed restore remains private.
+
+= 3.2.176 =
+* Correct managed recovery sign-in URL encoding so WordPress accepts the callback nonce and recovery parameters.
+
+= 3.2.175 =
+* Use Geckada-managed Google sign-in for recovery without a site connection or user-supplied OAuth credentials.
+* Keep temporary read-only recovery grants separate from backup destinations and site activations.
+* Reconnect existing same-site credentials only after restoration verification; preserve successful recovery when reconnection is unavailable.
+
+= 3.2.174 =
+* Restore without an active Geckada connection using uploads, object storage or independent Google OAuth.
+* Keep source credentials separate and create a verified local safety backup independently of stale remote destinations.
+* Check staged PHP, declared requirements and essential tables before replacement.
+* Keep recovery workers bootable if restored plugins/themes fail; verify frontend, login and REST before unlocking.
+* Reuse a valid existing same-site activation only after verification, and reconcile access against restored users.
+
+= 3.2.173 =
+* Choose a backup provider or upload directly, using the same provider logos as Backups.
+* Block normal WordPress requests during the safety backup and restore, keeping progress and recovery available.
+* Keep visitors blocked after a failed replacement until a restore passes database and filesystem checks.
+
+= 3.2.172 =
+* Reuse the Backups managed Google Drive connection for Restore & Migrate without entering application credentials.
+* Return directly from Google sign-in to backup browsing and preserve the configured destination folder.
+
+= 3.2.171 =
+* Start Restore & Migrate with Remote backup or Upload files and slide into source selection and restoration progress.
+* Browse complete backup sets from Google Drive, Backblaze B2 and Amazon S3 on the restore page.
+* Keep restore source credentials separate from future backup destinations and retain them during migration.
+* Verify the selected set and create a safety backup before replacing the website after one confirmation.
+
+= 3.2.169 =
+* Clarify the restore destination and that its existing content is replaced only after confirmation.
+
+= 3.2.168 =
+* Browse client backup sources through Geckada and fetch complete sets directly from Google Drive.
+* Keep source browsing separate from backup destinations and retain Google authorization inside WordPress.
+* Resume bounded downloads, pin file versions and verify Drive and backup-part checksums before cloning.
+
+= 3.2.167 =
+* Move Restore & Migrate to its own sidebar page after Backups.
+* Add upload accordions with the complete backup set open by default and an optional recovery key section.
+
+= 3.2.166 =
+* Add chunked uploads of complete backup sets and an explicit Restore / Migrate wizard.
+* Verify and stage every part before confirmation, and prepare URLs, serialized values and database prefixes for a new host.
+* Preserve destination configuration, connection settings and recovery keys, and create a safety backup before restoring.
+
+= 3.2.165 =
+* Add compact exclusion pills and L-shaped folder guides; align sibling checkboxes.
+
+= 3.2.164 =
+* Add nested folder size breakdowns and selectable backup exclusions.
+* Update backup, login and integration styling, reduce honeycomb animation cost and use Geckada backup filenames.
+* Add the PclZip fallback and optional WordPress.com login control.
 
 = 3.2.163 =
 * Add a globe link to the front page after the active admin toolbar logo in wp-admin.

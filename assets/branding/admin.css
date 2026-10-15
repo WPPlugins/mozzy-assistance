@@ -17,19 +17,17 @@ body.wp-admin.mozzy-admin-theme {
 }
 
 html.mozzy-admin-reveal-pending body.wp-admin.mozzy-admin-theme::before {
-  -webkit-backdrop-filter: blur(12px) saturate(.85);
-  backdrop-filter: blur(12px) saturate(.85);
   background: color-mix(in srgb, var(--creative-canvas) 28%, transparent);
   clip-path: polygon(100% 50%, 75% 100%, 25% 100%, 0 50%, 25% 0, 75% 0);
   content: '';
-  height: 121.25px;
-  left: calc(50% - 70px);
+  height: 90px;
+  left: calc(50% - 52px);
   opacity: 1;
   pointer-events: none;
   position: fixed;
-  top: calc(50% - 60.625px);
+  top: calc(50% - 45px);
   transition: opacity .12s ease-out;
-  width: 140px;
+  width: 104px;
   z-index: 2147483646;
 }
 
@@ -55,14 +53,12 @@ body.wp-admin.mozzy-admin-theme .mozzy-admin-reveal-cells {
 }
 
 body.wp-admin.mozzy-admin-theme .mozzy-admin-reveal-cell {
-  -webkit-backdrop-filter: blur(12px) saturate(.85);
-  backdrop-filter: blur(12px) saturate(.85);
   background: color-mix(in srgb, var(--creative-canvas) 28%, transparent);
   clip-path: polygon(100% 50%, 75% 100%, 25% 100%, 0 50%, 25% 0, 75% 0);
-  height: 121.25px;
+  height: 90px;
   opacity: 0;
   position: absolute;
-  width: 140px;
+  width: 104px;
 }
 
 body.wp-admin.mozzy-admin-theme .mozzy-admin-reveal-cell:nth-child(3n) {
@@ -794,11 +790,11 @@ body.index-php.mozzy-admin-theme #welcome-panel .welcome-panel-column a {
     filter: brightness(0) invert(1);
   }
 
-  body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_mozzy-assistance .wp-menu-image img {
+  body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_geckada .wp-menu-image img {
     display: none;
   }
 
-  body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_mozzy-assistance .wp-menu-image::before {
+  body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_geckada .wp-menu-image::before {
     background: var(--creative-brand);
     content: '';
     height: 20px;
@@ -807,8 +803,8 @@ body.index-php.mozzy-admin-theme #welcome-panel .welcome-panel-column a {
     width: 20px;
   }
 
-  body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_mozzy-assistance.current .wp-menu-image::before,
-  body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_mozzy-assistance.wp-has-current-submenu .wp-menu-image::before {
+  body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_geckada.current .wp-menu-image::before,
+  body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_geckada.wp-has-current-submenu .wp-menu-image::before {
     background: #fff;
   }
 
@@ -960,8 +956,9 @@ body.index-php.mozzy-admin-theme #welcome-panel .welcome-panel-column a {
   body.wp-admin.mozzy-admin-theme.folded #adminmenu div.wp-menu-name { display: none; }
   body.wp-admin.mozzy-admin-theme.folded #adminmenu li.wp-has-submenu > a.menu-top::before { display: none; }
   body.wp-admin.mozzy-admin-theme.folded #adminmenu > li.menu-top > a.menu-top { position: relative; }
-  body.wp-admin.mozzy-admin-theme.folded #adminmenu li.menu-top.wp-has-submenu:is(.creative-hover-ready, :focus-within, .opensub) > a.menu-top {
-    background: var(--creative-brand);
+  body.wp-admin.mozzy-admin-theme.folded #adminmenu li.menu-top.wp-has-submenu:not(.current):not(.wp-has-current-submenu):is(.creative-hover-ready, :focus-within, .opensub) > a.menu-top {
+    background-color: var(--creative-brand) !important;
+    --geckada-hover-tint: rgb(255 255 255 / 7%);
     color: #fff;
   }
   body.wp-admin.mozzy-admin-theme.folded #adminmenu li.menu-top.wp-has-submenu:is(.creative-hover-ready, :focus-within, .opensub) > a.menu-top .wp-menu-image::before {
@@ -1096,8 +1093,9 @@ body.index-php.mozzy-admin-theme #welcome-panel .welcome-panel-column a {
   body.wp-admin.mozzy-admin-theme.auto-fold #adminmenu div.wp-menu-name { display: none; }
   body.wp-admin.mozzy-admin-theme.auto-fold #adminmenu li.wp-has-submenu > a.menu-top::before { display: none; }
   body.wp-admin.mozzy-admin-theme.auto-fold #adminmenu > li.menu-top > a.menu-top { position: relative; }
-  body.wp-admin.mozzy-admin-theme.auto-fold #adminmenu li.menu-top.wp-has-submenu:is(.creative-hover-ready, :focus-within, .opensub) > a.menu-top {
-    background: var(--creative-brand);
+  body.wp-admin.mozzy-admin-theme.auto-fold #adminmenu li.menu-top.wp-has-submenu:not(.current):not(.wp-has-current-submenu):is(.creative-hover-ready, :focus-within, .opensub) > a.menu-top {
+    background-color: var(--creative-brand) !important;
+    --geckada-hover-tint: rgb(255 255 255 / 7%);
     color: #fff;
   }
   body.wp-admin.mozzy-admin-theme.auto-fold #adminmenu li.menu-top.wp-has-submenu:is(.creative-hover-ready, :focus-within, .opensub) > a.menu-top .wp-menu-image::before {
@@ -1247,15 +1245,15 @@ body.index-php.mozzy-admin-theme #welcome-panel .welcome-panel-column a {
   }
 
   body.wp-admin.mozzy-admin-theme #adminmenu .wp-menu-image.svg,
-  body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_mozzy-assistance .wp-menu-image img {
+  body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_geckada .wp-menu-image img {
     filter: brightness(0) saturate(100%) invert(23%) sepia(45%) saturate(1051%) hue-rotate(153deg) brightness(90%);
     opacity: 1;
   }
 
   body.wp-admin.mozzy-admin-theme #adminmenu li.current .wp-menu-image.svg,
   body.wp-admin.mozzy-admin-theme #adminmenu li.wp-has-current-submenu .wp-menu-image.svg,
-  body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_mozzy-assistance.current .wp-menu-image img,
-  body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_mozzy-assistance.wp-has-current-submenu .wp-menu-image img {
+  body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_geckada.current .wp-menu-image img,
+  body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_geckada.wp-has-current-submenu .wp-menu-image img {
     filter: brightness(0) invert(1);
   }
 
@@ -1803,6 +1801,34 @@ body.wp-admin.mozzy-admin-theme .updating-message p::before { color: var(--mozzy
 /* Keep supplied SVG shapes/colours when original navigation icons are selected. */
 body.wp-admin.mozzy-admin-theme.mozzy-icons-wordpress #adminmenu .wp-menu-image.svg { filter: none !important; }
 
+/* Extend parent highlights to the browser edge without moving their contents. */
+/* The current expanded branch must never retain an obsolete animation height. */
+@media (min-width: 961px), (min-width: 480px) and (max-width: 782px) {
+  body.wp-admin.mozzy-admin-theme:not(.folded) #adminmenu > li.wp-has-current-submenu > .wp-submenu {
+    max-height: none;
+    overflow: visible;
+  }
+}
+@media (min-width: 480px) {
+  body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top:is(.current, .wp-has-current-submenu, :hover, .opensub, :focus-within) > a.menu-top {
+    margin-left: 0;
+    padding-left: 18px;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+  body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top:not(.current):not(.wp-has-current-submenu):is(:hover, .opensub, :focus-within) > a.menu-top {
+    background: color-mix(in srgb, var(--creative-brand) 10%, var(--creative-surface));
+  }
+  body.wp-admin.mozzy-admin-theme.folded #adminmenu > li.menu-top:is(.current, .wp-has-current-submenu, :hover, .opensub, :focus-within) > a.menu-top {
+    padding-left: 4px;
+  }
+}
+@media (min-width: 783px) and (max-width: 960px) {
+  body.wp-admin.mozzy-admin-theme.auto-fold #adminmenu > li.menu-top:is(.current, .wp-has-current-submenu, :hover, .opensub, :focus-within) > a.menu-top {
+    padding-left: 4px;
+  }
+}
+
 /* Keep Collapse Menu in the same icon column as navigation links. */
 @media (min-width: 480px) {
   body.wp-admin.mozzy-admin-theme #collapse-button {
@@ -1922,4 +1948,50 @@ body.wp-admin.mozzy-admin-theme :is(.upload-plugin, .upload-theme) .wp-upload-fo
 }
 @media (prefers-reduced-motion: reduce) {
   body.wp-admin.mozzy-admin-theme :is(.upload-plugin, .upload-theme) input[type="file"]::file-selector-button { transition: none; }
+}
+
+/* Backup progress follows the site's branding in both colour modes. */
+body.wp-admin.mozzy-admin-theme .mozzy-assistance-backup-steps .is-current { color: var(--creative-brand) !important; }
+body.wp-admin.mozzy-admin-theme .mozzy-assistance-backup-steps .is-current .mozzy-assistance-step-dot { background: var(--creative-brand) !important; border-color: var(--creative-brand) !important; color: #fff !important; animation: geckada-step-pulse 2s ease-in-out infinite; }
+body.wp-admin.mozzy-admin-theme .mozzy-assistance-backup-steps li:is(.is-current, .is-complete)::after { background: var(--creative-brand) !important; }
+@keyframes geckada-step-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--creative-brand) 15%, transparent); } }
+body.wp-admin.mozzy-admin-theme [data-mozzy-backup-now] .mozzy-button-spinner { border-color: #ffffff50 !important; border-top-color: #fff !important; }
+body.wp-admin.mozzy-admin-theme #adminmenu :is(.update-plugins, .awaiting-mod, .menu-counter):is(.count-0, [hidden]) { display: none !important; }
+
+/* Products use WooCommerce's own classic panels and React roots. */
+body.wp-admin.mozzy-admin-theme :is(.woocommerce-layout, .woocommerce-product-editor, #woocommerce-product-data) { --wp-admin-theme-color: var(--creative-brand); --wp-components-color-accent: var(--creative-brand); color: var(--creative-ink); }
+body.wp-admin.mozzy-admin-theme.post-type-product :is(#woocommerce-product-data, .woocommerce_options_panel, #product_attributes, .product_data_tabs, .wp-list-table, .wp-list-table th, .wp-list-table td),
+body.wp-admin.mozzy-admin-theme :is(.woocommerce-product-editor, .woocommerce-layout__main) :is(.components-card, .woocommerce-product-section, .woocommerce-table, .woocommerce-table__table, .woocommerce-list__item) { background: var(--creative-surface); color: var(--creative-ink); border-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme.post-type-product #woocommerce-product-data .product_data_tabs li a { color: var(--creative-ink); background: var(--creative-surface); border-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme.post-type-product #woocommerce-product-data .product_data_tabs li.active a { color: var(--creative-brand); background: color-mix(in srgb, var(--creative-brand) 8%, var(--creative-surface)); }
+body.wp-admin.mozzy-admin-theme.post-type-product :is(.woocommerce_options_panel, #woocommerce-product-data) :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea, .select2-selection) { color: var(--creative-ink); background: var(--creative-surface); border-color: var(--creative-border); }
+
+/* The progress header uses a light/dark surface, rather than the legacy dark hero. */
+body.wp-admin.mozzy-admin-theme #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero { background: var(--creative-canvas); color: var(--creative-ink); }
+body.wp-admin.mozzy-admin-theme #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero .mozzy-assistance-progress-card { color: var(--creative-ink); border-top-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero :is(h1, h2, h3, [data-progress-message]) { color: var(--creative-ink); }
+body.wp-admin.mozzy-admin-theme #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero :is(.mozzy-assistance-help, [data-progress-elapsed], .mozzy-assistance-backup-steps li) { color: var(--creative-muted); }
+body.wp-admin.mozzy-admin-theme #wpbody-content .mozzy-assistance-admin .mozzy-header-destination { background: var(--creative-surface); color: var(--creative-ink); border-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme #wpbody-content .mozzy-assistance-admin .mozzy-header-progress-state { background: color-mix(in srgb, var(--creative-brand) 10%, var(--creative-surface)); color: var(--creative-ink); border-color: color-mix(in srgb, var(--creative-brand) 35%, var(--creative-border)); }
+body.wp-admin.mozzy-admin-theme #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero .mozzy-assistance-step-dot { background: var(--creative-surface); border-color: var(--creative-muted); color: var(--creative-ink); }
+body.wp-admin.mozzy-admin-theme #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero .is-complete .mozzy-assistance-step-dot { background: #287947; border-color: #287947; color: #fff; }
+body.wp-admin.mozzy-admin-theme #wpbody-content .mozzy-assistance-admin .mozzy-assistance-hero .is-attention .mozzy-assistance-step-dot { background: color-mix(in srgb, #b37a00 15%, var(--creative-surface)); border-color: #b37a00; color: var(--creative-ink); }
+
+/* Only the active parent owns the right-hand selection pointer. */
+body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top:not(.current):not(.wp-has-current-submenu)::after,
+body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top:not(.current):not(.wp-has-current-submenu) > a.menu-top::after { display: none !important; }
+
+/* A restrained pointer-following highlight belongs only to inactive parents. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top:not(.current):not(.wp-has-current-submenu):hover > a.menu-top {
+    background-image: radial-gradient(140px circle at var(--geckada-hover-x, 50%) var(--geckada-hover-y, 50%), var(--geckada-hover-tint, color-mix(in srgb, var(--creative-brand) 8%, transparent)), transparent 70%) !important;
+  }
+  body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #adminmenu > li.menu-top:not(.current):not(.wp-has-current-submenu):hover > a.menu-top {
+    background-image: radial-gradient(140px circle at var(--geckada-hover-x, 50%) var(--geckada-hover-y, 50%), rgb(255 255 255 / 10%), transparent 70%) !important;
+  }
+}
+
+/* Keep the light hover surface quiet; compact flyout backgrounds remain solid. */
+body.wp-admin.mozzy-admin-theme:not(.mozzy-toolbar-profile-dark) #adminmenu > li.menu-top:not(.current):not(.wp-has-current-submenu):is(:hover, .opensub, :focus-within) > a.menu-top {
+  background-color: color-mix(in srgb, var(--creative-brand) 6%, var(--creative-surface));
 }

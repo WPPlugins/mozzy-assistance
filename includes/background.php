@@ -3,6 +3,7 @@
  * Resumable background job runner for Geckada backups.
  */
 defined('ABSPATH') || exit;
+require_once __DIR__.'/zip.php';
 
 // Native streams are required to build multi-gigabyte archives incrementally.
 // phpcs:disable WordPress.WP.AlternativeFunctions.file_system_operations_fopen,WordPress.WP.AlternativeFunctions.file_system_operations_fclose,WordPress.WP.AlternativeFunctions.file_system_operations_fwrite,WordPress.WP.AlternativeFunctions.file_system_operations_chmod
@@ -122,8 +123,8 @@ function mozzy_assistance_backup_worker_failed(&$job, $message)
     $job['last_error'] = sanitize_text_field($message);
     $can_retry = (int) ($job['checkpoint_attempts'] ?? 0) < 3;
     if (empty($job['archive_format']) && in_array($job['phase'], ['archive', 'verify'], true)) {
-        $zip = new ZipArchive;
-        $valid = is_file($job['zip_path']) && $zip->open($job['zip_path'], ZipArchive::CHECKCONS) === true;
+        $zip = mozzy_assistance_zip_archive();
+        $valid = is_file($job['zip_path']) && $zip->open($job['zip_path'], MOZZY_ZIP_CHECKCONS) === true;
         if ($valid) { $zip->close(); }
         // Verification errors concern the completed artifact, not an add-file checkpoint.
         if (! $valid || $job['phase'] === 'verify') {
@@ -178,7 +179,7 @@ function mozzy_assistance_backup_compress_entry($zip, $path, $name)
 {
     // Recompressing already compressed media consumes CPU for little space saving.
     $stored = in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'heic', 'mp4', 'm4v', 'mov', 'webm', 'mp3', 'm4a', 'aac', 'ogg', 'flac', 'zip', 'gz', 'bz2', 'xz', '7z', 'rar', 'woff', 'woff2'], true);
-    if (! $zip->setCompressionName($name, $stored ? ZipArchive::CM_STORE : ZipArchive::CM_DEFLATE, $stored ? 0 : 1)) {
+    if (! $zip->setCompressionName($name, $stored ? MOZZY_ZIP_CM_STORE : MOZZY_ZIP_CM_DEFLATE, $stored ? 0 : 1)) {
         throw new RuntimeException('The compression settings could not be applied to a backup entry.');
     }
 }
@@ -405,7 +406,7 @@ function mozzy_assistance_backup_root_relative_path($path)
 function mozzy_assistance_backup_file_selection($settings)
 {
     $uploads = wp_upload_dir(null, false);
-    $active_plugins = array_values((array) get_option('active_plugins', []));
+    $active_plugins = array_values((array) ($GLOBALS['geckada_restore_original_options']['active_plugins'] ?? get_option('active_plugins', [])));
     if (is_multisite()) {
         $active_plugins = array_merge($active_plugins, array_keys((array) get_site_option('active_sitewide_plugins', [])));
     }
@@ -419,14 +420,23 @@ function mozzy_assistance_backup_file_selection($settings)
         }
     }
     $theme_paths = [];
-    foreach (array_unique(array_filter([get_stylesheet(), get_template()])) as $theme) {
-        $relative = mozzy_assistance_backup_root_relative_path(trailingslashit(get_theme_root($theme)).$theme);
+    foreach (array_unique(array_filter([$GLOBALS['geckada_restore_original_options']['stylesheet']??get_stylesheet(), $GLOBALS['geckada_restore_original_options']['template']??get_template()])) as $theme) {
+        $relative = mozzy_assistance_backup_root_relative_path(trailingslashit($GLOBALS['geckada_restore_original_options']['theme_roots'][$theme]??get_theme_root($theme)).$theme);
         if ($relative !== '') {
             $theme_paths[] = $relative;
         }
     }
 
+    $excluded_paths = [];
+    $roots = ['uploads' => $uploads['basedir'] ?? '', 'plugins' => WP_PLUGIN_DIR, 'themes' => ($GLOBALS['geckada_restore_original_options']['theme_root']??get_theme_root()), 'other_content' => WP_CONTENT_DIR];
+    foreach (mozzy_assistance_backup_normalize_exclusions($settings['excluded_entries'] ?? []) as $category => $names) {
+        $relative_root = mozzy_assistance_backup_root_relative_path($roots[$category]);
+        if ($relative_root === '') { continue; }
+        foreach ($names as $name) { $excluded_paths[] = $relative_root.'/'.$name; }
+    }
+
     return [
+        'excluded_paths' => $excluded_paths,
         'children' => ($settings['backup_preset'] ?? '') === 'custom' ? ($settings['children'] ?? null) : null,
         'uploads' => ($settings['uploads'] ?? 'yes') === 'yes',
         'plugins' => ($settings['plugins'] ?? 'yes') === 'yes',
@@ -438,7 +448,7 @@ function mozzy_assistance_backup_file_selection($settings)
         // WP_CONTENT_DIR is WordPress's canonical location and supports renamed or relocated content directories.
         'content_root' => mozzy_assistance_backup_root_relative_path(WP_CONTENT_DIR),
         'plugins_root' => mozzy_assistance_backup_root_relative_path(WP_PLUGIN_DIR),
-        'themes_root' => mozzy_assistance_backup_root_relative_path(get_theme_root()),
+        'themes_root' => mozzy_assistance_backup_root_relative_path($GLOBALS['geckada_restore_original_options']['theme_root']??get_theme_root()),
         'uploads_root' => mozzy_assistance_backup_root_relative_path($uploads['basedir'] ?? ''),
         'active_plugin_paths' => array_values(array_unique($plugin_paths)),
         'active_theme_paths' => array_values(array_unique($theme_paths)),
@@ -526,6 +536,9 @@ function mozzy_assistance_backup_scope_allows_path($relative, $selection, $is_di
     if ($relative === '') {
         return true;
     }
+    foreach ((array) ($selection['excluded_paths'] ?? []) as $excluded) {
+        if (mozzy_assistance_backup_path_matches_root($relative, $excluded)) { return false; }
+    }
     $content_root = $selection['content_root'] ?? '';
     if (! mozzy_assistance_backup_path_matches_root($relative, $content_root)) {
         return ! empty($selection['wordpress_core']) && mozzy_assistance_backup_child_path_allowed('wordpress_core', $relative, $selection, $is_directory);
@@ -595,10 +608,10 @@ function mozzy_assistance_backup_run($context = [])
 
         return $directory;
     }
-    if (! class_exists('ZipArchive')) {
+    if (! mozzy_assistance_zip_available()) {
         delete_option('mozzy_assistance_backup_lock');
 
-        return new WP_Error('mozzy_backup_zip', 'The PHP Zip extension is required to create backups.');
+        return new WP_Error('mozzy_backup_zip', 'PHP ZIP or the WordPress PclZip fallback with zlib is required to create backups.');
     }
     if ($settings['database'] !== 'yes' && $settings['files'] !== 'yes') {
         delete_option('mozzy_assistance_backup_lock');
@@ -623,6 +636,7 @@ function mozzy_assistance_backup_run($context = [])
     // Database inventories must be read live; caching would make a backup incomplete.
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
     $tables = $settings['database'] === 'yes' ? (array) $wpdb->get_results('SHOW FULL TABLES', ARRAY_N) : [];
+    $tables = (array) apply_filters('mozzy_assistance_backup_database_tables', $tables, $context);
     if (($settings['backup_preset'] ?? '') === 'custom' && is_array($settings['children'] ?? null)) {
         $tables = array_values(array_filter($tables, function ($table) use ($settings, $wpdb) {
             $group = mozzy_assistance_backup_database_table_group($table[0], $wpdb->prefix, $wpdb->base_prefix);
@@ -782,12 +796,15 @@ function mozzy_assistance_backup_database_step(&$job)
 
 function mozzy_assistance_backup_scan_step(&$job)
 {
-    $reuse_size = mozzy_assistance_backup_size_full_scope($job['settings']);
+    $reuse_size = mozzy_assistance_backup_size_full_scope($job['settings'])
+        && (! isset($job['size_buckets']) || ($job['size_folder_schema'] ?? 0) === 2);
     if ($reuse_size) {
         $size_choices = mozzy_assistance_backup_child_choices();
         if (! isset($job['size_buckets'])) {
             global $wpdb;
             $job['size_buckets'] = [];
+            $job['size_folder_entries'] = [];
+            $job['size_folder_schema'] = 2;
             // Live table metadata is needed for an accurate new size measurement; the completed estimate is cached separately.
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
             $tables = $wpdb->get_results('SHOW TABLE STATUS', ARRAY_A);
@@ -859,6 +876,9 @@ function mozzy_assistance_backup_scan_step(&$job)
                     if ($reuse_size) {
                         [$category, $child] = mozzy_assistance_backup_size_bucket($relative, $job['settings']['file_selection'], $size_choices);
                         $job['size_buckets'][$category][$child] = ($job['size_buckets'][$category][$child] ?? 0) + $entry->getSize();
+                        if (isset($job['size_folder_entries']) && in_array($category, ['uploads', 'plugins', 'themes', 'other_content'], true)) {
+                            mozzy_assistance_backup_size_folder_entry($job['size_folder_entries'], $relative, $job['settings']['file_selection'], $category, $child, $entry->getSize());
+                        }
                     }
                 }
                 if ($processed >= $limit || ! mozzy_assistance_backup_batch_has_capacity($budget)) {
@@ -880,7 +900,7 @@ function mozzy_assistance_backup_scan_step(&$job)
     $job['manifest_bytes'] = ftell($handle);
     fclose($handle);
     if ($reuse_size && $job['phase'] === 'archive') {
-        mozzy_assistance_backup_size_store($job['size_buckets'], $job['size_partial']);
+        mozzy_assistance_backup_size_store($job['size_buckets'], $job['size_partial'], $job['size_folder_entries'] ?? null);
     }
 }
 
@@ -893,8 +913,8 @@ function mozzy_assistance_backup_archive_step(&$job)
     $limit = max(50, min(5000, (int) ($job['archive_batch_limit'] ?? 1000)));
     $bytes = 0;
     $root = wp_normalize_path(ABSPATH);
-    $zip = new ZipArchive;
-    $flags = empty($job['archive_initialized']) ? (ZipArchive::CREATE | ZipArchive::OVERWRITE) : ZipArchive::CREATE;
+    $zip = mozzy_assistance_zip_archive();
+    $flags = empty($job['archive_initialized']) ? (MOZZY_ZIP_CREATE | MOZZY_ZIP_OVERWRITE) : MOZZY_ZIP_CREATE;
     if ($zip->open($job['zip_path'], $flags) !== true) {
         throw new RuntimeException('The ZIP archive could not be opened for the next batch.');
     }
@@ -912,6 +932,7 @@ function mozzy_assistance_backup_archive_step(&$job)
             'backup_scope' => [
                 'preset' => sanitize_key($job['settings']['backup_preset'] ?? 'full'),
                 'children' => $job['settings']['children'] ?? null,
+                'excluded_entries' => $job['settings']['excluded_entries'] ?? [],
                 'uploads' => ($job['settings']['uploads'] ?? 'yes') === 'yes',
                 'plugins' => ($job['settings']['plugins'] ?? 'yes') === 'yes' ? sanitize_key($job['settings']['plugin_scope'] ?? 'all') : false,
                 'themes' => ($job['settings']['themes'] ?? 'yes') === 'yes' ? sanitize_key($job['settings']['theme_scope'] ?? 'all') : false,
@@ -991,8 +1012,8 @@ function mozzy_assistance_backup_archive_step(&$job)
 
 function mozzy_assistance_backup_verify_step(&$job)
 {
-    $zip = new ZipArchive;
-    if ($zip->open($job['zip_path'], ZipArchive::CHECKCONS) !== true || $zip->locateName('mozzy-backup.json') === false) {
+    $zip = mozzy_assistance_zip_archive();
+    if ($zip->open($job['zip_path'], MOZZY_ZIP_CHECKCONS) !== true || $zip->locateName('mozzy-backup.json') === false) {
         throw new RuntimeException('The completed backup failed its integrity check.');
     }
     $zip->close();
@@ -1221,7 +1242,7 @@ add_action('wp_ajax_mozzy_assistance_backup_cancel', function () {
     wp_send_json_success();
 });
 
-/** Last completed estimate survives refresh expiry; no credentials or file paths are stored. */
+/** Last completed estimate survives refresh expiry; only relative content names and sizes are stored. */
 function mozzy_assistance_backup_size_cached()
 {
     $cache = get_option('mozzy_assistance_backup_size_last', null);
@@ -1229,9 +1250,9 @@ function mozzy_assistance_backup_size_cached()
     return is_array($cache) && isset($cache['buckets'], $cache['measured_at']) ? $cache : null;
 }
 
-function mozzy_assistance_backup_size_store($buckets, $partial = false)
+function mozzy_assistance_backup_size_store($buckets, $partial = false, $folder_entries = null)
 {
-    $cache = ['buckets' => $buckets, 'partial' => $partial, 'measured_at' => time()];
+    $cache = ['buckets' => $buckets, 'partial' => $partial, 'measured_at' => time(), 'folder_entries' => $folder_entries, 'folder_schema' => 2];
     update_option('mozzy_assistance_backup_size_last', $cache, false);
     set_transient('mozzy_assistance_backup_size_cache', $cache, 15 * MINUTE_IN_SECONDS);
     delete_transient('mozzy_assistance_backup_size_scan');
@@ -1241,7 +1262,7 @@ function mozzy_assistance_backup_size_store($buckets, $partial = false)
 function mozzy_assistance_backup_size_full_scope($settings)
 {
     $selection = $settings['file_selection'] ?? [];
-    if (($settings['database'] ?? '') !== 'yes' || ! $selection || is_array($selection['children'] ?? null)) { return false; }
+    if (($settings['database'] ?? '') !== 'yes' || ! $selection || ! empty($selection['excluded_paths']) || is_array($selection['children'] ?? null)) { return false; }
     foreach (['uploads', 'plugins', 'themes', 'wordpress_core', 'other_content'] as $category) {
         if (empty($selection[$category])) { return false; }
     }
@@ -1275,6 +1296,24 @@ function mozzy_assistance_backup_size_bucket($relative, $selection, $choices)
     return [$category, 'other'];
 }
 
+/** Group each category folder recursively; keep loose files individually visible. */
+function mozzy_assistance_backup_size_folder_entry(&$entries, $relative, $selection, $category, $child, $bytes)
+{
+    $root = $category === 'other_content' ? $selection['content_root'] : $selection[$category.'_root'];
+    $path = ltrim(substr($relative, strlen($root)), '/');
+    $parts = explode('/', $path);
+    if (count($parts) === 1) {
+        $entries[$category][$child][$path] = ($entries[$category][$child][$path] ?? 0) + $bytes;
+        return;
+    }
+    array_pop($parts);
+    $directory = '';
+    foreach ($parts as $part) {
+        $directory .= $part.'/';
+        $entries[$category][$child][$directory] = ($entries[$category][$child][$directory] ?? 0) + $bytes;
+    }
+}
+
 /** Refresh is scheduled by changes, never by a browser reload. */
 function mozzy_assistance_backup_size_schedule($delay = 5)
 {
@@ -1293,7 +1332,7 @@ function mozzy_assistance_backup_size_dirty()
 function mozzy_assistance_backup_size_refresh()
 {
     $cached = mozzy_assistance_backup_size_cached();
-    if ($cached && ! get_option('mozzy_assistance_backup_size_dirty', '') && time() - (int) $cached['measured_at'] < DAY_IN_SECONDS) { return; }
+    if ($cached && is_array($cached['folder_entries'] ?? null) && ($cached['folder_schema'] ?? 0) === 2 && ! get_option('mozzy_assistance_backup_size_dirty', '') && time() - (int) $cached['measured_at'] < DAY_IN_SECONDS) { return; }
     if (mozzy_assistance_backup_job() || mozzy_assistance_restore_job()) { mozzy_assistance_backup_size_schedule(60); return; }
     $lock = fopen(get_temp_dir().'mozzy-size-'.md5(ABSPATH).'.lock', 'c');
     if (! $lock || ! flock($lock, LOCK_EX | LOCK_NB)) {
@@ -1303,9 +1342,9 @@ function mozzy_assistance_backup_size_refresh()
     $result = ['complete' => false];
     try {
         $state = get_transient('mozzy_assistance_backup_size_scan');
-        if (! is_array($state)) {
+        if (! is_array($state) || ($state['folder_schema'] ?? 0) !== 2) {
             global $wpdb;
-            $state = ['queue' => [wp_normalize_path(ABSPATH)], 'directory' => '', 'offset' => 0, 'buckets' => [], 'partial' => false, 'generation' => get_option('mozzy_assistance_backup_size_dirty', '')];
+            $state = ['queue' => [wp_normalize_path(ABSPATH)], 'directory' => '', 'offset' => 0, 'buckets' => [], 'folder_entries' => [], 'folder_schema' => 2, 'partial' => false, 'generation' => get_option('mozzy_assistance_backup_size_dirty', '')];
             // Table metadata is an estimate, including indexes, not the SQL export size.
             // Live table metadata is needed for an accurate new size measurement; the completed estimate is cached separately.
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -1344,6 +1383,9 @@ function mozzy_assistance_backup_size_refresh()
                             $relative = ltrim(substr($path, strlen($root)), '/');
                             [$category, $child] = mozzy_assistance_backup_size_bucket($relative, $selection, $choices);
                             $state['buckets'][$category][$child] = ($state['buckets'][$category][$child] ?? 0) + $entry->getSize();
+                            if (in_array($category, ['uploads', 'plugins', 'themes', 'other_content'], true)) {
+                                mozzy_assistance_backup_size_folder_entry($state['folder_entries'], $relative, $selection, $category, $child, $entry->getSize());
+                            }
                         }
                     }
                     $iterator->next();
@@ -1352,14 +1394,14 @@ function mozzy_assistance_backup_size_refresh()
             if ($exhausted) { $state['directory'] = ''; }
         }
         if ($state['directory'] === '' && $state['queue'] === []) {
-            $cache = mozzy_assistance_backup_size_store($state['buckets'], $state['partial']);
+            $cache = mozzy_assistance_backup_size_store($state['buckets'], $state['partial'], $state['folder_entries']);
             if (($state['generation'] ?? '') === get_option('mozzy_assistance_backup_size_dirty', '')) {
                 delete_option('mozzy_assistance_backup_size_dirty');
             }
             $result = ['complete' => true] + $cache;
         } else {
             set_transient('mozzy_assistance_backup_size_scan', $state, DAY_IN_SECONDS);
-            $result += $cached ?: ['buckets' => $state['buckets'], 'partial' => true, 'measured_at' => 0];
+            $result += $cached ?: ['buckets' => $state['buckets'], 'folder_entries' => $state['folder_entries'], 'partial' => true, 'measured_at' => 0];
         }
     } finally {
         flock($lock, LOCK_UN);
@@ -1379,7 +1421,7 @@ add_filter('wp_update_attachment_metadata', function ($metadata) {
 // Daily reconciliation also catches filesystem changes outside WordPress.
 add_action('init', function () {
     $cached = mozzy_assistance_backup_size_cached();
-    if (! $cached || get_option('mozzy_assistance_backup_size_dirty', '') || time() - (int) $cached['measured_at'] >= DAY_IN_SECONDS) {
+    if (! $cached || ! is_array($cached['folder_entries'] ?? null) || ($cached['folder_schema'] ?? 0) !== 2 || get_option('mozzy_assistance_backup_size_dirty', '') || time() - (int) $cached['measured_at'] >= DAY_IN_SECONDS) {
         mozzy_assistance_backup_size_schedule();
     }
 });
@@ -1387,10 +1429,10 @@ add_action('wp_ajax_mozzy_assistance_backup_size', function () {
     if (! current_user_can('manage_options')) { wp_send_json_error(['message' => 'Not allowed.'], 403); }
     check_ajax_referer('mozzy_assistance_backup_size', 'nonce');
     $cached = mozzy_assistance_backup_size_cached();
-    $dirty = ! $cached || (bool) get_option('mozzy_assistance_backup_size_dirty', '') || time() - (int) $cached['measured_at'] >= DAY_IN_SECONDS;
+    $dirty = ! $cached || ! is_array($cached['folder_entries'] ?? null) || ($cached['folder_schema'] ?? 0) !== 2 || (bool) get_option('mozzy_assistance_backup_size_dirty', '') || time() - (int) $cached['measured_at'] >= DAY_IN_SECONDS;
     if ($dirty) { mozzy_assistance_backup_size_schedule(); }
     $state = get_transient('mozzy_assistance_backup_size_scan');
-    wp_send_json_success(['complete' => ! $dirty, 'paused' => $dirty && (mozzy_assistance_backup_job() || mozzy_assistance_restore_job())] + ($cached ?: ['buckets' => $state['buckets'] ?? [], 'partial' => true, 'measured_at' => 0]));
+    wp_send_json_success(['complete' => ! $dirty, 'paused' => $dirty && (mozzy_assistance_backup_job() || mozzy_assistance_restore_job())] + ($cached ?: ['buckets' => $state['buckets'] ?? [], 'folder_entries' => $state['folder_entries'] ?? null, 'partial' => true, 'measured_at' => 0]));
 });
 
 add_action('admin_post_mozzy_assistance_backup_diagnostics', function () {

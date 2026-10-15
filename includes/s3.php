@@ -16,7 +16,7 @@ function mozzy_assistance_s3_config($provider)
 {
     $settings = mozzy_assistance_backup_settings();
     $prefix = mozzy_assistance_s3_setting_prefix($provider);
-    $path = trim((string) ($settings[$prefix.'path'] ?? 'Mozzy Backups'), '/ ');
+    $path = trim((string) ($settings[$prefix.'path'] ?? 'Geckada Backups'), '/ ');
     $site = sanitize_title((string) wp_parse_url(home_url('/'), PHP_URL_HOST));
 
     return [
@@ -24,8 +24,8 @@ function mozzy_assistance_s3_config($provider)
         'endpoint' => rtrim((string) ($settings[$prefix.'endpoint'] ?? ''), '/'),
         'region' => trim((string) ($settings[$prefix.'region'] ?? '')),
         'bucket' => trim((string) ($settings[$prefix.'bucket'] ?? '')),
-        'path' => $path !== '' ? $path : 'Mozzy Backups',
-        'object_prefix' => ($path !== '' ? $path : 'Mozzy Backups').'/'.$site.'/',
+        'path' => $path !== '' ? $path : 'Geckada Backups',
+        'object_prefix' => ($GLOBALS['mozzy_restore_provider'] ?? '') === $provider && isset($GLOBALS['mozzy_restore_prefix']) ? $GLOBALS['mozzy_restore_prefix'] : ($path !== '' ? $path : 'Geckada Backups').'/'.$site.'/',
         'access_key' => trim((string) ($settings[$prefix.'access_key'] ?? '')),
         'secret_key' => mozzy_assistance_backup_decrypt($settings[$prefix.'secret_key'] ?? ''),
     ];

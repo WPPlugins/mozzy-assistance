@@ -27,6 +27,7 @@ function mozzy_assistance_backup_settings()
         'theme_scope' => 'all',
         'wordpress_core' => 'yes',
         'other_content' => 'yes',
+        'excluded_entries' => [],
         'encryption' => 'no',
         'default_destination' => '',
         'google_managed_grant' => '',
@@ -36,23 +37,32 @@ function mozzy_assistance_backup_settings()
         'google_refresh_token' => '',
         'google_access_token' => '',
         'google_token_expires' => 0,
-        'google_folder_name' => 'Mozzy Backups',
+        'google_folder_name' => 'Geckada Backups',
         'google_folder_id' => '',
         'b2_endpoint' => '',
         'b2_region' => '',
         'b2_bucket' => '',
-        'b2_path' => 'Mozzy Backups',
+        'b2_path' => 'Geckada Backups',
         'b2_access_key' => '',
         'b2_secret_key' => '',
         's3_endpoint' => '',
         's3_region' => 'us-east-1',
         's3_bucket' => '',
-        's3_path' => 'Mozzy Backups',
+        's3_path' => 'Geckada Backups',
         's3_access_key' => '',
         's3_secret_key' => '',
     ]);
     $settings['retention'] = max(1, min(30, (int) $settings['retention']));
 
+    if (!empty($GLOBALS['mozzy_restore_provider'])) {
+        $sources=(array)get_option('mozzy_assistance_restore_sources',[]);
+        $source=$sources[$GLOBALS['mozzy_restore_provider']]??[];
+        if ($GLOBALS['mozzy_restore_provider'] === 'google_drive') {
+            // Recovery must never borrow a destination grant or its cached access token.
+            foreach (array_keys($settings) as $key) if (strpos($key,'google_')===0) $settings[$key]='';
+            if (($source['google_source_version'] ?? '') === '3') $settings=array_merge($settings,$source);
+        } else $settings=array_merge($settings,$source);
+    }
     return $settings;
 }
 
@@ -129,14 +139,34 @@ function mozzy_assistance_backup_render_children($category, $choices, $selected,
     <?php
 }
 
+/** Only relative folder/file paths within the displayed categories may be excluded. */
+function mozzy_assistance_backup_normalize_exclusions($values)
+{
+    $result = [];
+    foreach (['uploads', 'plugins', 'themes', 'other_content'] as $category) {
+        foreach ((array) (is_array($values) ? ($values[$category] ?? []) : []) as $name) {
+            if (! is_string($name)) { continue; }
+            $name = rtrim($name, '/');
+            if ($name === '' || $name[0] === '/' || preg_match('/[\\\\\x00-\x1f]/', $name)) { continue; }
+            $segments = explode('/', $name);
+            if (array_intersect($segments, ['', '.', '..'])) { continue; }
+            $result[$category][] = $name;
+        }
+        if (isset($result[$category])) { $result[$category] = array_values(array_unique($result[$category])); }
+    }
+    return $result;
+}
+
 function mozzy_assistance_backup_normalize_scope($values)
 {
+    $exclusions = mozzy_assistance_backup_normalize_exclusions($values['excluded_entries'] ?? []);
     $preset = in_array($values['backup_preset'] ?? '', ['full', 'essential', 'custom'], true) ? $values['backup_preset'] : 'full';
     if ($preset !== 'custom') {
-        return array_merge(['backup_preset' => $preset], mozzy_assistance_backup_scope_for_preset($preset), ['files' => 'yes', 'children' => null]);
+        return array_merge(['backup_preset' => $preset], mozzy_assistance_backup_scope_for_preset($preset), ['files' => 'yes', 'children' => null, 'excluded_entries' => $exclusions]);
     }
     $scope = [
         'backup_preset' => 'custom',
+        'excluded_entries' => $exclusions,
         'database' => ($values['database'] ?? 'no') === 'yes' ? 'yes' : 'no',
         'uploads' => ($values['uploads'] ?? 'no') === 'yes' ? 'yes' : 'no',
         'plugins' => ($values['plugins'] ?? 'no') === 'yes' ? 'yes' : 'no',
@@ -165,6 +195,8 @@ function mozzy_assistance_backup_normalize_scope($values)
 
 function mozzy_assistance_backup_update_settings($values)
 {
+    if (!empty($GLOBALS['mozzy_restore_provider']) && ($GLOBALS['mozzy_restore_provider'] !== 'google_drive' || (mozzy_assistance_backup_settings()['google_source_version'] ?? '') === '3')) { mozzy_assistance_restore_source_save($GLOBALS['mozzy_restore_provider'],$values); return; }
+    if (array_key_exists('google_folder_id', $values) || array_key_exists('google_folder_name', $values)) delete_transient('mozzy_cloud_source_reported');
     $settings = array_merge(mozzy_assistance_backup_settings(), $values);
 
     if (get_option('mozzy_assistance_backup_settings', null) === null) {
@@ -588,7 +620,7 @@ function mozzy_assistance_backup_google_folder($token)
 
     $folder_name = trim((string) $settings['google_folder_name']);
     if ($folder_name === '') {
-        $folder_name = 'Mozzy Backups';
+        $folder_name = 'Geckada Backups';
     }
     $escaped_folder_name = str_replace(["\\", "'"], ["\\\\", "\\'"], $folder_name);
     $query = "name = '".$escaped_folder_name."' and mimeType = 'application/vnd.google-apps.folder' and trashed = false";
@@ -801,9 +833,14 @@ function mozzy_assistance_backup_providers()
     return apply_filters('mozzy_assistance_backup_providers', $providers);
 }
 
-function mozzy_assistance_backup_default_control($provider, $available)
+function mozzy_assistance_backup_default_control($provider, $available, $compact = false)
 {
     $default = mozzy_assistance_backup_settings()['default_destination'];
+    if ($compact) {
+        if (!$available) return;
+        ?><button class="mozzy-destination-default" type="submit" form="mozzy-default-<?php echo esc_attr($provider); ?>" role="switch" aria-checked="<?php echo $default === $provider ? 'true' : 'false'; ?>" aria-label="Use Google Drive as the default backup destination"><span aria-hidden="true"></span>Default</button><?php
+        return;
+    }
     if ($default === $provider) {
         echo '<p><strong>Default destination</strong></p>';
         return;
@@ -833,8 +870,15 @@ add_action('admin_post_mozzy_assistance_backup_default_destination', function ()
         mozzy_assistance_backup_redirect();
         return;
     }
-    mozzy_assistance_backup_update_settings(['default_destination' => $destination]);
-    mozzy_assistance_set_notice('success', 'Default destination saved. Future backups will use this destination. A local recovery copy is always retained.');
+    $disable = ($_POST['default_enabled'] ?? '') === 'no';
+    if (!$disable || mozzy_assistance_backup_settings()['default_destination'] === $destination) {
+        mozzy_assistance_backup_update_settings(['default_destination' => $disable ? '' : $destination]);
+    }
+    mozzy_assistance_set_notice('success', $disable ? 'Default destination cleared. Future backups use all connected destinations.' : 'Default destination saved. Future backups will use this destination. A local recovery copy is always retained.');
+    if (isset($_POST['default_enabled'])) {
+        wp_safe_redirect(admin_url('admin.php?page=geckada-backups#mozzy-google-drive'));
+        exit;
+    }
     mozzy_assistance_backup_redirect();
 });
 
@@ -842,6 +886,8 @@ function mozzy_assistance_backup_upload_destinations($path, $context = [])
 {
     $results = [];
     $errors = [];
+    // Restore consent explicitly selects a verified local safety snapshot, independent of remote accounts.
+    if (($context['purpose'] ?? '') === 'pre_restore' && ($context['recovery_local_safety'] ?? '') === 'yes') return ['results'=>[], 'errors'=>[]];
 
     // Safety backups must reach every connected destination before updates start.
     $protected = ($context['purpose'] ?? '') === 'protected_update';
@@ -940,6 +986,7 @@ require_once __DIR__.'/encryption.php';
 require_once __DIR__.'/background.php';
 require_once __DIR__.'/multipart.php';
 require_once __DIR__.'/restore.php';
+require_once __DIR__.'/import.php';
 require_once __DIR__.'/updates.php';
 require_once __DIR__.'/recovery.php';
 
@@ -961,7 +1008,7 @@ add_action('admin_post_mozzy_assistance_backup_settings', function () {
             mozzy_assistance_backup_redirect();
         }
         mozzy_assistance_backup_update_settings(['encryption' => $managed_encryption]);
-        mozzy_assistance_set_notice('success', 'Backup encryption setting saved for local and off-site copies. The schedule remains managed in Mozzy.au.');
+        mozzy_assistance_set_notice('success', 'Backup encryption setting saved for local and off-site copies. The schedule remains managed in Geckada.');
         mozzy_assistance_backup_redirect();
     }
     $old = mozzy_assistance_backup_settings();
@@ -985,6 +1032,7 @@ add_action('admin_post_mozzy_assistance_backup_settings', function () {
     $preset = isset($_POST['backup_preset']) ? sanitize_key(wp_unslash($_POST['backup_preset'])) : 'full';
     $scope = mozzy_assistance_backup_normalize_scope([
         'backup_preset' => $preset,
+        'excluded_entries' => isset($_POST['backup_excluded_entries']) && is_string($_POST['backup_excluded_entries']) ? json_decode(wp_unslash($_POST['backup_excluded_entries']), true) : ($old['excluded_entries'] ?? []),
         'children' => isset($_POST['backup_children_present']) ? map_deep((array) wp_unslash($_POST['backup_children'] ?? []), 'sanitize_text_field') : null,
         'database' => isset($_POST['backup_database']) ? 'yes' : 'no',
         'uploads' => isset($_POST['backup_uploads']) ? 'yes' : 'no',
@@ -1020,8 +1068,8 @@ add_action('admin_post_mozzy_assistance_backup_destination_settings', function (
     $old = mozzy_assistance_backup_settings();
     $client_id = isset($_POST['google_client_id']) ? sanitize_text_field(wp_unslash($_POST['google_client_id'])) : '';
     $client_secret_input = isset($_POST['google_client_secret']) ? sanitize_text_field(wp_unslash($_POST['google_client_secret'])) : '';
-    $folder_name = isset($_POST['google_folder_name']) ? sanitize_text_field(wp_unslash($_POST['google_folder_name'])) : 'Mozzy Backups';
-    $folder_name = $folder_name !== '' ? $folder_name : 'Mozzy Backups';
+    $folder_name = isset($_POST['google_folder_name']) ? sanitize_text_field(wp_unslash($_POST['google_folder_name'])) : 'Geckada Backups';
+    $folder_name = $folder_name !== '' ? $folder_name : 'Geckada Backups';
     $client_secret = $old['google_client_secret'];
     if ($client_secret_input !== '') {
         $client_secret = mozzy_assistance_backup_encrypt($client_secret_input);
@@ -1072,7 +1120,7 @@ add_action('admin_post_mozzy_assistance_object_storage_settings', function () {
         $prefix.'endpoint' => rtrim($endpoint, '/'),
         $prefix.'region' => sanitize_text_field(wp_unslash($_POST['storage_region'] ?? '')),
         $prefix.'bucket' => sanitize_text_field(wp_unslash($_POST['storage_bucket'] ?? '')),
-        $prefix.'path' => trim(sanitize_text_field(wp_unslash($_POST['storage_path'] ?? 'Mozzy Backups')), '/ '),
+        $prefix.'path' => trim(sanitize_text_field(wp_unslash($_POST['storage_path'] ?? 'Geckada Backups')), '/ '),
         $prefix.'access_key' => sanitize_text_field(wp_unslash($_POST['storage_access_key'] ?? '')),
         $prefix.'secret_key' => $secret,
     ]);
@@ -1095,7 +1143,7 @@ add_action('admin_post_mozzy_assistance_object_storage_disconnect', function () 
         $prefix.'endpoint' => '',
         $prefix.'region' => $provider === 'backblaze_b2' ? '' : 'us-east-1',
         $prefix.'bucket' => '',
-        $prefix.'path' => 'Mozzy Backups',
+        $prefix.'path' => 'Geckada Backups',
         $prefix.'access_key' => '',
         $prefix.'secret_key' => '',
     ]);
@@ -1196,24 +1244,30 @@ add_action('admin_post_mozzy_assistance_google_connect', function () {
         wp_die(esc_html__('You are not allowed to connect Google Drive.', 'mozzy-assistance'));
     }
     check_admin_referer('mozzy_assistance_google_connect');
+    $restore_source=!empty($_REQUEST['source']);
+    if (!mozzy_assistance_access_allowed($restore_source ? 'restore' : 'owner')) wp_die('You do not have access to this Google connection.');
+    if ($restore_source) $GLOBALS['mozzy_restore_provider']='google_drive';
     $settings = mozzy_assistance_backup_settings();
+    if($restore_source&&($settings['google_source_version']??'')!=='2')mozzy_assistance_restore_popup_complete('Save the recovery OAuth settings before signing in.');
     if ($settings['google_client_id'] === '' || mozzy_assistance_backup_decrypt($settings['google_client_secret']) === '') {
         mozzy_assistance_set_notice('error', 'Save a Google OAuth client ID and secret before connecting Drive.');
         mozzy_assistance_backup_redirect();
     }
     try {
         $state = mozzy_assistance_base64url(random_bytes(32));
+        $verifier = mozzy_assistance_base64url(random_bytes(48));
     } catch (Exception $exception) {
         mozzy_assistance_set_notice('error', 'WordPress could not start secure Google authorization.');
         mozzy_assistance_backup_redirect();
     }
-    set_transient('mozzy_assistance_google_'.$state, get_current_user_id(), 10 * MINUTE_IN_SECONDS);
-    $redirect_uri = admin_url('admin-post.php?action=mozzy_assistance_google_callback');
+    $redirect_uri = admin_url('admin-post.php?action=geckada_google_callback');
+    set_transient('mozzy_assistance_google_'.$state, ['redirect_uri'=>$redirect_uri, 'user_id'=>get_current_user_id(), 'return_page'=>($_REQUEST['return_page'] ?? '') === 'restore' ? 'restore' : 'backups', 'source'=>$restore_source, 'verifier'=>$verifier, 'client_fingerprint'=>hash('sha256',$settings['google_client_id'].'|'.$settings['google_client_secret']), 'popup'=>!empty($_REQUEST['popup'])], 10 * MINUTE_IN_SECONDS);
     wp_safe_redirect(add_query_arg([
         'client_id' => $settings['google_client_id'],
+        'code_challenge'=>mozzy_assistance_base64url(hash('sha256',$verifier,true)), 'code_challenge_method'=>'S256',
         'redirect_uri' => $redirect_uri,
         'response_type' => 'code',
-        'scope' => 'https://www.googleapis.com/auth/drive.file',
+        'scope' => $restore_source ? 'https://www.googleapis.com/auth/drive.readonly' : 'https://www.googleapis.com/auth/drive.file',
         'access_type' => 'offline',
         'prompt' => 'consent',
         'include_granted_scopes' => 'true',
@@ -1224,37 +1278,51 @@ add_action('admin_post_mozzy_assistance_google_connect', function () {
 
 // Google OAuth uses an expiring, single-use random state tied to the current administrator.
 // phpcs:disable WordPress.Security.NonceVerification.Recommended
-add_action('admin_post_mozzy_assistance_google_callback', function () {
-    if (! current_user_can('manage_options')) {
+$mozzy_google_oauth_callback = function () {
+    if (! current_user_can('manage_options') || (!mozzy_assistance_access_allowed('owner') && !mozzy_assistance_access_allowed('restore'))) {
         wp_die(esc_html__('You are not allowed to connect Google Drive.', 'mozzy-assistance'));
     }
     $state = isset($_GET['state']) ? sanitize_text_field(wp_unslash($_GET['state'])) : '';
     $code = isset($_GET['code']) ? sanitize_text_field(wp_unslash($_GET['code'])) : '';
     $user_id = $state !== '' ? get_transient('mozzy_assistance_google_'.$state) : false;
+    $oauth_redirect_uri = is_array($user_id) ? ($user_id['redirect_uri'] ?? admin_url('admin-post.php?action=mozzy_assistance_google_callback')) : admin_url('admin-post.php?action=mozzy_assistance_google_callback');
+    $return_page = is_array($user_id) ? ($user_id['return_page'] ?? 'backups') : 'backups';
+    $popup=is_array($user_id)&&!empty($user_id['popup']);
+    $restore_source=is_array($user_id)&&!empty($user_id['source']);
+    $verifier=is_array($user_id)?($user_id['verifier']??''):'';
+    $client_fingerprint=is_array($user_id)?($user_id['client_fingerprint']??''):'';
+    $user_id = is_array($user_id) ? ($user_id['user_id'] ?? 0) : $user_id;
+    if ($restore_source) $GLOBALS['mozzy_restore_provider']='google_drive';
+    if (!mozzy_assistance_access_allowed($restore_source ? 'restore' : 'owner')) wp_die('You do not have access to this Google connection.');
     if ((int) $user_id !== get_current_user_id() || $code === '') {
+        if($popup&&$restore_source&&(int)$user_id===get_current_user_id()){delete_transient('mozzy_assistance_google_'.$state);mozzy_assistance_restore_popup_complete('Google sign-in was cancelled.');}
         mozzy_assistance_set_notice('error', 'Google Drive authorization expired or was cancelled.');
         mozzy_assistance_backup_redirect();
     }
     delete_transient('mozzy_assistance_google_'.$state);
     $settings = mozzy_assistance_backup_settings();
+    if ($restore_source && !hash_equals($client_fingerprint,hash('sha256',$settings['google_client_id'].'|'.$settings['google_client_secret']))) mozzy_assistance_restore_popup_complete('Google setup changed. Start sign-in again.');
     $response = wp_remote_post('https://oauth2.googleapis.com/token', [
         'timeout' => 30,
         'body' => [
             'code' => $code,
             'client_id' => $settings['google_client_id'],
             'client_secret' => mozzy_assistance_backup_decrypt($settings['google_client_secret']),
-            'redirect_uri' => admin_url('admin-post.php?action=mozzy_assistance_google_callback'),
+            'redirect_uri' => $oauth_redirect_uri,
             'grant_type' => 'authorization_code',
+            'code_verifier' => $verifier,
         ],
     ]);
     $payload = is_wp_error($response) ? null : json_decode(wp_remote_retrieve_body($response), true);
-    if (is_wp_error($response) || empty($payload['refresh_token']) || empty($payload['access_token'])) {
+    if (is_wp_error($response) || wp_remote_retrieve_response_code($response)!==200 || empty($payload['refresh_token']) || empty($payload['access_token']) || ($restore_source && !in_array('https://www.googleapis.com/auth/drive.readonly',explode(' ',$payload['scope']??''),true))) {
+        if($popup&&$restore_source)mozzy_assistance_restore_popup_complete('Google Drive recovery access was not granted. Sign in again and allow read access.');
         mozzy_assistance_set_notice('error', 'Google Drive did not return durable backup access. Try connecting again.');
         mozzy_assistance_backup_redirect();
     }
     $refresh = mozzy_assistance_backup_encrypt($payload['refresh_token']);
     $access = mozzy_assistance_backup_encrypt($payload['access_token']);
     if (is_wp_error($refresh) || is_wp_error($access)) {
+        if($popup&&$restore_source)mozzy_assistance_restore_popup_complete('This server could not encrypt the Google recovery credentials.');
         mozzy_assistance_set_notice('error', 'Google credentials could not be encrypted on this server.');
         mozzy_assistance_backup_redirect();
     }
@@ -1263,11 +1331,15 @@ add_action('admin_post_mozzy_assistance_google_callback', function () {
         'google_refresh_token' => $refresh,
         'google_access_token' => $access,
         'google_token_expires' => time() + max(300, (int) ($payload['expires_in'] ?? 3600)),
-        'google_folder_id' => '',
     ]);
-    mozzy_assistance_set_notice('success', 'Google Drive connected with file-only access.');
+    if ($popup && $restore_source) mozzy_assistance_restore_popup_complete();
+    mozzy_assistance_set_notice('success', $restore_source ? 'Google Drive recovery source connected.' : 'Google Drive connected with file-only access.');
+    if ($return_page === 'restore') { wp_safe_redirect(admin_url('admin.php?page=geckada-restore')); exit; }
     mozzy_assistance_backup_redirect();
-});
+};
+add_action('admin_post_geckada_google_callback', $mozzy_google_oauth_callback);
+add_action('admin_post_mozzy_assistance_google_callback', $mozzy_google_oauth_callback);
+unset($mozzy_google_oauth_callback);
 // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 add_action('admin_post_mozzy_assistance_google_disconnect', function () {
@@ -1280,7 +1352,7 @@ add_action('admin_post_mozzy_assistance_google_disconnect', function () {
     if ($grant !== '') {
         $result = mozzy_assistance_google_managed_request('disconnect', ['grant' => $grant]);
         if (is_wp_error($result)) {
-            mozzy_assistance_set_notice('error', 'Mozzy could not disconnect Google Drive. Try again when the connection is available.');
+            mozzy_assistance_set_notice('error', 'Geckada could not disconnect Google Drive. Try again when the connection is available.');
             mozzy_assistance_backup_redirect();
         }
     }
@@ -1289,6 +1361,7 @@ add_action('admin_post_mozzy_assistance_google_disconnect', function () {
         wp_remote_post('https://oauth2.googleapis.com/revoke', ['timeout' => 15, 'body' => ['token' => $token]]);
     }
     mozzy_assistance_backup_update_settings([
+        'google_managed_grant' => '',
         'google_refresh_token' => '',
         'google_access_token' => '',
         'google_token_expires' => 0,
@@ -1342,7 +1415,7 @@ function mozzy_assistance_backup_applications_render()
                 <?php } ?>
             </div>
             <?php } ?>
-            <p class="mozzy-assistance-help">Exports download separately from Mozzy backups.</p>
+            <p class="mozzy-assistance-help">Exports download separately from Geckada backups.</p>
         </div>
     </details>
     <?php
@@ -1358,7 +1431,7 @@ function mozzy_assistance_backup_render()
     $connected = mozzy_assistance_google_connected();
     $managed_policy = mozzy_assistance_backup_managed_policy();
     $next = wp_next_scheduled($managed_policy ? 'mozzy_assistance_managed_backup' : 'mozzy_assistance_backup');
-    $redirect_uri = admin_url('admin-post.php?action=mozzy_assistance_google_callback');
+    $redirect_uri = admin_url('admin-post.php?action=geckada_google_callback');
     // The option stores at most 20 records. Show every record so deleting one
     // cannot make a similar-looking older record silently take its place.
     $history = (array) get_option('mozzy_assistance_backup_history', []);
@@ -1441,12 +1514,12 @@ function mozzy_assistance_backup_render()
         <?php if (mozzy_assistance_access_allowed('owner')) { ?>
         <?php if ($managed_policy) { ?>
             <div class="mozzy-assistance-backup-status">
-                <strong>Managed by Mozzy.au</strong><br>
-                <?php echo ! empty($managed_policy['enabled']) ? 'Scheduled backups are controlled from the Mozzy project.' : 'Scheduled backups are paused in Mozzy.'; ?>
+                <strong>Managed by Geckada</strong><br>
+                <?php echo ! empty($managed_policy['enabled']) ? 'Scheduled backups are controlled from the Geckada project.' : 'Scheduled backups are paused in Geckada.'; ?>
                 <br><small><?php echo esc_html(ucfirst($managed_policy['frequency'] ?? 'scheduled')); ?> · <?php echo esc_html(ucfirst($managed_policy['preset'] ?? 'full')); ?> site · retain <?php echo esc_html((int) ($managed_policy['retention'] ?? 4)); ?> copies</small>
                 <?php if ($next) { ?><br><small>Next managed run: <?php echo esc_html(wp_date('j M Y, g:i a', $next)); ?></small><?php } ?>
             </div>
-            <p class="mozzy-assistance-help">Destination credentials, recovery keys and restore controls remain on this WordPress website. Change the schedule or request a backup from Mozzy.au.</p>
+            <p class="mozzy-assistance-help">Destination credentials, recovery keys and restore controls remain on this WordPress website. Change the schedule or request a backup from Geckada.</p>
             <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                 <input type="hidden" name="action" value="mozzy_assistance_backup_settings">
                 <?php wp_nonce_field('mozzy_assistance_backup_settings'); ?>
@@ -1486,6 +1559,7 @@ function mozzy_assistance_backup_render()
                         <div class="mozzy-backup-size" data-backup-size data-cached="<?php echo esc_attr(wp_json_encode(mozzy_assistance_backup_size_cached())); ?>" data-url="<?php echo esc_url(admin_url('admin-ajax.php')); ?>" data-nonce="<?php echo esc_attr(wp_create_nonce('mozzy_assistance_backup_size')); ?>"><span data-backup-size-label>Estimated source size</span><strong data-backup-size-value tabindex="0" aria-describedby="mozzy-size-tooltip">Calculating…</strong><span id="mozzy-size-tooltip" role="tooltip" hidden>Estimated size of the selected files and database before compression. The final backup size may differ. Estimates refresh after 15 minutes; the last result stays visible while updating.</span></div></div>
                     </fieldset>
                     <input type="hidden" name="backup_children_present" value="1">
+                    <input type="hidden" name="backup_excluded_entries" value="<?php echo esc_attr(wp_json_encode($scope['excluded_entries'] ?? [])); ?>">
                     <div class="mozzy-assistance-backup-components" data-mozzy-backup-components>
                         <?php foreach (['database' => 'Database', 'uploads' => 'Media uploads', 'plugins' => 'Plugins', 'themes' => 'Themes', 'wordpress_core' => 'WordPress core', 'other_content' => 'Other wp-content files'] as $category => $label) { ?>
                         <div class="mozzy-assistance-backup-component">
@@ -1502,6 +1576,14 @@ function mozzy_assistance_backup_render()
                             </div>
                             <?php } ?>
                             <?php mozzy_assistance_backup_render_children($category, $child_choices[$category], $custom ? ($scope['children'][$category] ?? []) : array_keys($child_choices[$category]), $custom); ?>
+                            <?php if (in_array($category, ['uploads', 'plugins', 'themes', 'other_content'], true)) { ?>
+                            <details class="mozzy-content-sizes" data-backup-folder-sizes="<?php echo esc_attr($category); ?>">
+                                <summary>Folder and file sizes</summary>
+                                <p class="mozzy-assistance-help">Sizes before compression, largest first. Folder sizes include their contents. Uncheck items to exclude them, then save settings. Backup exclusions apply.</p>
+                                <p data-content-sizes-status>Calculating folder sizes…</p>
+                                <dl data-content-sizes-list hidden></dl>
+                            </details>
+                            <?php } ?>
                         </div>
                         <?php } ?>
                     </div>
@@ -1521,7 +1603,7 @@ function mozzy_assistance_backup_render()
             <p role="status" data-diagnostics-feedback></p>
             </div>
         </details>
-        <h3 class="mozzy-assistance-destination-heading">Backup destinations</h3>
+        <h3 id="mozzy-backup-destinations" class="mozzy-assistance-destination-heading">Backup destinations</h3>
         <?php
         $default_destination = $settings['default_destination'];
         if ($default_destination === '') {
@@ -1550,31 +1632,33 @@ function mozzy_assistance_backup_render()
             </div>
         </details>
         <?php $destination_rows['local'] = ob_get_clean(); ob_start(); ?>
-        <details class="mozzy-assistance-destination" data-mozzy-destination>
+        <?php $managed_connected = $connected && mozzy_assistance_backup_decrypt($settings['google_managed_grant']) !== ''; ?>
+        <details class="mozzy-assistance-destination mozzy-drive-destination" id="mozzy-google-drive" data-mozzy-destination>
             <summary>
                 <span class="mozzy-assistance-destination-provider" aria-label="Google Drive">
                     <span class="mozzy-assistance-provider-icon" aria-hidden="true"><span class="mozzy-assistance-provider-crop is-google-drive"><img src="<?php echo esc_url(MOZZY_ASSISTANCE_URL.'assets/google-drive.webp'); ?>" alt=""></span></span>
                     <strong class="mozzy-assistance-provider-name">Google Drive</strong>
                 </span>
-                <span class="mozzy-assistance-destination-status <?php echo $connected ? 'is-connected' : 'is-not-connected'; ?>" data-mozzy-destination-status><?php echo $default_destination === 'google_drive' ? ($connected ? 'Default' : 'Default · Not connected') : ($connected ? 'Connected' : 'Not connected'); ?></span>
+                <?php mozzy_assistance_backup_default_control('google_drive', $connected, true); ?>
+                <span class="mozzy-assistance-destination-status <?php echo $connected ? 'is-connected' : 'is-not-connected'; ?>" data-mozzy-destination-status><?php echo $connected ? 'Connected' : 'Not connected'; ?></span>
             </summary>
             <div class="mozzy-assistance-destination-body">
-                <?php mozzy_assistance_backup_default_control('google_drive', $connected); ?>
-                <?php if ($connected) { ?><p><strong>Destination:</strong> <?php echo esc_html($settings['google_folder_name']); ?> <?php if ($settings['google_folder_id'] !== '') { ?><a href="<?php echo esc_url('https://drive.google.com/drive/folders/'.rawurlencode($settings['google_folder_id'])); ?>" target="_blank" rel="noopener noreferrer">Open folder</a><?php } ?></p><?php } ?>
-                <div class="mozzy-drive-action-row">
-                <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-mozzy-destination-connect>
-                    <input type="hidden" name="action" value="mozzy_assistance_google_managed_connect">
-                    <?php wp_nonce_field('mozzy_assistance_google_managed_connect'); ?>
-                    <button class="button button-primary" type="submit"><?php echo $connected ? 'Change account or folder' : 'Connect Google Drive'; ?></button>
-                </form>
-                <?php if ($connected) { ?>
-                <div class="mozzy-assistance-destination-action">
-                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-mozzy-destination-test><input type="hidden" name="action" value="mozzy_assistance_backup_test_destination"><input type="hidden" name="backup_destination" value="google_drive"><?php wp_nonce_field('mozzy_assistance_backup_test_destination'); ?><button class="button button-secondary mozzy-storage-test" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg><span>Check connection</span></button></form>
-                        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="mozzy_assistance_google_disconnect"><?php wp_nonce_field('mozzy_assistance_google_disconnect'); ?><button class="button button-secondary mozzy-action-disconnect" type="submit">Disconnect Google Drive</button></form>
-
-                </div>
-                <?php } ?>
-                </div>
+                <?php if ($connected) { ?><form id="mozzy-default-google_drive" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" hidden><input type="hidden" name="action" value="mozzy_assistance_backup_default_destination"><input type="hidden" name="backup_destination" value="google_drive"><input type="hidden" name="default_enabled" value="<?php echo $default_destination === 'google_drive' ? 'no' : 'yes'; ?>"><?php wp_nonce_field('mozzy_assistance_backup_default_destination'); ?></form><?php } ?>
+                <div class="mozzy-drive-viewport" data-drive-viewport><div class="mozzy-drive-panels" data-drive-panels>
+                    <section class="mozzy-drive-panel" data-drive-main>
+                        <?php if ($connected) { ?><p class="mozzy-drive-folder"><strong>Destination:</strong> <?php echo esc_html($settings['google_folder_name']); ?> <?php if ($settings['google_folder_id'] !== '') { ?><a href="<?php echo esc_url('https://drive.google.com/drive/folders/'.rawurlencode($settings['google_folder_id'])); ?>" target="_blank" rel="noopener noreferrer">Open folder</a><?php } ?></p><?php } ?>
+                        <?php if (!$managed_connected) { ?>
+                        <div class="mozzy-drive-choices">
+                            <?php if (mozzy_assistance_is_configured()) { ?><form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-mozzy-destination-connect><input type="hidden" name="action" value="mozzy_assistance_google_managed_connect"><?php wp_nonce_field('mozzy_assistance_google_managed_connect'); ?><button class="button button-secondary" type="submit">Use Geckada-managed connection</button></form><?php } else { ?><button class="button button-secondary" type="button" disabled title="Connect this website to Geckada from Overview first">Use Geckada-managed connection</button><?php } ?>
+                            <button class="button button-secondary mozzy-action-neutral" type="button" data-drive-manual-open aria-controls="geckada-drive-setup" aria-expanded="false">Manual connection</button>
+                        </div>
+                        <?php } ?>
+                        <?php if ($connected) { ?><form class="mozzy-drive-disconnect" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="mozzy_assistance_google_disconnect"><?php wp_nonce_field('mozzy_assistance_google_disconnect'); ?><button class="button button-secondary mozzy-action-disconnect" type="submit">Disconnect Google Drive</button></form><?php } ?>
+                    </section>
+                    <section class="mozzy-drive-panel" data-drive-manual inert aria-hidden="true">
+                        <?php mozzy_assistance_cloud_drive_setup_render('backups', true); ?>
+                    </section>
+                </div></div>
             </div>
         </details>
         <?php $destination_rows['google_drive'] = ob_get_clean(); ?>
@@ -1600,7 +1684,7 @@ function mozzy_assistance_backup_render()
                             <div class="mozzy-assistance-field"><label for="mozzy-<?php echo esc_attr($storage_key); ?>-endpoint">Endpoint URL</label><input id="mozzy-<?php echo esc_attr($storage_key); ?>-endpoint" type="text" name="storage_endpoint" value="<?php echo esc_attr($settings[$storage_prefix.'endpoint']); ?>" placeholder="Provider HTTPS endpoint" autocomplete="off"></div>
                             <div class="mozzy-assistance-field"><label for="mozzy-<?php echo esc_attr($storage_key); ?>-region">Region</label><input id="mozzy-<?php echo esc_attr($storage_key); ?>-region" type="text" name="storage_region" value="<?php echo esc_attr($settings[$storage_prefix.'region']); ?>" placeholder="<?php echo esc_attr($storage['region']); ?>" autocomplete="off"></div>
                             <div class="mozzy-assistance-field"><label for="mozzy-<?php echo esc_attr($storage_key); ?>-bucket">Bucket</label><input id="mozzy-<?php echo esc_attr($storage_key); ?>-bucket" type="text" name="storage_bucket" value="<?php echo esc_attr($settings[$storage_prefix.'bucket']); ?>" autocomplete="off"></div>
-                            <div class="mozzy-assistance-field"><label for="mozzy-<?php echo esc_attr($storage_key); ?>-path">Folder path</label><input id="mozzy-<?php echo esc_attr($storage_key); ?>-path" type="text" name="storage_path" value="<?php echo esc_attr($settings[$storage_prefix.'path']); ?>" placeholder="Mozzy Backups"></div>
+                            <div class="mozzy-assistance-field"><label for="mozzy-<?php echo esc_attr($storage_key); ?>-path">Folder path</label><input id="mozzy-<?php echo esc_attr($storage_key); ?>-path" type="text" name="storage_path" value="<?php echo esc_attr($settings[$storage_prefix.'path']); ?>" placeholder="Geckada Backups"></div>
                             <div class="mozzy-assistance-field"><label for="mozzy-<?php echo esc_attr($storage_key); ?>-access-key"><?php echo esc_html($storage['key_label']); ?></label><input id="mozzy-<?php echo esc_attr($storage_key); ?>-access-key" type="text" name="storage_access_key" value="<?php echo esc_attr($settings[$storage_prefix.'access_key']); ?>" autocomplete="off"></div>
                             <div class="mozzy-assistance-field"><label for="mozzy-<?php echo esc_attr($storage_key); ?>-secret-key"><?php echo esc_html($storage['secret_label']); ?></label><input id="mozzy-<?php echo esc_attr($storage_key); ?>-secret-key" type="password" name="storage_secret_key" value="" placeholder="<?php echo $settings[$storage_prefix.'secret_key'] !== '' ? 'Saved — leave blank to keep' : ''; ?>" autocomplete="new-password"></div>
                         </div>

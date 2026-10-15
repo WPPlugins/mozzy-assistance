@@ -1,10 +1,10 @@
 <?php
-/** Mozzy-specific access. WordPress administrator privileges remain unchanged. */
+/** Geckada-specific access. WordPress administrator privileges remain unchanged. */
 defined('ABSPATH') || exit;
 
 function mozzy_assistance_access_settings()
 {
-    return wp_parse_args((array) get_option('mozzy_assistance_access', []), ['owner' => 0, 'administrators' => []]);
+    return wp_parse_args((array) get_option('mozzy_assistance_access', []), ['owner' => 0, 'administrators' => [], 'version' => 1]);
 }
 
 function mozzy_assistance_access_initialize()
@@ -18,6 +18,11 @@ function mozzy_assistance_access_initialize()
 add_action('init', 'mozzy_assistance_access_initialize', 0);
 register_activation_hook(MOZZY_ASSISTANCE_FILE, 'mozzy_assistance_access_initialize');
 
+function mozzy_assistance_access_modules()
+{
+    return ['overview' => 'Overview', 'branding' => 'Branding', 'backups' => 'Backups', 'restore' => 'Restore & Migrate', 'tuner' => 'Tuner', 'access' => 'Access'];
+}
+
 function mozzy_assistance_access_allowed($section = 'overview', $user_id = null)
 {
     $user_id = $user_id === null ? get_current_user_id() : (int) $user_id;
@@ -26,10 +31,14 @@ function mozzy_assistance_access_allowed($section = 'overview', $user_id = null)
     if (!user_can($user_id, 'manage_options')) return false;
     $settings = mozzy_assistance_access_settings();
     if ((int) $settings['owner'] === $user_id) return true;
-    if (!in_array($section, ['overview', 'branding', 'backups', 'tuner'], true)) return false;
+    $modules = array_keys(mozzy_assistance_access_modules());
     $grants = (array) ($settings['administrators'][$user_id] ?? []);
-    $grants = array_filter(array_intersect($grants, ['branding', 'backups', 'tuner']), 'mozzy_assistance_license_module_allowed');
-    return $section === 'overview' ? count($grants) > 0 : in_array($section, $grants, true);
+    $grants = array_filter(array_intersect($grants, $modules), 'mozzy_assistance_license_module_allowed');
+    if ($section === 'menu') return count($grants) > 0;
+    if (!in_array($section, $modules, true)) return false;
+    // Existing delegated accounts retain their implicit Overview until the table is saved.
+    if ($section === 'overview' && (int) $settings['version'] < 2) return count($grants) > 0;
+    return in_array($section, $grants, true);
 }
 
 add_filter('map_meta_cap', function ($caps, $cap, $user_id) {
@@ -41,6 +50,13 @@ function mozzy_assistance_access_action_section($action)
 {
     $sections = [
         'mozzy_assistance_save_branding' => 'branding',
+        'mozzy_assistance_import' => 'restore',
+        'mozzy_assistance_restore_start' => 'restore',
+        'mozzy_assistance_restore_job_action' => 'restore',
+        'mozzy_assistance_google_managed_connect' => 'restore',
+        'mozzy_assistance_google_managed_callback' => 'restore',
+        'mozzy_assistance_google_connect' => 'restore',
+        'mozzy_assistance_google_callback' => 'restore',
         'mozzy_assistance_save_access' => 'access',
         'mozzy_assistance_tuner_checks' => 'tuner',
         'mozzy_assistance_save_tuner' => 'tuner',
@@ -58,50 +74,58 @@ function mozzy_assistance_access_action_section($action)
         'mozzy_assistance_backup_diagnostics' => 'backups',
         'mozzy_diagnostics_visibility' => 'backups',
     ];
-    // Unknown Mozzy actions, connection settings and destructive operations are owner-only.
+    // Unknown actions and backup-destination/monitoring settings remain owner-only.
     return $sections[$action] ?? 'owner';
 }
 
 add_action('admin_init', function () {
     $action = isset($_REQUEST['action']) && is_string($_REQUEST['action']) ? sanitize_key(wp_unslash($_REQUEST['action'])) : '';
     if (strpos($action, 'mozzy_') !== 0) return;
+    // Restore progress validates a short-lived, job-scoped capability in its own handler.
+    if ($action === 'mozzy_assistance_restore_progress') return;
     if (mozzy_assistance_access_allowed(mozzy_assistance_access_action_section($action))) return;
-    if (wp_doing_ajax()) wp_send_json_error(['message' => __('You do not have access to this Mozzy action.', 'mozzy-assistance')], 403);
-    wp_die(esc_html__('You do not have access to this Mozzy action.', 'mozzy-assistance'), '', ['response' => 403]);
+    if (wp_doing_ajax()) wp_send_json_error(['message' => __('You do not have access to this Geckada action.', 'mozzy-assistance')], 403);
+    wp_die(esc_html__('You do not have access to this Geckada action.', 'mozzy-assistance'), '', ['response' => 403]);
 }, 1);
 
 add_action('admin_menu', function () {
-    add_submenu_page('mozzy-assistance', __('Mozzy Access', 'mozzy-assistance'), __('Access', 'mozzy-assistance'), 'mozzy_access_access', 'mozzy-assistance-access', 'mozzy_assistance_access_render');
+    add_submenu_page('geckada', __('Geckada Access', 'mozzy-assistance'), __('Access', 'mozzy-assistance'), 'mozzy_access_access', 'geckada-access', 'mozzy_assistance_access_render');
 }, 30);
+
+// Keep navigation usable when Overview is deliberately unchecked.
+add_action('admin_menu', function () {
+    if (!mozzy_assistance_access_allowed('overview')) remove_submenu_page('geckada', 'geckada');
+}, 999);
+add_action('admin_init', function () {
+    global $pagenow;
+    if ($pagenow !== 'admin.php' || ($_GET['page'] ?? '') !== 'geckada' || mozzy_assistance_access_allowed('overview') || !mozzy_assistance_access_allowed('menu')) return;
+    foreach (array_keys(mozzy_assistance_access_modules()) as $section) {
+        if ($section === 'overview' || !mozzy_assistance_access_allowed($section)) continue;
+        wp_safe_redirect(admin_url('admin.php?page=geckada-'.$section));
+        exit;
+    }
+}, 2);
 
 function mozzy_assistance_access_render()
 {
-    if (!mozzy_assistance_access_allowed('access')) wp_die(esc_html__('Access settings require Pro or Agency and the administrator with full access.', 'mozzy-assistance'), '', ['response' => 403]);
+    if (!mozzy_assistance_access_allowed('access')) wp_die(esc_html__('You need Access permission and an active Pro or Agency plan.', 'mozzy-assistance'), '', ['response' => 403]);
     $settings = mozzy_assistance_access_settings();
     $admins = get_users(['role' => 'administrator', 'orderby' => 'display_name', 'order' => 'ASC']);
     ?>
     <div class="wrap mozzy-access-settings">
-      <h1><?php esc_html_e('Mozzy Access', 'mozzy-assistance'); ?></h1>
-      <p><?php esc_html_e('Choose the WordPress administrator with full access and the sections other administrators can use. Other users have no Mozzy access.', 'mozzy-assistance'); ?></p>
-      <?php if (isset($_GET['saved'])) { ?><div class="notice notice-success"><p><?php esc_html_e('Mozzy access saved.', 'mozzy-assistance'); ?></p></div><?php } ?>
+      <div class="mozzy-tool-brand-heading"><span class="mozzy-assistance-mark" aria-hidden="true"><img src="<?php echo esc_url(MOZZY_ASSISTANCE_URL.'assets/geckada-icon.webp'); ?>" alt="" width="36" height="36"></span><div><span class="mozzy-backups-brand-label">Geckada</span>
+      <h1><?php esc_html_e('Access', 'mozzy-assistance'); ?></h1></div></div>
+      <p><?php esc_html_e('Choose which Geckada modules each administrator can use.', 'mozzy-assistance'); ?></p>
+      <?php if (isset($_GET['saved'])) { ?><div data-geckada-toast role="status"><p><?php esc_html_e('Geckada access saved.', 'mozzy-assistance'); ?></p></div><?php } ?>
       <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
         <input type="hidden" name="action" value="mozzy_assistance_save_access">
         <?php wp_nonce_field('mozzy_assistance_save_access'); ?>
-        <h2><?php esc_html_e('Plugin administrator', 'mozzy-assistance'); ?></h2>
-        <table class="form-table" role="presentation"><tr><th scope="row"><label for="mozzy-access-owner"><?php esc_html_e('Administrator with full access', 'mozzy-assistance'); ?></label></th><td>
-          <select name="owner" id="mozzy-access-owner" required>
-            <?php foreach ($admins as $admin) { ?><option value="<?php echo esc_attr($admin->ID); ?>" <?php selected((int) $settings['owner'], $admin->ID); ?>><?php echo esc_html($admin->display_name === $admin->user_login || $admin->display_name === '' ? $admin->user_login : $admin->display_name.' ('.$admin->user_login.')'); ?></option><?php } ?>
-          </select>
-          <p class="description"><?php esc_html_e('This WordPress administrator manages Mozzy connections, backups, recovery keys, and access permissions for this website, including restoring and deleting backups. Selecting another administrator removes your full access unless you are a Multisite Super Admin.', 'mozzy-assistance'); ?></p>
-        </td></tr></table>
-        <h2><?php esc_html_e('Allowed administrators', 'mozzy-assistance'); ?></h2>
-        <p><?php esc_html_e('Select the sections each administrator can use. Backups access allows creating and downloading backups; backup settings, restoration and deletion are restricted to the administrator with full access.', 'mozzy-assistance'); ?></p>
-        <table class="widefat striped"><thead><tr><th scope="col"><?php esc_html_e('Administrator', 'mozzy-assistance'); ?></th><?php foreach (['branding' => 'Branding', 'backups' => 'Backups', 'tuner' => 'Tuner'] as $label) { ?><th scope="col"><?php echo esc_html($label); ?></th><?php } ?></tr></thead><tbody>
+        <div class="mozzy-access-table-scroll" role="region" aria-label="Administrator module permissions" tabindex="0"><table class="widefat striped"><thead><tr><th scope="col"><?php esc_html_e('Administrator', 'mozzy-assistance'); ?></th><?php foreach (mozzy_assistance_access_modules() as $label) { ?><th scope="col"><?php echo esc_html($label); ?></th><?php } ?></tr></thead><tbody>
           <?php foreach ($admins as $admin) { $owner = (int) $settings['owner'] === (int) $admin->ID; ?><tr>
             <th scope="row"><?php echo esc_html($admin->display_name === $admin->user_login || $admin->display_name === '' ? $admin->user_login : $admin->display_name.' ('.$admin->user_login.')'); ?><?php if ($owner) { ?> <span>— <?php esc_html_e('Full access', 'mozzy-assistance'); ?></span><?php } ?></th>
-            <?php foreach (['branding' => 'Branding', 'backups' => 'Backups', 'tuner' => 'Tuner'] as $section => $label) { ?><td><label><input type="checkbox" name="administrators[<?php echo esc_attr($admin->ID); ?>][]" value="<?php echo esc_attr($section); ?>" <?php checked($owner || in_array($section, (array) ($settings['administrators'][$admin->ID] ?? []), true)); ?> <?php disabled($owner); ?>><span class="screen-reader-text"><?php echo esc_html($label.' for '.$admin->user_login); ?></span></label></td><?php } ?>
+            <?php foreach (mozzy_assistance_access_modules() as $section => $label) { ?><td><label><input type="checkbox" name="administrators[<?php echo esc_attr($admin->ID); ?>][]" value="<?php echo esc_attr($section); ?>" <?php checked(mozzy_assistance_access_allowed($section, $admin->ID)); ?> <?php disabled($owner); ?>><span class="screen-reader-text"><?php echo esc_html($label.' for '.$admin->user_login); ?></span></label></td><?php } ?>
           </tr><?php } ?>
-        </tbody></table>
+        </tbody></table></div>
         <?php submit_button(__('Save Access', 'mozzy-assistance')); ?>
       </form>
     </div>
@@ -111,19 +135,19 @@ function mozzy_assistance_access_render()
 add_action('admin_post_mozzy_assistance_save_access', function () {
     if (!mozzy_assistance_access_allowed('access')) wp_die('Not allowed.', '', ['response' => 403]);
     check_admin_referer('mozzy_assistance_save_access');
-    $owner = isset($_POST['owner']) ? absint($_POST['owner']) : 0;
+    $owner = (int) mozzy_assistance_access_settings()['owner'];
     $eligible = wp_list_pluck(get_users(['role' => 'administrator']), 'ID');
-    if (!$owner || !in_array($owner, array_map('intval', $eligible), true) || !user_can($owner, 'manage_options')) wp_die(esc_html__('Choose an existing WordPress administrator for full access.', 'mozzy-assistance'), '', ['response' => 400]);
+    if (!$owner || !in_array($owner, array_map('intval', $eligible), true) || !user_can($owner, 'manage_options')) wp_die(esc_html__('The full-access administrator is no longer eligible. Restore their WordPress administrator role before saving access.', 'mozzy-assistance'), '', ['response' => 400]);
     $grants = [];
     $posted = isset($_POST['administrators']) && is_array($_POST['administrators']) ? wp_unslash($_POST['administrators']) : [];
     foreach ($posted as $id => $sections) {
         $id = absint($id);
         if ($id === $owner || !in_array($id, array_map('intval', $eligible), true) || !is_array($sections)) continue;
-        $sections = array_values(array_unique(array_intersect(array_filter($sections, 'is_string'), ['branding', 'backups', 'tuner'])));
+        $sections = array_values(array_unique(array_intersect(array_filter($sections, 'is_string'), array_keys(mozzy_assistance_access_modules()))));
         if ($sections) $grants[$id] = $sections;
     }
-    update_option('mozzy_assistance_access', ['owner' => $owner, 'administrators' => $grants], false);
-    $target = mozzy_assistance_access_allowed('owner') ? admin_url('admin.php?page=mozzy-assistance-access&saved=1') : admin_url();
+    update_option('mozzy_assistance_access', ['owner' => $owner, 'administrators' => $grants, 'version' => 2], false);
+    $target = mozzy_assistance_access_allowed('access') ? admin_url('admin.php?page=geckada-access&saved=1') : admin_url();
     wp_safe_redirect($target);
     exit;
 });

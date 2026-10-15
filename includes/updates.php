@@ -431,7 +431,7 @@ function mozzy_assistance_protected_update_health()
         return new WP_Error('mozzy_update_database_health', 'The database health check failed after updating.');
     }
     // These are WordPress core files, so their canonical base is the installation
-    // root. plugin_dir_path() would incorrectly inspect the Mozzy plugin instead.
+    // root. plugin_dir_path() would incorrectly inspect the Geckada plugin instead.
     foreach (['index.php', 'wp-settings.php'] as $required) {
         if (! is_file(ABSPATH.$required) || ! is_readable(ABSPATH.$required)) {
             return new WP_Error('mozzy_update_file_health', 'A required WordPress file is missing or unreadable after updating: '.$required);
@@ -503,7 +503,7 @@ function mozzy_assistance_protected_update_process()
     }
     $inventory = function_exists('mozzy_assistance_inventory') ? mozzy_assistance_inventory() : null;
     if (function_exists('mozzy_assistance_response_ok') && ! mozzy_assistance_response_ok($inventory)) {
-        mozzy_assistance_protected_update_end($job, 'warning', 'All approved updates completed and passed health checks, but Mozzy inventory could not be synced. Use Sync software inventory to retry.');
+        mozzy_assistance_protected_update_end($job, 'warning', 'All approved updates completed and passed health checks, but Geckada inventory could not be synced. Use Sync software inventory to retry.');
 
         return;
     }
@@ -536,7 +536,7 @@ add_action('admin_post_mozzy_assistance_protected_update_start', function () {
     }
     check_admin_referer('mozzy_assistance_protected_update_start');
     if (empty($_POST['protected_update_confirmation'])) {
-        mozzy_assistance_set_notice('error', 'Confirm that Mozzy must verify a safety backup before updating.');
+        mozzy_assistance_set_notice('error', 'Confirm that Geckada must verify a safety backup before updating.');
         mozzy_assistance_backup_redirect();
     }
     $requested = isset($_POST['protected_updates'])

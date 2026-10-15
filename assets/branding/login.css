@@ -653,3 +653,14 @@ body.login.mozzy-login-theme .mozzy-login-toast[data-toast-status="info"] {
   --mozzy-toast-border: color-mix(in srgb, var(--creative-brand) 35%, var(--creative-border));
   --mozzy-toast-ink: var(--creative-ink);
 }
+
+/* Core login footer controls and Jetpack's alternate login share one treatment. */
+body.login.mozzy-login-theme :is(.privacy-policy-link, .jetpack-sso-toggle-default-form, .jetpack-sso-toggle-default-form a, #language-switcher .button) { color: var(--creative-ink) !important; background: var(--creative-surface) !important; border: 1px solid var(--creative-border) !important; border-radius: 6px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 6px 12px; font-size: 12px; font-weight: 600; line-height: 1.5; text-decoration: none; box-shadow: none !important; }
+body.login.mozzy-login-theme :is(.privacy-policy-link, .jetpack-sso-toggle-default-form a, #language-switcher .button):is(:hover, :focus-visible) { color: var(--creative-brand) !important; border-color: var(--creative-brand) !important; }
+body.login.mozzy-login-theme #jetpack-sso-wrap { color: var(--creative-ink); background: var(--creative-surface); border-color: var(--creative-border); border-radius: 10px; }
+body.login.mozzy-login-theme #login > .mozzy-login-form-intro { padding: 24px; margin: 0 0 16px; background: var(--creative-surface); border: 1px solid var(--creative-border); border-radius: 10px; }
+body.login.mozzy-login-theme .jetpack-sso-toggle-default-form:has(a) { padding: 0; border: 0 !important; background: transparent !important; }
+
+/* Jetpack controls their own visibility while switching between SSO and passwords. */
+body.login.mozzy-login-theme #jetpack-sso-wrap .jetpack-sso-toggle { color: var(--creative-ink) !important; background: var(--creative-surface) !important; border: 1px solid var(--creative-border) !important; border-radius: 6px; box-sizing: border-box; min-height: 36px; padding: 6px 12px; font-size: 12px; font-weight: 600; line-height: 1.5; text-decoration: none; box-shadow: none !important; text-align: center; }
+body.login.mozzy-login-theme #jetpack-sso-wrap .jetpack-sso-toggle:is(:hover, :focus-visible) { color: var(--creative-brand) !important; border-color: var(--creative-brand) !important; }

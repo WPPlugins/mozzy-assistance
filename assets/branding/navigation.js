@@ -6,6 +6,33 @@
     var menuWrap = document.getElementById( 'adminmenuwrap' );
     var menu = document.getElementById( 'adminmenu' );
 
+    // Store cursor coordinates outside the observed menu subtree to avoid
+    // triggering menu badge/icon synchronisation on every pointer movement.
+    if ( menu && menuWrap ) {
+      var hoverFrame = 0;
+      var hoverPointer;
+      var hoverMotion = window.matchMedia( '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)' );
+      menu.addEventListener( 'pointermove', function ( event ) {
+        if ( ! hoverMotion.matches ) return;
+        var link = event.target.closest( 'a.menu-top' );
+        if ( ! link || link.parentElement.parentElement !== menu || link.parentElement.matches( '.current, .wp-has-current-submenu' ) ) return;
+        hoverPointer = { link: link, x: event.clientX, y: event.clientY };
+        if ( hoverFrame ) return;
+        hoverFrame = window.requestAnimationFrame( function () {
+          hoverFrame = 0;
+          if ( ! hoverPointer || ! hoverMotion.matches ) return;
+          var rect = hoverPointer.link.getBoundingClientRect();
+          menuWrap.style.setProperty( '--geckada-hover-x', ( hoverPointer.x - rect.left ) + 'px' );
+          menuWrap.style.setProperty( '--geckada-hover-y', ( hoverPointer.y - rect.top ) + 'px' );
+        } );
+      } );
+      menu.addEventListener( 'pointerleave', function () {
+        hoverPointer = null;
+        menuWrap.style.removeProperty( '--geckada-hover-x' );
+        menuWrap.style.removeProperty( '--geckada-hover-y' );
+      } );
+    }
+
     function isCompactMenu() {
       return document.body.classList.contains( 'folded' ) ||
         ( document.body.classList.contains( 'auto-fold' ) &&
@@ -37,7 +64,14 @@
 
       var submenu = item.querySelector( ':scope > .wp-submenu' );
       if ( submenu ) {
-        submenu.style.setProperty( '--creative-submenu-height', submenu.scrollHeight + 'px' );
+        var top = submenu.getBoundingClientRect().top;
+        var bottom = Array.from( submenu.children ).reduce( function ( height, child ) {
+          return Math.max( height, child.getBoundingClientRect().bottom - top );
+        }, submenu.scrollHeight );
+        var height = Math.ceil( bottom ) + 'px';
+        if ( submenu.style.getPropertyValue( '--creative-submenu-height' ) !== height ) {
+          submenu.style.setProperty( '--creative-submenu-height', height );
+        }
       }
     }
 
@@ -102,9 +136,13 @@
           } );
           var count = countClass ? Number( countClass.slice( 6 ) ) : Number( badge.textContent.replace( /[^0-9]/g, '' ) );
           if ( ! count ) {
+            badge.hidden = true;
+            badge.setAttribute('aria-hidden', 'true');
             return;
           }
 
+          badge.hidden = false;
+          badge.removeAttribute('aria-hidden');
           var type = badge.classList.contains( 'site-health-counter' ) ? 'urgent' :
             badge.classList.contains( 'update-plugins' ) && ! badge.classList.contains( 'wf-menu-badge' ) ? 'updates' : 'attention';
           counts[ type ] = Math.max( counts[ type ], count );
@@ -176,6 +214,13 @@
       }
 
       measureSubmenu( item );
+      // Font loading and wrapped labels can change link heights after startup.
+      if ( window.ResizeObserver ) {
+        var submenuObserver = new ResizeObserver( function () { measureSubmenu( item ); } );
+        Array.from( item.querySelector( ':scope > .wp-submenu' ).children ).forEach( function ( child ) {
+          submenuObserver.observe( child );
+        } );
+      }
       item.querySelector( ':scope > .wp-submenu' ).addEventListener( 'transitionend', function ( event ) {
         if ( event.propertyName === 'max-height' ) {
           updateSidebarFades();

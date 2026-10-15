@@ -44,3 +44,8 @@ body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar .ab-
   border-top: 1px solid var(--creative-border);
   color: var(--creative-ink);
 }
+
+/* Avada applies a separate palette to its toolbar dropdown descendants. */
+body.mozzy-frontend-admin-bar #wpadminbar :is(#wp-admin-bar-avada, #wp-admin-bar-fusion-builder, #wp-admin-bar-fusion, #wp-admin-bar-fb-edit) :is(.ab-sub-wrapper, .ab-submenu, .ab-sub-secondary) { background: var(--creative-surface) !important; color: var(--creative-ink) !important; border-color: var(--creative-border) !important; }
+body.mozzy-frontend-admin-bar #wpadminbar :is(#wp-admin-bar-avada, #wp-admin-bar-fusion-builder, #wp-admin-bar-fusion, #wp-admin-bar-fb-edit) .ab-submenu :is(a, span, strong) { color: var(--creative-ink) !important; }
+body.mozzy-frontend-admin-bar #wpadminbar :is(#wp-admin-bar-avada, #wp-admin-bar-fusion-builder, #wp-admin-bar-fusion, #wp-admin-bar-fb-edit) .ab-submenu a:is(:hover, :focus-visible) { color: var(--creative-brand) !important; background: var(--mozzy-toolbar-menu-hover) !important; }

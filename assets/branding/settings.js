@@ -1,12 +1,6 @@
 (function () {
   'use strict';
 
-  var toast = document.querySelector('[data-mozzy-branding-toast]');
-  if (toast) {
-    window.setTimeout(function () { toast.classList.add('is-leaving'); }, 3750);
-    window.setTimeout(function () { toast.remove(); }, 4000);
-  }
-
   var addressFields = document.querySelector('[data-mozzy-address-fields]');
   var addressDialog = document.querySelector('[data-mozzy-address-dialog]');
   if (addressFields && addressDialog) {
@@ -382,7 +376,7 @@
           row.classList.add('mozzy-agency-managed');
           var note = document.createElement('p');
           note.className = 'description';
-          note.textContent = 'Managed by your agency in Mozzy.';
+          note.textContent = 'Managed by your agency in Geckada.';
           row.querySelector('td').appendChild(note);
         }
         var picker = input.closest('[data-mozzy-logo-picker]');

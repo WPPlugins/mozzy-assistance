@@ -21,7 +21,7 @@
     cells.className = 'mozzy-logout-cells';
     cells.setAttribute('aria-hidden', 'true');
 
-    const radius = 70;
+    const radius = 52;
     const height = Math.sqrt(3) * radius;
     const width = window.innerWidth;
     const viewportHeight = window.innerHeight;
@@ -44,6 +44,8 @@
         const fillStart = (1 - progress) * 550;
         const cell = document.createElement('span');
         cell.className = 'mozzy-logout-cell';
+        cell.style.width = (radius * 2) + 'px';
+        cell.style.height = height + 'px';
         cell.style.left = (x - radius) + 'px';
         cell.style.top = (y - height / 2) + 'px';
 
@@ -57,10 +59,10 @@
         cells.appendChild(cell);
 
         cell.animate([
-          { offset: 0, opacity: 0, backdropFilter: 'blur(0px) saturate(1)' },
-          { offset: fillStart / 760, opacity: 0, backdropFilter: 'blur(0px) saturate(1)', easing: 'ease-out' },
-          { offset: (fillStart + 190) / 760, opacity: 1, backdropFilter: 'blur(12px) saturate(.85)' },
-          { offset: 1, opacity: 1, backdropFilter: 'blur(12px) saturate(.85)' },
+          { offset: 0, opacity: 0 },
+          { offset: fillStart / 760, opacity: 0, easing: 'ease-out' },
+          { offset: (fillStart + 190) / 760, opacity: 1 },
+          { offset: 1, opacity: 1 },
         ], { duration: 760, fill: 'both' });
       }
     }
@@ -83,7 +85,7 @@
     if (link) {
       try { localStorage.setItem('mozzy-session-signout', String(Date.now())); } catch (error) {}
     }
-    if (!link || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) {
+    if (!link || window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden || navigator.connection?.saveData || !Element.prototype.animate) {
       return;
     }
 

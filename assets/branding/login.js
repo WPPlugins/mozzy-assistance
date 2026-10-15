@@ -25,7 +25,7 @@
 
   const card = document.querySelector('#login :is(#loginform, #lostpasswordform, #registerform, #resetpassform)');
   const cardHeader = document.querySelector('#login > .mozzy-login-form-intro');
-  if (card && cardHeader) {
+  if (card && cardHeader && !document.querySelector('#jetpack-sso-wrap, .jetpack-sso-wrap')) {
     card.prepend(cardHeader);
   }
 

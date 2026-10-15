@@ -52,6 +52,6 @@ body.wp-admin.mozzy-admin-theme #adminmenu > li.menu-top:is(.current, .wp-has-cu
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 30%);
   }
 }
-body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_mozzy-assistance > a.menu-top .wp-menu-image::before {
+body.wp-admin.mozzy-admin-theme #adminmenu #toplevel_page_geckada > a.menu-top .wp-menu-image::before {
   background-color: var(--mozzy-menu-icon-color) !important;
 }

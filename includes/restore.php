@@ -1,8 +1,11 @@
 <?php
 /**
- * Guarded, resumable restore workflow for verified Mozzy backup archives.
+ * Guarded, resumable restore workflow for verified Geckada backup archives.
  */
 defined('ABSPATH') || exit;
+require_once __DIR__.'/zip.php';
+require_once __DIR__.'/restore-connection.php';
+require_once __DIR__.'/restore-health.php';
 
 // Native streams and atomic moves are required for resumable, crash-safe restores.
 // phpcs:disable WordPress.WP.AlternativeFunctions.file_system_operations_fopen,WordPress.WP.AlternativeFunctions.file_system_operations_fclose,WordPress.WP.AlternativeFunctions.file_system_operations_fread,WordPress.WP.AlternativeFunctions.file_system_operations_fwrite,WordPress.WP.AlternativeFunctions.file_system_operations_chmod,WordPress.WP.AlternativeFunctions.rename_rename
@@ -54,7 +57,7 @@ function mozzy_assistance_restore_job_save($job)
     update_option('mozzy_assistance_restore_job', $job, false);
 }
 
-function mozzy_assistance_restore_schedule($delay = 5)
+function mozzy_assistance_restore_schedule($delay = 1)
 {
     if (! wp_next_scheduled('mozzy_assistance_restore_process')) {
         wp_schedule_single_event(time() + max(1, (int) $delay), 'mozzy_assistance_restore_process');
@@ -203,9 +206,9 @@ function mozzy_assistance_restore_validate_archive($filename, $expected_checksum
             'encryption' => $inspection,
         ];
     }
-    $zip = new ZipArchive;
-    if ($zip->open($path, ZipArchive::CHECKCONS) !== true || $zip->locateName('mozzy-backup.json') === false) {
-        return new WP_Error('mozzy_restore_archive', 'The selected backup is damaged or is not a Mozzy backup archive.');
+    $zip = mozzy_assistance_zip_archive();
+    if ($zip->open($path, MOZZY_ZIP_CHECKCONS) !== true || $zip->locateName('mozzy-backup.json') === false) {
+        return new WP_Error('mozzy_restore_archive', 'The selected backup is damaged or is not a Geckada backup archive.');
     }
     $manifest = json_decode((string) $zip->getFromName('mozzy-backup.json'), true);
     $zip->close();
@@ -247,6 +250,7 @@ function mozzy_assistance_restore_job_cleanup($job)
 
 function mozzy_assistance_restore_end($job, $state, $message)
 {
+    if ($state === 'success' && empty($job['health_verified'])) throw new RuntimeException('Restored runtime verification is required before completing restoration.');
     if ($state === 'success' && function_exists('mozzy_assistance_backup_size_dirty')) { mozzy_assistance_backup_size_dirty(); }
     foreach ((array) ($job['preserved_options'] ?? []) as $option => $value) {
         if ($value === null) {
@@ -255,7 +259,27 @@ function mozzy_assistance_restore_end($job, $state, $message)
             update_option($option, $value, false);
         }
     }
+    if ($state === 'success' && ! empty($job['options_stage_table'])) {
+        global $wpdb;
+        $table = $job['options_stage_table'];
+        if (preg_match('/^[A-Za-z0-9_]+$/D', $table)) $wpdb->query('DROP TABLE IF EXISTS `'.$table.'`, `'.$table.'_old`');
+    }
     mozzy_assistance_restore_job_cleanup($job);
+    if (! empty($job['import_session'])) {
+        $path = mozzy_assistance_import_directory($job['import_session']).'/state.json';
+        $import_state = is_file($path) ? json_decode(file_get_contents($path), true) : null;
+        if (is_array($import_state)) {
+            if ($state === 'success') mozzy_assistance_import_cleanup($import_state);
+            else { $import_state['phase'] = 'error'; mozzy_assistance_import_save($import_state); }
+        }
+    }
+    $connection=['state'=>'blocked','message'=>'Finish restoration verification before reconnecting Geckada.'];
+    if ($state === 'success') {
+        mozzy_assistance_restore_reconcile_access($job);
+        $connection=mozzy_assistance_restore_reconnect($job);
+        mozzy_assistance_restore_remove_guard();
+        wp_delete_file(mozzy_assistance_restore_directory().'/.restore-site.lock');
+    }
     delete_option('mozzy_assistance_restore_job');
     delete_option('mozzy_assistance_restore_request');
     wp_clear_scheduled_hook('mozzy_assistance_restore_process');
@@ -263,6 +287,8 @@ function mozzy_assistance_restore_end($job, $state, $message)
         'progress' => $state === 'success' ? 100 : mozzy_assistance_restore_progress($job),
         'source_filename' => $job['source_filename'],
         'pre_restore_filename' => $job['pre_restore_filename'],
+        'connection_state' => $connection['state'], 'connection_message' => $connection['message'],
+        'verified_at' => $state === 'success' ? time() : 0,
     ]);
     mozzy_assistance_restore_autopilot_status(
         $job,
@@ -286,10 +312,21 @@ function mozzy_assistance_restore_end($job, $state, $message)
 
 function mozzy_assistance_restore_create_job($request, $pre_restore_filename)
 {
-    $validation = mozzy_assistance_restore_validate_archive($request['source_filename'], $request['source_sha256']);
+    $import_state = null;
+    if (! empty($request['import_session'])) {
+        $state_path = mozzy_assistance_import_directory($request['import_session']).'/state.json';
+        $import_state = is_file($state_path) && ! is_link($state_path) ? json_decode(file_get_contents($state_path), true) : null;
+        $path = mozzy_assistance_import_directory($request['import_session']).'/'.$request['source_filename'];
+        if (! is_array($import_state) || $import_state['phase'] !== 'started' || $import_state['owner'] !== $request['requested_by'] || $import_state['filename'] !== $request['source_filename'] || ! is_file($path) || is_link($path) || ! hash_equals($request['source_sha256'], hash_file('sha256', $path)) || $import_state['target_url'] !== rtrim(home_url('/'), '/')) {
+            $validation = new WP_Error('mozzy_import_changed', 'The prepared import is unavailable or has changed.');
+        } else $validation = ['path'=>$path, 'manifest'=>$import_state['manifest'], 'sha256'=>$request['source_sha256']];
+    } else {
+        $validation = mozzy_assistance_restore_validate_archive($request['source_filename'], $request['source_sha256']);
+    }
     if (is_wp_error($validation)) {
         mozzy_assistance_restore_status('error', $validation->get_error_message());
         mozzy_assistance_restore_autopilot_status($request, 'rollback_error', $validation->get_error_message(), 1);
+        if(!is_file(mozzy_assistance_restore_directory().'/.restore-site.lock'))mozzy_assistance_restore_remove_guard();
         delete_option('mozzy_assistance_restore_request');
 
         return $validation;
@@ -301,8 +338,8 @@ function mozzy_assistance_restore_create_job($request, $pre_restore_filename)
     $database_index = false;
     $database_stat = false;
     $entries = 0;
-    if (! $encrypted) {
-        $zip = new ZipArchive;
+    if (! $encrypted && ! $import_state) {
+        $zip = mozzy_assistance_zip_archive();
         if ($zip->open($validation['path']) !== true) {
             $error = new WP_Error('mozzy_restore_archive', 'The selected backup could not be opened for staging.');
             mozzy_assistance_restore_autopilot_status($request, 'rollback_error', $error->get_error_message(), 1);
@@ -329,6 +366,9 @@ function mozzy_assistance_restore_create_job($request, $pre_restore_filename)
         'decrypted_path' => $encrypted ? $directory.'/.restore-'.$id.'-decrypted.zip' : '',
         'decrypt_plaintext_size' => $encrypted ? (int) $validation['encryption']['header']['plaintext_size'] : 0,
         'pre_restore_filename' => $pre_restore_filename,
+        'target_url' => $request['target_url'] ?? rtrim(home_url('/'),'/'),
+        'source_site_url' => $validation['manifest']['site_url'] ?? '',
+        'connector_before' => $request['connector_before'] ?? (array)get_option('mozzy_assistance_settings',[]),
         'state_path' => $directory.'/.restore-'.$id.'.state.json',
         'database_path' => $directory.'/.restore-'.$id.'.sql',
         'database_present' => $database_index !== false,
@@ -353,6 +393,8 @@ function mozzy_assistance_restore_create_job($request, $pre_restore_filename)
             'mozzy_assistance_backup_history' => get_option('mozzy_assistance_backup_history', []),
             'mozzy_assistance_backup_status' => get_option('mozzy_assistance_backup_status', null),
             'mozzy_assistance_backup_diagnostics' => get_option('mozzy_assistance_backup_diagnostics', null),
+            'mozzy_assistance_restore_sources' => get_option('mozzy_assistance_restore_sources', null),
+            'mozzy_assistance_restore_poll' => get_option('mozzy_assistance_restore_poll', null),
             'mozzy_assistance_backup_keyring' => get_option('mozzy_assistance_backup_keyring', null),
             'mozzy_assistance_last_inventory_sync' => get_option('mozzy_assistance_last_inventory_sync', null),
             'mozzy_assistance_last_rollback_command' => get_option('mozzy_assistance_last_rollback_command', null),
@@ -361,7 +403,19 @@ function mozzy_assistance_restore_create_job($request, $pre_restore_filename)
     if (! $encrypted && ! $job['database_present']) {
         $job['phase'] = 'files';
     }
-    if (! $encrypted && ($validation['manifest']['format'] ?? '') === 'mozzy-backup-set') { mozzy_assistance_set_bootstrap_restore($job, $validation['manifest']); }
+    if (! $encrypted && ! $import_state && ($validation['manifest']['format'] ?? '') === 'mozzy-backup-set') { mozzy_assistance_set_bootstrap_restore($job, $validation['manifest']); }
+    if ($import_state) {
+        $job = array_merge($job, $import_state['preview']);
+        $job['state_path'] = $directory.'/.restore-'.$job['id'].'.state.json';
+        $job['import_session'] = $import_state['id'];
+        foreach (['mozzy_assistance_recovery_job','mozzy_assistance_remote_backup_catalog','mozzy_assistance_protected_update_job'] as $option) $job['preserved_options'][$option] = null;
+        $job['preserved_options']['home'] = $import_state['context']['target_url'];
+        $job['preserved_options']['siteurl'] = $import_state['context']['target_wordpress_url'];
+    }
+    mozzy_assistance_restore_install_guard();
+    $paused=(array)($job['preserved_options']['mozzy_assistance_settings']??[]);$paused['enabled']='no';
+    $job['preserved_options']['mozzy_assistance_settings']=$paused;
+    update_option('mozzy_assistance_settings',$paused,false);
     mozzy_assistance_restore_job_save($job);
     mozzy_assistance_restore_publish($job);
     mozzy_assistance_restore_schedule(1);
@@ -380,6 +434,10 @@ function mozzy_assistance_restore_after_prebackup($state, $backup_job, $message)
     if (! is_array($request) || ($request['state'] ?? '') !== 'awaiting_prebackup' || ($request['backup_job_id'] ?? '') !== ($backup_job['id'] ?? '')) {
         return;
     }
+    if(($backup_job['context']['recovery_local_safety']??'')==='yes'){
+        try {if($state!=='success')throw new RuntimeException('The local safety backup did not complete successfully.');mozzy_assistance_restore_verify_safety($backup_job);}
+        catch(Throwable $error){$state='error';$message=$error->getMessage();}
+    }
     if (! in_array($state, ['success', 'warning'], true)) {
         mozzy_assistance_restore_status('error', 'The restore was not started because its pre-restore backup failed: '.$message);
         mozzy_assistance_restore_autopilot_status(
@@ -388,6 +446,7 @@ function mozzy_assistance_restore_after_prebackup($state, $backup_job, $message)
             'Automatic rollback was not started because its failed-state safety backup failed: '.$message,
             1,
         );
+        if(!is_file(mozzy_assistance_restore_directory().'/.restore-site.lock'))mozzy_assistance_restore_remove_guard();
         delete_option('mozzy_assistance_restore_request');
 
         return;
@@ -407,7 +466,7 @@ function mozzy_assistance_restore_stage_step(&$job)
         return;
     }
 
-    $zip = new ZipArchive;
+    $zip = mozzy_assistance_zip_archive();
     if ($zip->open($job['source_path']) !== true) {
         throw new RuntimeException('The verified backup could not be reopened for database staging.');
     }
@@ -489,6 +548,9 @@ function mozzy_assistance_restore_safe_relative_path($name)
 function mozzy_assistance_restore_file_is_protected($relative)
 {
     $relative = ltrim(wp_normalize_path($relative), '/');
+    $connector_root = defined('MOZZY_ASSISTANCE_DIR') && function_exists('mozzy_assistance_backup_root_relative_path') ? mozzy_assistance_backup_root_relative_path(MOZZY_ASSISTANCE_DIR) : 'wp-content/plugins/mozzy-assistance';
+    if ($connector_root !== '' && ($relative === $connector_root || strpos($relative, $connector_root.'/') === 0)) return true;
+    if ($relative === 'wp-content/mu-plugins/geckada-restore-guard.php' || (defined('WPMU_PLUGIN_DIR') && $relative === mozzy_assistance_backup_root_relative_path(WPMU_PLUGIN_DIR).'/geckada-restore-guard.php')) return true;
     if ($relative === 'wp-config.php'
         || $relative === 'wp-content/plugins/mozzy-assistance'
         || strpos($relative, 'wp-content/plugins/mozzy-assistance/') === 0) {
@@ -533,7 +595,7 @@ function mozzy_assistance_restore_target_has_symlink($relative)
 
 function mozzy_assistance_restore_files_step(&$job)
 {
-    $zip = new ZipArchive;
+    $zip = mozzy_assistance_zip_archive();
     if ($zip->open($job['source_path']) !== true) {
         throw new RuntimeException('The verified backup could not be opened for file restoration.');
     }
@@ -606,9 +668,28 @@ function mozzy_assistance_restore_files_step(&$job)
     }
 }
 
+/** Keep WordPress operational while replacing an imported options table. */
+function mozzy_assistance_restore_swap_options(&$job)
+{
+    global $wpdb;
+    if (empty($job['options_stage_table']) || ! empty($job['options_swapped'])) return;
+    $stage = $job['options_stage_table']; $old = $stage.'_old'; $live = $wpdb->options;
+    $already_swapped = (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s', $old));
+    if (!$already_swapped) {mozzy_assistance_restore_capture_connection($job,$stage);mozzy_assistance_restore_capture_access($job,$stage);}
+    if (! $already_swapped && $wpdb->query("RENAME TABLE `{$live}` TO `{$old}`, `{$stage}` TO `{$live}`") === false) throw new RuntimeException('The prepared options table could not be installed atomically.');
+    $job['options_swapped'] = true;
+    if (function_exists('wp_cache_flush')) wp_cache_flush();
+    foreach ((array) ($job['preserved_options'] ?? []) as $name => $value) {
+        if ($value === null) delete_option($name); else update_option($name, $value, false);
+    }
+    mozzy_assistance_restore_job_save($job);
+}
+
 function mozzy_assistance_restore_database_step(&$job)
 {
     global $wpdb;
+    $previous_suppression = method_exists($wpdb, 'suppress_errors') ? $wpdb->suppress_errors(true) : null;
+    try {
     // Restore statements must affect the live database and must not be cached.
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
     if ($wpdb->query('SET FOREIGN_KEY_CHECKS=0') === false) {
@@ -636,6 +717,8 @@ function mozzy_assistance_restore_database_step(&$job)
             }
         }
         if (trim($statement) === '') {
+            if (! empty($job['import_session'])) mozzy_assistance_restore_swap_options($job);
+            elseif(!empty($job['source_site_url'])||!empty($job['set_manifest']['site_url'])) {mozzy_assistance_restore_capture_connection($job,$wpdb->options);mozzy_assistance_restore_capture_access($job,$wpdb->options);}
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
             $wpdb->query('SET FOREIGN_KEY_CHECKS=1');
             $job['phase'] = 'health';
@@ -648,10 +731,16 @@ function mozzy_assistance_restore_database_step(&$job)
             }
             break;
         }
+        if (! empty($job['import_session']) && preg_match('/^(?:DROP TABLE IF EXISTS|CREATE TABLE|INSERT INTO|REPLACE INTO) `([A-Za-z0-9_]+)`/', $statement, $table_match)) {
+            if ($table_match[1] === $wpdb->options) {
+                if (empty($job['options_stage_table'])) $job['options_stage_table'] = substr($wpdb->prefix, 0, 20).'geckada_restore_'.substr(hash('sha256', $job['id']), 0, 12);
+                $statement = preg_replace('/`'.preg_quote($wpdb->options, '/').'`/', '`'.$job['options_stage_table'].'`', $statement, 1);
+            } else mozzy_assistance_restore_swap_options($job);
+        }
         // WordPress can recreate options between batches. Restore the archived row
         // on either a primary or unique-key collision, including changed option IDs.
         $statement = preg_replace('/^INSERT INTO /', 'REPLACE INTO ', $statement, 1);
-        // Statements come from a verified, same-site Mozzy archive selected by an administrator.
+        // Statements come from a verified, same-site Geckada archive selected by an administrator.
         // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         if ($wpdb->query($statement) === false) {
             fclose($handle);
@@ -667,6 +756,9 @@ function mozzy_assistance_restore_database_step(&$job)
         mozzy_assistance_restore_job_save($job);
     }
     fclose($handle);
+    } finally {
+        if ($previous_suppression !== null) $wpdb->suppress_errors($previous_suppression);
+    }
 }
 
 function mozzy_assistance_restore_health_step(&$job)
@@ -686,10 +778,14 @@ function mozzy_assistance_restore_health_step(&$job)
         flush_rewrite_rules(false);
     }
 
+    mozzy_assistance_restore_verify_structure($job);
+    if (!mozzy_assistance_restore_runtime_probe($job)) return;
+    $job['health_verified']=true;
+    mozzy_assistance_restore_job_save($job);
     mozzy_assistance_restore_end(
         $job,
         'success',
-        'Restore completed and passed database and filesystem health checks. Protected files such as wp-config.php and Geckada were preserved.'
+        'Restore verified: database, files, frontend, login and REST API checks passed.'
     );
 }
 
@@ -723,7 +819,7 @@ function mozzy_assistance_restore_process_locked()
         // Respect the host execution limit; restore steps are bounded.
     }
     if (! empty($job['set_manifest'])) {
-        $key = hash('sha256', wp_json_encode([$job['phase'], $job['set_index'], $job['set_record'], $job['set_decrypt']['decrypt_encrypted_offset'] ?? 0, $job['set_inventory_offset'], $job['set_copy_offset'] ?? 0, $job['database_offset']]));
+        $key = hash('sha256', wp_json_encode([$job['phase'], $job['set_index'], $job['set_record'], $job['set_decrypt']['decrypt_encrypted_offset'] ?? 0, $job['set_inventory_offset'], $job['set_copy_offset'] ?? 0, $job['database_offset'], $job['health_index'] ?? 0]));
         $job['set_attempts'] = ($job['set_checkpoint'] ?? '') === $key ? (int) ($job['set_attempts'] ?? 0) + 1 : 1;
         $job['set_checkpoint'] = $key;
         if ($job['set_attempts'] > 3) { mozzy_assistance_restore_end($job, 'error', 'Restore stopped: the same checkpoint could not finish after three attempts. Check the source parts, disk space and PHP errors.'); return; }
@@ -731,6 +827,12 @@ function mozzy_assistance_restore_process_locked()
     }
     $checkpoint = $job;
     try {
+        // Keep a failed replacement private even after the worker exhausts retries.
+        if (in_array($job['phase'], ['files', 'set_files', 'database', 'health'], true)) {
+            $hold = mozzy_assistance_restore_directory().'/.restore-site.lock';
+            if (file_put_contents($hold, 'Restore pending verification', LOCK_EX) === false) throw new RuntimeException('The restore maintenance lock could not be saved.');
+            @chmod($hold, 0600);
+        }
         if ($job['phase'] === 'set_stage') {
             mozzy_assistance_set_stage_step($job);
         } elseif ($job['phase'] === 'set_files') {
@@ -788,18 +890,45 @@ function mozzy_assistance_restore_recover_stalled_job()
     }
 }
 
+/** Only the recovery screen and its authenticated/scoped progress requests stay available. */
+function mozzy_assistance_restore_request_allowed($active = true)
+{
+    if (mozzy_assistance_restore_probe_allowed(mozzy_assistance_restore_job())) return true;
+    if ((defined('WP_CLI') && WP_CLI) || (defined('DOING_CRON') && DOING_CRON)) return true;
+    global $pagenow;
+    $action = isset($_REQUEST['action']) && is_string($_REQUEST['action']) ? $_REQUEST['action'] : '';
+    // The handler checks the short-lived restore capability, including after users are replaced.
+    if ($pagenow === 'admin-ajax.php' && $action === 'mozzy_assistance_restore_progress') return true;
+    if (! current_user_can('manage_options')) return false;
+    // A stopped restore needs administrator access to start recovery from its safety backup.
+    if (! $active && is_admin()) return true;
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && $pagenow === 'admin.php'
+        && in_array($_GET['page'] ?? '', ['geckada-restore', 'geckada-backups', 'mozzy-assistance-restore', 'mozzy-assistance-backups'], true)) return true;
+    if ($pagenow === 'admin-post.php' && $action === 'mozzy_assistance_restore_job_action' && mozzy_assistance_access_allowed('restore')) return true;
+    if ($pagenow !== 'admin-ajax.php' || ! mozzy_assistance_access_allowed('restore')) return false;
+    if (in_array($action, ['mozzy_assistance_backup_progress', 'mozzy_assistance_backup_resume_batch'], true)) return true;
+    return $action === 'mozzy_assistance_import' && in_array($_POST['operation'] ?? '', ['status', 'restore_status'], true);
+}
+
 function mozzy_assistance_restore_maintenance_response()
 {
     $job = mozzy_assistance_restore_job();
-    if (! $job || ! in_array($job['phase'], ['files', 'set_files', 'database', 'health'], true) || current_user_can('manage_options')) {
-        return;
-    }
+    $pending = (array) get_option('mozzy_assistance_restore_request', []);
+    $active = $job || in_array($pending['state'] ?? '', ['awaiting_prebackup', 'restoring'], true);
+    if ((! $active && ! is_file(mozzy_assistance_restore_directory().'/.restore-site.lock'))
+        || mozzy_assistance_restore_request_allowed($active)) return;
 
+    // This early response runs before WordPress's normal cron dispatch hook.
+    if ($active) {
+        mozzy_assistance_restore_recover_stalled_job();
+        if (function_exists('spawn_cron') && (! defined('DISABLE_WP_CRON') || ! DISABLE_WP_CRON)) spawn_cron();
+    }
     status_header(503);
     header('Retry-After: 300');
+    header('Cache-Control: no-store, max-age=0');
     wp_die(
-        esc_html__('This website is completing a verified maintenance restore. Please try again shortly.', 'mozzy-assistance'),
-        esc_html__('Maintenance restore in progress', 'mozzy-assistance'),
+        esc_html__('This website is being restored. Please try again shortly.', 'mozzy-assistance'),
+        esc_html__('Restore in progress', 'mozzy-assistance'),
         ['response' => 503]
     );
 }
@@ -807,7 +936,7 @@ function mozzy_assistance_restore_maintenance_response()
 add_action('mozzy_assistance_backup_job_finished', 'mozzy_assistance_restore_after_prebackup', 10, 3);
 add_action('mozzy_assistance_restore_process', 'mozzy_assistance_restore_process');
 add_action('init', 'mozzy_assistance_restore_recover_stalled_job');
-add_action('template_redirect', 'mozzy_assistance_restore_maintenance_response', 0);
+add_action('init', 'mozzy_assistance_restore_maintenance_response', -1000);
 
 add_action('admin_post_mozzy_assistance_restore_start', function () {
     if (! current_user_can('manage_options')) {
@@ -842,12 +971,16 @@ add_action('admin_post_mozzy_assistance_restore_start', function () {
         'requested_at' => time(),
         'requested_by' => get_current_user_id(),
     ];
+    mozzy_assistance_restore_install_guard();
+    mozzy_assistance_restore_pause_connection($request);
     update_option('mozzy_assistance_restore_request', $request, false);
     $backup = mozzy_assistance_backup_run([
         'purpose' => 'pre_restore',
+        'recovery_local_safety' => 'yes',
         'restore_source' => $filename,
     ]);
     if (is_wp_error($backup)) {
+        if(!is_file(mozzy_assistance_restore_directory().'/.restore-site.lock'))mozzy_assistance_restore_remove_guard();
         delete_option('mozzy_assistance_restore_request');
         mozzy_assistance_set_notice('error', 'Restore could not create its safety backup: '.$backup->get_error_message());
         mozzy_assistance_backup_redirect();
@@ -893,7 +1026,7 @@ add_action('admin_post_mozzy_assistance_restore_job_action', function () {
 
 function mozzy_assistance_restore_render($history)
 {
-    if (!mozzy_assistance_access_allowed('owner')) return;
+    if (!mozzy_assistance_access_allowed('restore')) return;
     $job = mozzy_assistance_restore_job();
     $request = get_option('mozzy_assistance_restore_request', null);
     $status = (array) get_option('mozzy_assistance_restore_status', []);
@@ -931,7 +1064,7 @@ function mozzy_assistance_restore_render($history)
                 <input type="hidden" name="action" value="mozzy_assistance_restore_start"><input type="hidden" name="backup_file" value="<?php echo esc_attr($filename); ?>"><?php wp_nonce_field('mozzy_assistance_restore_start'); ?>
                 <h2>Restore this verified backup?</h2>
                 <p><strong><?php echo esc_html($filename); ?></strong></p>
-                <p>Mozzy will first create a fresh safety backup. It then overlays site files and restores the database in background batches. <code>wp-config.php</code> and the active Geckada plugin are preserved.</p>
+                <p>Geckada will first create a fresh safety backup. It then overlays site files and restores the database in background batches. <code>wp-config.php</code> and the active Geckada plugin are preserved.</p>
                 <label class="mozzy-assistance-field"><span>Type RESTORE to confirm</span><input name="restore_confirmation" pattern="RESTORE" autocomplete="off" required></label>
                 <div class="mozzy-assistance-backup-actions"><button class="button" type="button" data-close-dialog>Cancel</button><button class="button button-primary" type="submit">Create safety backup and restore</button></div>
             </form>

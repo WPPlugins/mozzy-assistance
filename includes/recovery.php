@@ -1,6 +1,6 @@
 <?php
 /**
- * Provider-neutral, resumable recovery of remote Mozzy backup archives.
+ * Provider-neutral, resumable recovery of remote Geckada backup archives.
  */
 defined('ABSPATH') || exit;
 
@@ -58,7 +58,7 @@ function mozzy_assistance_recovery_local_filename($filename, $job_id = '')
 {
     $filename = sanitize_file_name($filename);
     if (! mozzy_assistance_set_safe_name($filename)) {
-        $filename = 'mozzy-recovered-'.sanitize_key($job_id).'.zip';
+        $filename = 'geckada-recovered-'.sanitize_key($job_id).'.zip';
     }
 
     return $filename;
@@ -591,7 +591,7 @@ function mozzy_assistance_recovery_render()
     ?>
     <div class="mozzy-assistance-remote-backups"<?php echo $job ? ' data-mozzy-auto-refresh' : ''; ?>>
         <h3>Remote recovery</h3>
-        <p>Recover a remote archive into protected local storage. Mozzy verifies transport checksums, SHA-256 when available, ZIP integrity, and website identity before enabling Restore.</p>
+        <p>Recover a remote archive into protected local storage. Geckada verifies transport checksums, SHA-256 when available, ZIP integrity, and website identity before enabling Restore.</p>
         <?php if ($job || ! empty($status['message'])) {
             $progress = $job ? mozzy_assistance_recovery_progress($job) : (int) ($status['progress'] ?? 0); ?>
             <div class="mozzy-assistance-backup-status"><strong>Remote recovery</strong><br><?php echo esc_html($status['message'] ?? 'Preparing remote recovery…'); ?><?php if ($job) { ?><progress max="100" value="<?php echo esc_attr($progress); ?>" aria-label="Remote recovery progress: <?php echo esc_attr($progress); ?> percent"></progress><small><?php echo esc_html($progress); ?>% · <?php echo esc_html(ucfirst($job['phase'])); ?></small><?php } ?></div>

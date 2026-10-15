@@ -509,7 +509,7 @@ add_filter('login_message', function ($message) {
     $home_link = '<a class="mozzy-login-home-link" href="'.esc_url(home_url('/')).'" aria-label="'.esc_attr($home_label).'" data-tooltip="'.esc_attr($home_label).'">'.mozzy_assistance_branding_login_icon('back').'</a>';
 
     return '<div class="mozzy-login-form-intro">'.$home_link.'<div class="mozzy-login-brand-row"><a class="mozzy-login-brand-logo" href="'.esc_url(home_url('/')).'">'.$brand.'</a><span>'.esc_html__('Client access', 'mozzy-assistance').'</span></div></div>'.$message;
-});
+}, PHP_INT_MAX);
 
 add_filter('login_site_html_link', function ($html_link) {
     if (! mozzy_assistance_branding_enabled()) {
@@ -584,11 +584,11 @@ add_action('login_enqueue_scripts', function () {
 
 add_action('admin_menu', function () {
     add_submenu_page(
-        'mozzy-assistance',
+        'geckada',
         __('Admin Branding', 'mozzy-assistance'),
         __('Branding', 'mozzy-assistance'),
         'mozzy_access_branding',
-        'mozzy-assistance-branding',
+        'geckada-branding',
         'mozzy_assistance_render_branding_page'
     );
 }, 20);
@@ -600,7 +600,7 @@ function mozzy_assistance_branding_logo_url($logo_id)
         return '';
     }
 
-    return (string) wp_get_attachment_image_url($logo_id, 'medium');
+    return (string) (wp_get_attachment_image_url($logo_id, 'full') ?: wp_get_attachment_url($logo_id));
 }
 
 function mozzy_assistance_render_branding_page()
@@ -624,7 +624,7 @@ function mozzy_assistance_render_branding_page()
         <?php endif; ?>
         <?php // phpcs:disable WordPress.Security.NonceVerification.Recommended -- This read-only flag displays a save confirmation. ?>
         <?php if (isset($_GET['updated']) && is_string($_GET['updated']) && sanitize_text_field(wp_unslash($_GET['updated'])) === '1') : ?>
-            <div class="notice notice-success is-dismissible inline mozzy-branding-toast" data-mozzy-branding-toast role="status"><span class="mozzy-toast-icon" aria-hidden="true">✓</span><p><?php esc_html_e('Branding settings saved.', 'mozzy-assistance'); ?></p></div>
+            <div data-geckada-toast role="status"><p><?php esc_html_e('Branding settings saved.', 'mozzy-assistance'); ?></p></div>
         <?php endif; ?>
         <?php // phpcs:enable WordPress.Security.NonceVerification.Recommended ?>
         <div class="mozzy-branding-header">
@@ -647,7 +647,7 @@ function mozzy_assistance_render_branding_page()
                         <?php if ($workspace_branding_url) : ?>
                         <a href="<?php echo esc_url($workspace_branding_url); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Manage workspace branding', 'mozzy-assistance'); ?> <span aria-hidden="true">↗</span><span class="screen-reader-text"><?php esc_html_e(' (opens in a new tab)', 'mozzy-assistance'); ?></span></a>
                         <?php else : ?>
-                        <a href="<?php echo esc_url(admin_url('admin.php?page=mozzy-assistance')); ?>"><?php esc_html_e('Open Overview to connect or refresh workspace details', 'mozzy-assistance'); ?> <span aria-hidden="true">→</span></a>
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=geckada')); ?>"><?php esc_html_e('Open Overview to connect or refresh workspace details', 'mozzy-assistance'); ?> <span aria-hidden="true">→</span></a>
                         <?php endif; ?>
                     </div>
                 </td></tr>
@@ -906,12 +906,12 @@ add_action('admin_post_mozzy_assistance_save_branding', function () {
     }
     update_option('mozzy_assistance_branding', $saved, false);
 
-    wp_safe_redirect(add_query_arg('updated', '1', admin_url('admin.php?page=mozzy-assistance-branding')));
+    wp_safe_redirect(add_query_arg('updated', '1', admin_url('admin.php?page=geckada-branding')));
     exit;
 });
 
 add_action('admin_enqueue_scripts', function ($hook_suffix) {
-    if (in_array($hook_suffix, ['geckada_page_mozzy-assistance-branding', 'mozzy_page_mozzy-assistance-branding'], true)) {
+    if (in_array($hook_suffix, ['geckada_page_geckada-branding', 'mozzy_page_geckada-branding'], true)) {
         wp_enqueue_media();
         wp_enqueue_script('mozzy-assistance-branding-settings', MOZZY_ASSISTANCE_URL.'assets/branding/settings.js', ['jquery'], MOZZY_ASSISTANCE_VERSION, true);
         wp_enqueue_style('mozzy-assistance-branding-settings', MOZZY_ASSISTANCE_URL.'assets/branding/settings.css', [], MOZZY_ASSISTANCE_VERSION);
@@ -998,9 +998,9 @@ add_action('admin_bar_menu', function ($bar) {
 
     $settings = mozzy_assistance_branding_settings();
     $logo_url = mozzy_assistance_branding_logo_url($settings['logo_'.$settings['mode'].'_id']);
-    if (! $logo_url) {
-        return;
-    }
+    if (! $logo_url) { $logo_url = mozzy_assistance_branding_logo_url($settings['logo_light_id']); }
+    if (! $logo_url) { $logo_url = mozzy_assistance_branding_logo_url($settings['logo_dark_id']); }
+    if (! $logo_url) { return; }
 
     $bar->remove_node('wp-logo');
     $bar->add_node([
@@ -1018,4 +1018,9 @@ add_action('admin_bar_menu', function ($bar) {
             'meta' => ['title' => __('Visit site', 'mozzy-assistance')],
         ]);
     }
-}, 1000);
+}, PHP_INT_MAX);
+
+// Search is unnecessary in the branded frontend toolbar; leave dashboard search intact.
+add_action('admin_bar_menu', function ($bar) {
+    if (! is_admin() && mozzy_assistance_branding_enabled()) { $bar->remove_node('search'); }
+}, PHP_INT_MAX);

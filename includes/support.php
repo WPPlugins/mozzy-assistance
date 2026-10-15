@@ -1,5 +1,5 @@
 <?php
-/** Direct support requests use Mozzy's server; WordPress does not send email. */
+/** Direct support requests use Geckada's server; WordPress does not send email. */
 defined('ABSPATH') || exit;
 
 function mozzy_assistance_support_details()
@@ -15,7 +15,7 @@ function mozzy_assistance_support_send()
     check_ajax_referer('mozzy_assistance_support', 'nonce');
     $settings = mozzy_assistance_settings();
     if (empty($settings['token'])) {
-        wp_send_json_error(['message' => 'Connect this site to Mozzy first, or use the support forum.'], 403);
+        wp_send_json_error(['message' => 'Connect this site to Geckada first, or use the support forum.'], 403);
     }
     $email = isset($_POST['email']) && is_string($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
     $topic = isset($_POST['topic']) && is_string($_POST['topic']) ? sanitize_text_field(wp_unslash($_POST['topic'])) : '';
@@ -36,17 +36,17 @@ function mozzy_assistance_support_send()
         'body' => wp_json_encode($payload),
     ]);
     if (is_wp_error($response)) {
-        wp_send_json_error(['message' => 'Mozzy could not confirm receipt. Your draft is still here; please try again.'], 502);
+        wp_send_json_error(['message' => 'Geckada could not confirm receipt. Your draft is still here; please try again.'], 502);
     }
     $code = wp_remote_retrieve_response_code($response);
     $body = json_decode(wp_remote_retrieve_body($response), true);
     if ($code >= 200 && $code < 300 && ! empty($body['accepted']) && ! empty($body['reference'])) {
-        wp_send_json_success(['message' => 'Message saved in Mozzy. We will reply to your email.', 'reference' => absint($body['reference'])]);
+        wp_send_json_success(['message' => 'Message saved in Geckada. We will reply to your email.', 'reference' => absint($body['reference'])]);
     }
-    $error = 'Mozzy could not save your message. Your draft is still here; please try again.';
-    if ($code === 401 || $code === 403) { $error = 'Check your Mozzy connection, or use the support forum. Your draft is still here.'; }
+    $error = 'Geckada could not save your message. Your draft is still here; please try again.';
+    if ($code === 401 || $code === 403) { $error = 'Check your Geckada connection, or use the support forum. Your draft is still here.'; }
     if ($code === 429) { $error = 'Please wait a minute before trying again. Your draft is still here.'; }
-    if ($code === 404) { $error = 'Direct support is not available on your Mozzy server yet. Please use the support forum.'; }
+    if ($code === 404) { $error = 'Direct support is not available on your Geckada server yet. Please use the support forum.'; }
     wp_send_json_error(['message' => $error], 502);
 }
 add_action('wp_ajax_mozzy_assistance_support', 'mozzy_assistance_support_send');
@@ -56,10 +56,10 @@ function mozzy_assistance_support_modal()
     $connected = ! empty(mozzy_assistance_settings()['token']);
     ?>
     <dialog id="mozzy-support-dialog" class="mozzy-assistance-restore-dialog mozzy-support-dialog" aria-labelledby="mozzy-support-title">
-        <button type="button" class="mozzy-support-close" data-close-dialog aria-label="Close Contact Mozzy">×</button>
-        <h2 id="mozzy-support-title">Contact Mozzy</h2>
-        <p>Send a private message to Mozzy Support. We will reply to your email.</p>
-        <?php if (! $connected) { ?><p role="status">Connect this site to Mozzy to send a message. You can also <a href="https://wordpress.org/support/plugin/mozzy-assistance/" target="_blank" rel="noopener noreferrer">visit the support forum</a>.</p><?php } ?>
+        <button type="button" class="mozzy-support-close" data-close-dialog aria-label="Close Contact Geckada">×</button>
+        <h2 id="mozzy-support-title">Contact Geckada</h2>
+        <p>Send a private message to Geckada Support. We will reply to your email.</p>
+        <?php if (! $connected) { ?><p role="status">Connect this site to Geckada to send a message. You can also <a href="https://wordpress.org/support/plugin/mozzy-assistance/" target="_blank" rel="noopener noreferrer">visit the support forum</a>.</p><?php } ?>
         <form data-mozzy-support-form action="<?php echo esc_url(admin_url('admin-ajax.php')); ?>" method="post">
             <input type="hidden" name="action" value="mozzy_assistance_support">
             <input type="hidden" name="nonce" value="<?php echo esc_attr(wp_create_nonce('mozzy_assistance_support')); ?>">
@@ -70,9 +70,9 @@ function mozzy_assistance_support_modal()
             <select id="mozzy-support-topic" name="topic"><?php foreach (['Support', 'Backup issue', 'Feature request', 'Feedback', 'Other'] as $topic) { ?><option><?php echo esc_html($topic); ?></option><?php } ?></select>
             <label for="mozzy-support-message">Message</label>
             <textarea id="mozzy-support-message" name="message" rows="5" minlength="20" maxlength="5000" required placeholder="Tell us what happened or how we can help."></textarea>
-            <label class="mozzy-support-consent"><input type="checkbox" name="include_details" value="yes"> Include WordPress, PHP and Mozzy versions</label>
+            <label class="mozzy-support-consent"><input type="checkbox" name="include_details" value="yes"> Include WordPress, PHP and Geckada versions</label>
             <details><summary>Preview optional details</summary><dl><?php foreach (mozzy_assistance_support_details() as $label => $value) { ?><div><dt><?php echo esc_html(ucfirst($label)); ?></dt><dd><?php echo esc_html($value); ?></dd></div><?php } ?></dl></details>
-            <p class="mozzy-support-privacy">Your message and reply email are linked to your connected Mozzy project. Optional details are sent only when selected. Do not include passwords or recovery keys.</p>
+            <p class="mozzy-support-privacy">Your message and reply email are linked to your connected Geckada project. Optional details are sent only when selected. Do not include passwords or recovery keys.</p>
             <p data-support-status role="status" aria-live="polite" tabindex="-1" hidden></p>
             <button type="submit" class="button button-primary" <?php disabled(! $connected); ?>>Send message</button>
         </form>

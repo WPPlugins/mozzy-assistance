@@ -3,6 +3,7 @@
  * Authenticated, resumable backup encryption and offline recovery-key handling.
  */
 defined('ABSPATH') || exit;
+require_once __DIR__.'/zip.php';
 
 // Native streams are required for resumable authenticated encryption of large archives.
 // phpcs:disable WordPress.WP.AlternativeFunctions.file_system_operations_fopen,WordPress.WP.AlternativeFunctions.file_system_operations_fclose,WordPress.WP.AlternativeFunctions.file_system_operations_fread,WordPress.WP.AlternativeFunctions.file_system_operations_fwrite,WordPress.WP.AlternativeFunctions.file_system_operations_chmod
@@ -43,7 +44,7 @@ function mozzy_assistance_encryption_key($key_id = '')
 
     return is_string($key) && strlen($key) === 32
         ? $key
-        : new WP_Error('mozzy_encryption_key_missing', 'The required Mozzy recovery key is not installed. Import its recovery-key file before restoring this archive.');
+        : new WP_Error('mozzy_encryption_key_missing', 'The required Geckada recovery key is not installed. Import its recovery-key file before restoring this archive.');
 }
 
 function mozzy_assistance_encryption_store_key($key, $created_at = null, $make_current = true)
@@ -111,7 +112,7 @@ function mozzy_assistance_encryption_read_exact($handle, $length)
     return strlen($data) === $length ? $data : false;
 }
 
-function mozzy_assistance_encryption_header($path, $require_key = true)
+function mozzy_assistance_encryption_header($path, $require_key = true, $migration_source_host = '')
 {
     $handle = fopen($path, 'rb');
     if (! is_resource($handle)) {
@@ -124,7 +125,7 @@ function mozzy_assistance_encryption_header($path, $require_key = true)
     if ($magic !== MOZZY_ASSISTANCE_ENCRYPTION_MAGIC || $length < 50 || $length > 65536) {
         fclose($handle);
 
-        return new WP_Error('mozzy_encryption_format', 'This is not a supported Mozzy encrypted backup.');
+        return new WP_Error('mozzy_encryption_format', 'This is not a supported Geckada encrypted backup.');
     }
     $header_json = mozzy_assistance_encryption_read_exact($handle, $length);
     $header = is_string($header_json) ? json_decode($header_json, true) : null;
@@ -144,7 +145,7 @@ function mozzy_assistance_encryption_header($path, $require_key = true)
     if (! is_string($salt) || strlen($salt) !== 16 || ! is_string($nonce_prefix) || strlen($nonce_prefix) !== 16) {
         return new WP_Error('mozzy_encryption_header', 'The encrypted backup contains invalid cryptographic parameters.');
     }
-    $site_hash = hash('sha256', strtolower((string) wp_parse_url(home_url('/'), PHP_URL_HOST)));
+    $site_hash = hash('sha256', $migration_source_host !== '' ? strtolower($migration_source_host) : strtolower((string) wp_parse_url(home_url('/'), PHP_URL_HOST)));
     if (! hash_equals($site_hash, (string) $header['site_hash'])) {
         return new WP_Error('mozzy_encryption_site', 'This encrypted backup belongs to a different website.');
     }
@@ -285,7 +286,7 @@ function mozzy_assistance_archive_decrypt_step(&$job)
     if (! mozzy_assistance_encryption_available()) {
         throw new RuntimeException('PHP sodium support is required to restore this encrypted backup.');
     }
-    $inspection = mozzy_assistance_encryption_header($job['source_path'], true);
+    $inspection = mozzy_assistance_encryption_header($job['source_path'], true, $job['migration_source_host'] ?? '');
     if (is_wp_error($inspection)) {
         throw new RuntimeException($inspection->get_error_message());
     }
@@ -356,13 +357,14 @@ function mozzy_assistance_archive_decrypt_step(&$job)
             || ! hash_equals((string) $header['plaintext_sha256'], (string) hash_file('sha256', $job['decrypted_path']))) {
             throw new RuntimeException('The decrypted archive failed its size or SHA-256 verification.');
         }
-        $zip = new ZipArchive;
-        if ($zip->open($job['decrypted_path'], ZipArchive::CHECKCONS) !== true || $zip->locateName('mozzy-backup.json') === false) {
+        $zip = mozzy_assistance_zip_archive();
+        if ($zip->open($job['decrypted_path'], MOZZY_ZIP_CHECKCONS) !== true || $zip->locateName('mozzy-backup.json') === false) {
             throw new RuntimeException('The decrypted archive failed its ZIP integrity check.');
         }
         $manifest = json_decode((string) $zip->getFromName('mozzy-backup.json'), true);
         $source_host = is_array($manifest) ? wp_parse_url($manifest['site_url'] ?? '', PHP_URL_HOST) : null;
-        $current_host = wp_parse_url(home_url('/'), PHP_URL_HOST);
+        $current_host = $job['migration_source_host'] ?? wp_parse_url(home_url('/'), PHP_URL_HOST);
+        if ($current_host === '') $current_host = wp_parse_url(home_url('/'), PHP_URL_HOST);
         if (! is_string($source_host) || ! is_string($current_host) || strtolower($source_host) !== strtolower($current_host)) {
             $zip->close();
             throw new RuntimeException('The decrypted archive belongs to a different website.');
@@ -444,8 +446,8 @@ add_action('admin_post_mozzy_assistance_encryption_import', function () {
     // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
     $upload = $_FILES['recovery_key_file'] ?? null;
     if (! is_array($upload) || (int) ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || (int) ($upload['size'] ?? 0) > 16384 || ! is_uploaded_file($upload['tmp_name'])) {
-        if (isset($_POST['modal_request'])) wp_send_json_error(['message' => 'Select a valid Mozzy recovery-key file smaller than 16 KB.'], 400);
-        mozzy_assistance_set_notice('error', 'Select a valid Mozzy recovery-key file smaller than 16 KB.');
+        if (isset($_POST['modal_request'])) wp_send_json_error(['message' => 'Select a valid Geckada recovery-key file smaller than 16 KB.'], 400);
+        mozzy_assistance_set_notice('error', 'Select a valid Geckada recovery-key file smaller than 16 KB.');
         mozzy_assistance_backup_redirect();
     }
     $payload = json_decode((string) file_get_contents($upload['tmp_name']), true);
@@ -485,7 +487,7 @@ function mozzy_assistance_encryption_render()
             <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="mozzy_assistance_encryption_generate"><?php wp_nonce_field('mozzy_assistance_encryption_generate'); ?><button class="button button-secondary" type="submit" <?php disabled(! $available); ?>><?php echo empty($keyring['current']) ? 'Generate &amp; download key' : 'Rotate and download new key'; ?></button></form>
             <details class="mozzy-encryption-import"><summary>Import an existing key</summary><form class="mozzy-assistance-key-import" method="post" enctype="multipart/form-data" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"><input type="hidden" name="action" value="mozzy_assistance_encryption_import"><?php wp_nonce_field('mozzy_assistance_encryption_import'); ?><input type="file" aria-label="Choose a recovery key JSON file" name="recovery_key_file" accept="application/json,.json" required><button class="button button-secondary" type="submit">Import recovery key</button></form></details>
         </div>
-        <?php if (! $available) { ?><p><strong>Encryption unavailable:</strong> enable the PHP sodium extension. Mozzy will not use a weaker fallback.</p><?php } ?>
+        <?php if (! $available) { ?><p><strong>Encryption unavailable:</strong> enable the PHP sodium extension. Geckada will not use a weaker fallback.</p><?php } ?>
         <?php if ($keyring['keys'] !== []) { ?><p><small><?php echo esc_html(count($keyring['keys'])); ?> recovery key<?php echo count($keyring['keys']) === 1 ? '' : 's'; ?> retained for rotation compatibility.</small></p><div class="mozzy-assistance-backup-actions"><?php foreach ($keyring['keys'] as $key_id => $entry) {
             $url = wp_nonce_url(add_query_arg(['action' => 'mozzy_assistance_encryption_export', 'key' => $key_id], admin_url('admin-post.php')), 'mozzy_assistance_encryption_export_'.$key_id); ?><a class="button button-small" href="<?php echo esc_url($url); ?>">Download <?php echo esc_html(substr($key_id, 0, 8)); ?><?php echo $keyring['current'] === $key_id ? ' · current' : ''; ?></a><?php } ?></div><?php } ?>
         <p data-encryption-feedback role="status"></p>

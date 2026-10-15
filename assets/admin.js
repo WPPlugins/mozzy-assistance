@@ -1,17 +1,4 @@
 (function () {
-    var notices = document.querySelectorAll("[data-mozzy-notice].is-success, [data-mozzy-notice].is-warning");
-    if (!notices.length) return;
-    window.setTimeout(function () {
-        Array.prototype.forEach.call(notices, function (notice) {
-            notice.classList.add("is-leaving");
-            window.setTimeout(function () {
-                if (notice.parentNode) notice.parentNode.removeChild(notice);
-            }, 260);
-        });
-    }, 4000);
-})();
-
-(function () {
     var preset = document.querySelector("[data-mozzy-backup-preset]");
     var components = Array.prototype.slice.call(
         document.querySelectorAll("[data-mozzy-backup-component]"),
@@ -427,9 +414,11 @@
         };
     }
     cards.forEach(function (card) {
+        if (card.id && location.hash === '#' + card.id) card.open = true;
         var summary = card.querySelector('summary');
         states.set(card, { expanded: card.open, animation: null, summary: summary });
         summary.addEventListener('click', function (event) {
+            if (event.target.closest('button, input, a, label, select')) return;
             event.preventDefault();
             setExpanded(card, !states.get(card).expanded);
         });
@@ -493,6 +482,24 @@
     if (!estimate) return;
     var form = estimate.closest('form');
     var value = estimate.querySelector('[data-backup-size-value]');
+    var exclusionField = form.querySelector('[name="backup_excluded_entries"]');
+    var exclusions = {};
+    try { exclusions = JSON.parse(exclusionField ? exclusionField.value : '{}') || {}; } catch (error) {}
+    if (Array.isArray(exclusions)) exclusions = {};
+    function pathContains(root, path) {
+        return path === root || path.startsWith(root + '/');
+    }
+    function excludedRoots(category) {
+        var paths = (exclusions[category] || []).slice().sort(function (a, b) { return a.length - b.length; });
+        return paths.filter(function (path, index) { return !paths.slice(0, index).some(function (parent) { return pathContains(parent, path); }); });
+    }
+    function entryExcluded(category, name) {
+        var path = name.replace(/\/$/, '');
+        return excludedRoots(category).some(function (root) { return pathContains(root, path); });
+    }
+    var expandedFolders = new Set();
+    var folderEntries = null;
+    var folderPanels = Array.from(form.querySelectorAll('[data-backup-folder-sizes]'));
     var buckets = null, shown = 0, frame = null, timer = null, failures = 0;
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     function format(bytes) {
@@ -501,24 +508,147 @@
         var index = Math.min(3, Math.floor(Math.log(bytes) / Math.log(1024)) - 1);
         return (bytes / Math.pow(1024, index + 1)).toFixed(1) + ' ' + units[index];
     }
+    function childSelected(category, child, custom) {
+        var parent = form.querySelector('[name="backup_' + category + '"]');
+        if (!parent || !parent.checked) return false;
+        var selected = Array.from(form.querySelectorAll('[data-backup-child="' + category + '"]')).filter(function (input) { return input.checked; }).map(function (input) { return input.value; });
+        if (custom) return selected.includes(child);
+        if (['plugins', 'themes'].includes(category)) {
+            var kind = category === 'plugins' ? 'plugin' : 'theme';
+            var scope = form.querySelector('[name="backup_' + kind + '_scope"]');
+            if (scope.value === 'active') return selected.includes(child);
+        }
+        return true;
+    }
+    function updateFolderSizes(custom) {
+        folderPanels.forEach(function (panel) {
+            var category = panel.dataset.backupFolderSizes;
+            var status = panel.querySelector('[data-content-sizes-status]');
+            var list = panel.querySelector('[data-content-sizes-list]');
+            list.replaceChildren();
+            list.hidden = true;
+            if (!folderEntries) { status.hidden = false; status.textContent = 'Updating folder sizes…'; return; }
+            var groups = folderEntries[category] || {};
+            var omitted = excludedRoots(category);
+            var totals = new Map();
+            Object.keys(groups).forEach(function (group) {
+                var selected = childSelected(category, group, custom);
+                Object.keys(groups[group]).forEach(function (name) {
+                    var entry = totals.get(name) || { name: name, bytes: 0, selectedBytes: 0, eligibleBytes: 0 };
+                    var bytes = groups[group][name];
+                    entry.bytes += bytes;
+                    if (selected) {
+                        entry.eligibleBytes += bytes;
+                        var removed = 0;
+                        var key = name.replace(/\/$/, '');
+                        if (entryExcluded(category, name)) removed = bytes;
+                        else if (name.endsWith('/')) {
+                            omitted.forEach(function (path) {
+                                if (pathContains(key, path)) removed += groups[group][path + '/'] || groups[group][path] || 0;
+                            });
+                        }
+                        entry.selectedBytes += Math.max(0, bytes - removed);
+                    }
+                    totals.set(name, entry);
+                });
+            });
+            // Keep the tiny root placeholder in backups, but omit its row unless explicitly excluded.
+            if (!entryExcluded(category, 'index.php')) totals.delete('index.php');
+            var children = new Map();
+            totals.forEach(function (entry) {
+                var key = entry.name.replace(/\/$/, '');
+                var slash = key.lastIndexOf('/');
+                var parent = slash < 0 ? '' : key.slice(0, slash + 1);
+                if (!children.has(parent)) children.set(parent, []);
+                children.get(parent).push(entry);
+            });
+            children.forEach(function (entries) { entries.sort(function (a, b) { return b.bytes - a.bytes || a.name.localeCompare(b.name); }); });
+            function render(parent, container) {
+                (children.get(parent) || []).forEach(function (entry) {
+                    var key = entry.name.replace(/\/$/, '');
+                    var expandable = children.has(entry.name) && entry.name.endsWith('/');
+                    var wrapper = document.createElement(expandable ? 'details' : 'div');
+                    wrapper.className = 'mozzy-folder-node';
+                    var row = document.createElement(expandable ? 'summary' : 'div');
+                    row.className = 'mozzy-folder-row';
+                    var label = document.createElement('label');
+                    var checkbox = document.createElement('input');
+                    var excluded = entryExcluded(category, entry.name);
+                    var inherited = omitted.some(function (path) { return path !== key && pathContains(path, key); });
+                    checkbox.type = 'checkbox';
+                    checkbox.checked = !excluded;
+                    checkbox.disabled = inherited;
+                    checkbox.indeterminate = !excluded && omitted.some(function (path) { return path !== key && pathContains(key, path); });
+                    checkbox.setAttribute('aria-label', 'Include ' + entry.name + ' in backup');
+                    checkbox.addEventListener('change', function () {
+                        var remaining = (exclusions[category] || []).filter(function (path) { return !pathContains(key, path); });
+                        if (!checkbox.checked) remaining.push(key);
+                        exclusions[category] = remaining;
+                        if (exclusionField) exclusionField.value = JSON.stringify(exclusions);
+                        update();
+                    });
+                    var text = document.createElement('span');
+                    text.textContent = key.slice(key.lastIndexOf('/') + 1) + (entry.name.endsWith('/') ? '/' : '');
+                    text.title = entry.name;
+                    label.append(checkbox, text);
+                    var size = document.createElement('span');
+                    size.className = 'mozzy-folder-size';
+                    size.textContent = format(entry.bytes);
+                    if (excluded) {
+                        var badge = document.createElement('span');
+                        badge.className = 'mozzy-folder-excluded';
+                        badge.textContent = 'Excluded';
+                        if (inherited) badge.title = 'Excluded by its parent folder';
+                        size.appendChild(badge);
+                    }
+                    else if (!entry.eligibleBytes) size.textContent += ' · Not selected';
+                    else if (entry.selectedBytes < entry.bytes) size.textContent += ' · ' + format(entry.selectedBytes) + ' selected';
+                    row.append(label, size);
+                    wrapper.appendChild(row);
+                    if (expandable) {
+                        var nested = document.createElement('div');
+                        nested.className = 'mozzy-folder-tree';
+                        wrapper.appendChild(nested);
+                        var expandedKey = category + ':' + entry.name;
+                        wrapper.open = expandedFolders.has(expandedKey);
+                        if (wrapper.open) render(entry.name, nested);
+                        wrapper.addEventListener('toggle', function () {
+                            if (wrapper.open) {
+                                expandedFolders.add(expandedKey);
+                                if (!nested.childElementCount) render(entry.name, nested);
+                            } else expandedFolders.delete(expandedKey);
+                        });
+                    }
+                    container.appendChild(wrapper);
+                });
+            }
+            render('', list);
+            list.hidden = totals.size === 0;
+            status.hidden = totals.size > 0;
+            status.textContent = 'No folders or other files to show.';
+        });
+    }
     function update() {
         if (!buckets) return;
         var custom = form.querySelector('[name="backup_preset"]:checked').value === 'custom';
+        updateFolderSizes(custom);
         var total = 0;
         Object.keys(buckets).forEach(function (category) {
-            var parent = form.querySelector('[name="backup_' + category + '"]');
-            if (!parent || !parent.checked) return;
-            var selected = Array.from(form.querySelectorAll('[data-backup-child="' + category + '"]')).filter(function (input) { return input.checked; }).map(function (input) { return input.value; });
             Object.keys(buckets[category]).forEach(function (child) {
-                if (custom && !selected.includes(child)) return;
-                if (!custom && ['plugins', 'themes'].includes(category)) {
-                    var kind = category === 'plugins' ? 'plugin' : 'theme';
-                    var scope = form.querySelector('[name="backup_' + kind + '_scope"]');
-                    if (scope.value === 'active' && !selected.includes(child)) return;
-                }
-                total += buckets[category][child];
+                if (childSelected(category, child, custom)) total += buckets[category][child];
             });
         });
+        if (folderEntries) {
+            Object.keys(folderEntries).forEach(function (category) {
+                Object.keys(folderEntries[category]).forEach(function (child) {
+                    if (!childSelected(category, child, custom)) return;
+                    excludedRoots(category).forEach(function (path) {
+                        total -= folderEntries[category][child][path + '/'] || folderEntries[category][child][path] || 0;
+                    });
+                });
+            });
+        }
+        total = Math.max(0, total);
         cancelAnimationFrame(frame);
         var start = shown, started = performance.now();
         function tick(now) {
@@ -534,6 +664,7 @@
     detail.className = 'mozzy-size-freshness';
     estimate.appendChild(detail);
     function display(data) {
+        folderEntries = data.folder_entries || null;
         if (data.buckets) { buckets = data.buckets; update(); }
         var age = data.measured_at ? Math.max(0, Math.floor((Date.now() / 1000 - data.measured_at) / 60)) : null;
         var when = age === null ? '' : (age < 1 ? 'Just updated' : (age < 60 ? age + ' min ago' : Math.floor(age / 60) + ' hr ago'));
@@ -1036,7 +1167,7 @@ document.addEventListener('click', function (event) {
         var inputs = Array.from(form.querySelectorAll('input:not([type="hidden"]),select,textarea'));
         inputs.forEach(function (input) { input.disabled = true; });
         status.hidden = false;
-        status.textContent = 'Sending your message to Mozzy…';
+        status.textContent = 'Sending your message to Geckada…';
         status.classList.remove('is-error');
         var controller = new AbortController();
         var timeout = setTimeout(function () { controller.abort(); }, 25000);
@@ -1103,7 +1234,7 @@ document.addEventListener('click', function (event) {
             if (feedback) feedback.textContent = result.data.message;
             checkedAt = Date.now();
         } catch (error) {
-            if (feedback) feedback.textContent = 'Unable to reach Mozzy. Showing the last saved plan; try again shortly.';
+            if (feedback) feedback.textContent = 'Unable to reach Geckada. Showing the last saved plan; try again shortly.';
         } finally {
             clearTimeout(timeout); busy = false; if (button) button.disabled = false;
             if (button) button.textContent = 'Refresh plan'; panel.removeAttribute('aria-busy');
@@ -1212,3 +1343,68 @@ document.addEventListener('click', function (event) {
         prepare();
     });
 }());
+
+// Google connection methods share one panel, with no nested accordion.
+(function () {
+    document.querySelectorAll('[data-drive-viewport]').forEach(function (viewport) {
+        var track = viewport.querySelector('[data-drive-panels]');
+        var main = viewport.querySelector('[data-drive-main]');
+        var manual = viewport.querySelector('[data-drive-manual]');
+        var open = viewport.querySelector('[data-drive-manual-open]');
+        var back = viewport.querySelector('[data-drive-manual-back]');
+        var destination = viewport.closest('details');
+        var active = main;
+        var scrollRequest = 0;
+        function measure() {
+            if (destination.open) viewport.style.height = Math.ceil(Math.max(active.scrollHeight, active.getBoundingClientRect().height)) + 'px';
+        }
+        function revealManual(show, focus) {
+            var request = ++scrollRequest;
+            active = show ? manual : main;
+            main.inert = show;
+            manual.inert = !show;
+            main.setAttribute('aria-hidden', String(show));
+            manual.setAttribute('aria-hidden', String(!show));
+            if (open) open.setAttribute('aria-expanded', String(show));
+            viewport.classList.toggle('is-manual', show);
+            measure();
+            if (focus) (show ? manual.querySelector('[data-drive-manual-heading]') : open || main.querySelector('button')).focus({ preventScroll: true });
+            if (show && focus) {
+                var scrolled = false;
+                function scrollToManual(event) {
+                    if (event && event.propertyName !== 'transform') return;
+                    track.removeEventListener('transitionend', scrollToManual);
+                    if (scrolled || active !== manual || request !== scrollRequest) return;
+                    scrolled = true;
+                    window.requestAnimationFrame(function () {
+                        if (active !== manual || request !== scrollRequest) return;
+                        var heading = manual.querySelector('[data-drive-manual-heading]');
+                        var toolbar = document.getElementById('wpadminbar');
+                        var toolbarBottom = toolbar ? Math.max(0, toolbar.getBoundingClientRect().bottom) : 0;
+                        window.scrollTo({
+                            top: Math.max(0, window.scrollY + heading.getBoundingClientRect().top - toolbarBottom - 24),
+                            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+                        });
+                    });
+                }
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) scrollToManual();
+                else {
+                    track.addEventListener('transitionend', scrollToManual);
+                    window.setTimeout(scrollToManual, 350);
+                }
+            }
+        }
+        if (open) open.addEventListener('click', function () { revealManual(true, true); });
+        back.addEventListener('click', function () { revealManual(false, true); });
+        destination.addEventListener('toggle', measure);
+        window.addEventListener('resize', measure);
+        if (window.ResizeObserver) {
+            var observer = new ResizeObserver(measure);
+            observer.observe(main); observer.observe(manual);
+        }
+        if (location.hash === '#geckada-drive-setup') {
+            destination.open = true;
+            revealManual(true, false);
+        }
+    });
+})();
