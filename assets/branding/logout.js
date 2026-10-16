@@ -51,9 +51,10 @@
 
         const outline = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         outline.setAttribute('viewBox', '0 0 140 121');
+        outline.setAttribute('preserveAspectRatio', 'none');
         outline.setAttribute('aria-hidden', 'true');
         const hexagon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-        hexagon.setAttribute('points', '139,60.5 104.5,120 35.5,120 1,60.5 35.5,1 104.5,1');
+        hexagon.setAttribute('points', '140,60.5 105,121 35,121 0,60.5 35,0 105,0');
         outline.appendChild(hexagon);
         cell.appendChild(outline);
         cells.appendChild(cell);

@@ -3,7 +3,7 @@
  * Plugin Name: Geckada
  * Plugin URI: https://geckada.au/
  * Description: Monitor, back up and maintain WordPress websites with Geckada.
- * Version: 3.2.231
+ * Version: 3.2.246
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Geckada
@@ -14,7 +14,7 @@
  */
 defined('ABSPATH') || exit;
 
-define('MOZZY_ASSISTANCE_VERSION', '3.2.231');
+define('MOZZY_ASSISTANCE_VERSION', '3.2.246');
 define('MOZZY_ASSISTANCE_PLANS', 'W3sic2x1ZyI6ImZyZWUiLCJuYW1lIjoiRnJlZSIsIm1vbnRobHlfcHJpY2VfY2VudHMiOjAsIndvcmtzcGFjZV9saW1pdCI6MSwicHJvamVjdF9saW1pdCI6MTB9LHsic2x1ZyI6InN0dWRpbyIsIm5hbWUiOiJQcm8iLCJtb250aGx5X3ByaWNlX2NlbnRzIjo3MDAsIndvcmtzcGFjZV9saW1pdCI6NSwicHJvamVjdF9saW1pdCI6MjB9LHsic2x1ZyI6ImFnZW5jeSIsIm5hbWUiOiJBZ2VuY3kiLCJtb250aGx5X3ByaWNlX2NlbnRzIjoxMjAwLCJ3b3Jrc3BhY2VfbGltaXQiOjE1LCJwcm9qZWN0X2xpbWl0IjpudWxsfV0=');
 define('MOZZY_ASSISTANCE_ENDPOINT', 'https://geckada.au/api/v1/assistance/events');
 define('MOZZY_ASSISTANCE_CONNECT_URL', 'https://geckada.au/connect/wordpress');
@@ -89,7 +89,7 @@ add_action('admin_enqueue_scripts', function ($hook_suffix) {
     wp_enqueue_script('geckada-toast', MOZZY_ASSISTANCE_URL.'assets/toast.js', [], MOZZY_ASSISTANCE_VERSION, true);
 });
 
-// Check for commands while an administrator is actively working in WordPress.
+// Queue command checks while an administrator is actively working in WordPress.
 // The shared transient limits multiple open tabs to one request every 30 seconds.
 add_filter('heartbeat_settings', function ($settings) {
     if (current_user_can('mozzy_access_owner') && mozzy_assistance_is_enabled()) {
@@ -104,11 +104,16 @@ add_filter('heartbeat_received', function ($response) {
         return $response;
     }
 
-    set_transient('mozzy_assistance_admin_command_check', 1, 30);
-    mozzy_assistance_heartbeat();
+    // Elementor and WordPress use this response for editor/session state. Remote
+    // requests and any resulting inventory work belong in a separate cron worker.
+    if (! wp_next_scheduled('mozzy_assistance_admin_command_check')) {
+        $scheduled = wp_schedule_single_event(time() + 1, 'mozzy_assistance_admin_command_check');
+        if ($scheduled) set_transient('mozzy_assistance_admin_command_check', 1, 30);
+    }
 
     return $response;
 });
+add_action('mozzy_assistance_admin_command_check', 'mozzy_assistance_heartbeat');
 
 
 function mozzy_assistance_settings()
@@ -179,6 +184,8 @@ function mozzy_assistance_schedule_events()
 
 function mozzy_assistance_clear_events()
 {
+    wp_clear_scheduled_hook('mozzy_assistance_admin_command_check');
+    wp_clear_scheduled_hook('mozzy_assistance_cloud_report_source');
     wp_clear_scheduled_hook('mozzy_assistance_heartbeat');
     wp_clear_scheduled_hook('mozzy_assistance_inventory');
     wp_clear_scheduled_hook('mozzy_assistance_inventory_refresh');
@@ -894,6 +901,17 @@ add_action('admin_menu', function () {
         'mozzy_assistance_render_backup_page'
     );
     add_submenu_page('geckada', 'Geckada Restore & Migrate', 'Restore & Migrate', 'mozzy_access_restore', 'geckada-restore', 'mozzy_assistance_render_restore_page', 2);
+});
+
+// Normalise the legacy display name in WordPress's generated browser title.
+add_filter('admin_title', function ($admin_title) {
+    global $plugin_page;
+    $page = mozzy_assistance_canonical_admin_page((string) $plugin_page);
+    if (in_array($page, ['geckada', 'geckada-backups', 'geckada-restore', 'geckada-branding', 'geckada-tuner', 'geckada-access'], true)) {
+        return str_replace('Mozzy Assistance', 'Geckada', $admin_title);
+    }
+
+    return $admin_title;
 });
 
 add_filter('plugin_action_links_'.plugin_basename(__FILE__), function ($links) {

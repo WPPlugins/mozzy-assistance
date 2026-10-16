@@ -4,7 +4,7 @@ Tags: monitoring, backup, google drive, health check, wordpress maintenance
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.2.231
+Stable tag: 3.2.246
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -211,6 +211,35 @@ original files/database and backup set first. This plugin is not a bare-metal
 installer and restoration does not delete unrelated files absent from the backup.
 
 == Changelog ==
+
+= 3.2.246 =
+* Add scoped Avada dark styling for dashboard cards, menus, Global Options, Page Options, builder settings, content lists and system reports.
+
+= 3.2.242 =
+* Extend Elementor dark mode to MCP, Submissions and Custom Elements promotion screens, System Info, Element Manager and Connect Account.
+
+= 3.2.240 =
+* Darken Elementor's inner sidebar and soften selected rows to distinguish it from WordPress navigation.
+
+= 3.2.239 =
+* Match Elementor One settings, tabs, navigation, buttons and form controls to Geckada dark mode.
+
+= 3.2.236 =
+* Keep Elementor's header Upgrade and Help controls white, with white checkmarks on selected checkboxes.
+
+= 3.2.235 =
+* Join honeycomb outlines at shared edges without inset gaps in the session, login and logout overlays.
+
+= 3.2.234 =
+* Align Elementor One's settings header and navigation below the branded admin toolbar.
+* Keep active parent menu highlights flush left after the cursor leaves, matching their hover state.
+
+= 3.2.233 =
+* Keep backup-source reporting and remote command checks out of editor save and heartbeat responses by running them in background workers.
+* Preserve Elementor's editor and preview appearance without Geckada branding, toolbar or TinyMCE overrides.
+
+= 3.2.232 =
+* Use Geckada in admin browser titles and restore inset active-menu spacing when the pointer leaves.
 
 = 3.2.231 =
 * Match the backup download drawer to light mode, with readable status, close control and WordPress icon. Preserve a separate dark-mode surface.

@@ -51,8 +51,8 @@
         const x = column * 105, y = row * 121 + (column % 2 ? 60.5 : 0);
         const cell = document.createElement('span');
         cell.className = 'mozzy-session-cell';
-        cell.style.left = (x - 70) + 'px'; cell.style.top = (y - 61) + 'px';
-        cell.innerHTML = '<svg viewBox="0 0 140 121" aria-hidden="true"><polygon points="139,60.5 104.5,120 35.5,120 1,60.5 35.5,1 104.5,1"/></svg>';
+        cell.style.left = (x - 70) + 'px'; cell.style.top = (y - 60.5) + 'px';
+        cell.innerHTML = '<svg viewBox="0 0 140 121" preserveAspectRatio="none" aria-hidden="true"><polygon points="140,60.5 105,121 35,121 0,60.5 35,0 105,0"/></svg>';
         bg.appendChild(cell);
         if (!reduce && cell.animate) cell.animate([{opacity:0},{opacity:1}], {duration:350,delay:(1-Math.min(1,Math.hypot(x-width/2,y-height/2)/reach))*450,fill:'both'});
       }

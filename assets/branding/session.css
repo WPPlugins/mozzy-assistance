@@ -17,6 +17,6 @@ body.mozzy-admin-theme #wp-auth-check-wrap #wp-auth-check {
 body.mozzy-admin-theme #wp-auth-check-form iframe { height: 100%; width: 100%; display: block; }
 body.mozzy-admin-theme #wp-auth-check-wrap .wp-auth-check-close { top: 8px; right: 8px; z-index: 2; color: var(--creative-muted, #5d6b75); }
 body.mozzy-admin-theme #wp-auth-check-wrap.fallback #wp-auth-check { height: auto; padding: 30px; }
-.mozzy-session-cell { position: absolute; width: 140px; height: 122px; clip-path: polygon(100% 50%,75% 100%,25% 100%,0 50%,25% 0,75% 0); background: color-mix(in srgb, var(--creative-canvas, #f4f7f8) 22%, transparent); }
-.mozzy-session-cell svg { width: 100%; height: 100%; }
+.mozzy-session-cell { position: absolute; width: 140px; height: 121px; clip-path: polygon(100% 50%,75% 100%,25% 100%,0 50%,25% 0,75% 0); background: color-mix(in srgb, var(--creative-canvas, #f4f7f8) 22%, transparent); }
+.mozzy-session-cell svg { display: block; width: 100%; height: 100%; }
 .mozzy-session-cell polygon { fill: none; stroke: var(--creative-brand, #064b67); stroke-width: 1; stroke-opacity: .18; }

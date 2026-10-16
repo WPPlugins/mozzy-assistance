@@ -572,3 +572,134 @@ body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #adminmenu .wp-submen
 body.wp-admin.mozzy-admin-theme[class*="options-"] #wpbody-content .form-table > tbody > tr + tr > :is(th, td) {
   border-top: 1px solid var(--creative-border);
 }
+
+/* Elementor One admin screens use their own light palette and React navigation.
+   Bridge both to Geckada dark mode; the page builder/preview bypass branding. */
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark.e-has-sidebar-navigation {
+  --editor-one-sidebar-bg: #232323;
+  --e-one-palette-background-default: var(--creative-canvas);
+  --e-one-palette-background-paper: var(--creative-surface);
+  --e-one-palette-text-primary: var(--creative-ink);
+  --e-one-palette-text-secondary: #d4d4d4;
+  --e-one-palette-text-tertiary: var(--creative-muted);
+  --e-one-palette-text-tab: var(--creative-ink);
+  --e-one-palette-text-disabled: #858585;
+  --e-one-palette-divider: var(--creative-border);
+  --e-one-palette-border: #858585;
+  --e-one-palette-action-active: var(--creative-ink);
+  --e-one-palette-action-hover: rgb(255 255 255 / 8%);
+  --e-one-palette-action-selected: rgb(255 255 255 / 14%);
+  --e-one-palette-action-focus: #b8dce8;
+  --e-one-palette-action-disabled: #858585;
+  --e-one-palette-action-disabledBackground: #383838;
+  --e-one-palette-checkbox-primary: #fff;
+  --e-one-palette-info-main: #8bc9f4;
+  --e-one-palette-primary-main: var(--creative-brand);
+  --e-one-palette-primary-dark: var(--creative-brand-hover);
+  --e-one-palette-primary-contrastText: #fff;
+  --e-one-palette-primary-contrast-text: #fff;
+  color-scheme: dark;
+}
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark.e-has-sidebar-navigation #wpcontent :is(.wrap, #wpbody-content, #elementor-settings-form) {
+  background-color: var(--creative-canvas);
+  color: var(--creative-ink);
+}
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #editor-one-sidebar-navigation :is(nav, .MuiBox-root, .MuiPaper-root) {
+  background-color: var(--editor-one-sidebar-bg);
+  border-color: #383838;
+  color: var(--creative-ink);
+}
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #editor-one-sidebar-navigation :is(.MuiTypography-root, .MuiButtonBase-root, .MuiListItemIcon-root, .MuiSvgIcon-root) {
+  color: var(--creative-ink);
+  border-color: #383838;
+}
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #editor-one-sidebar-navigation svg [fill="black"] { fill: currentColor; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #editor-one-sidebar-navigation .MuiListItemButton-root:is(:hover, .Mui-selected) { background-color: #353535; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #editor-one-sidebar-navigation .MuiListItemButton-root.Mui-selected:hover { background-color: #3d3d3d; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #editor-one-sidebar-navigation .MuiButtonBase-root:focus-visible { outline: 2px solid #b8dce8; outline-offset: -2px; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark.e-has-sidebar-navigation :is(.MuiDialog-paper, .MuiPopover-paper, #e-home-screen .MuiPaper-root, #e-home-screen .MuiCard-root, #e-home-screen .MuiAlert-root) {
+  background-color: var(--creative-surface);
+  color: var(--creative-ink);
+  border-color: var(--creative-border);
+}
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark.e-has-sidebar-navigation #e-home-screen :is(.MuiTypography-root, .MuiButton-text, .MuiButton-outlined, .MuiSvgIcon-root) { color: var(--creative-ink); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark.e-has-sidebar-navigation #e-home-screen .MuiButton-outlined { border-color: #858585; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark.e-has-sidebar-navigation #e-home-screen .MuiButton-containedPrimary { background-color: var(--creative-brand); color: #fff; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark.e-has-sidebar-navigation #e-home-screen .MuiButton-containedPrimary:hover { background-color: var(--creative-brand-hover); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark.e-has-sidebar-navigation #wpcontent .button-primary { background-color: var(--creative-brand); color: #fff; border-color: var(--creative-brand); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark.e-has-sidebar-navigation #wpcontent .button-primary:hover { background-color: var(--creative-brand-hover); border-color: var(--creative-brand-hover); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark.e-has-sidebar-navigation .e-conversion-banner__paper {
+  background-color: var(--creative-surface);
+  color: var(--creative-ink);
+  border: 1px solid var(--creative-border);
+}
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark.e-has-sidebar-navigation .e-conversion-banner__paper :is(h2, p) { color: var(--creative-ink); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark.e-has-sidebar-navigation .e-conversion-banner__paper .notice-dismiss::before { color: var(--creative-ink); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #editor-one-sidebar-navigation .MuiIconButton-root { background-color: var(--editor-one-sidebar-bg); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #editor-one-sidebar-navigation .MuiIconButton-root:hover { background-color: #353535; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark.e-has-sidebar-navigation #elementor-settings-form select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23ededed' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 16px;
+  padding-inline-end: 30px;
+}
+body.rtl.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark.e-has-sidebar-navigation #elementor-settings-form select { background-position: left 8px center; }
+/* These small monochrome icons are external SVG images, so they cannot inherit text colour. */
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark.e-has-sidebar-navigation #e-home-screen img[src^="https://assets.elementor.com/home-screen/"][src$=".svg"] { filter: brightness(0) invert(.93); }
+
+/* Elementor MCP and Element Manager mount independent MUI light themes. */
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(#elementor-mcp-root, #elementor-element-manager-wrap) {
+  background-color: var(--creative-canvas);
+  color: var(--creative-ink);
+}
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #elementor-mcp-root > .MuiBox-root { background-color: var(--creative-canvas); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(#elementor-mcp-root, #elementor-element-manager-wrap) :is(.MuiPaper-root, .MuiTableContainer-root) {
+  background-color: var(--creative-surface);
+  color: var(--creative-ink);
+  border-color: var(--creative-border);
+}
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(#elementor-mcp-root, #elementor-element-manager-wrap) :is(.MuiTypography-root, .MuiTableCell-root, .MuiTableSortLabel-root, .MuiSvgIcon-root, .MuiInputLabel-root) { color: var(--creative-ink); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(#elementor-mcp-root, #elementor-element-manager-wrap) :is(.MuiTypography-caption, .MuiFormHelperText-root) { color: var(--creative-muted); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(#elementor-mcp-root, #elementor-element-manager-wrap) .MuiLink-root { color: #8bc9f4; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(#elementor-mcp-root, #elementor-element-manager-wrap) .MuiTableCell-root { border-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #elementor-element-manager-wrap .MuiTableCell-head { background-color: #353535; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #elementor-element-manager-wrap .MuiTableRow-root:hover { background-color: #343434; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(#elementor-mcp-root, #elementor-element-manager-wrap) .MuiInputBase-root {
+  background-color: #242424;
+  color: var(--creative-ink);
+}
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(#elementor-mcp-root, #elementor-element-manager-wrap) .MuiInputBase-input { color: var(--creative-ink); -webkit-text-fill-color: var(--creative-ink); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(#elementor-mcp-root, #elementor-element-manager-wrap) .MuiOutlinedInput-notchedOutline { border-color: #858585; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(#elementor-mcp-root, #elementor-element-manager-wrap) .Mui-focused .MuiOutlinedInput-notchedOutline { border-color: #b8dce8; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(#elementor-mcp-root, #elementor-element-manager-wrap) :is(.MuiButton-root, .MuiIconButton-root) { color: var(--creative-ink); border-color: #858585; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(#elementor-mcp-root, #elementor-element-manager-wrap) .MuiButton-containedPrimary { background-color: var(--creative-brand); color: #fff; border-color: var(--creative-brand); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(#elementor-mcp-root, #elementor-element-manager-wrap) .MuiButton-containedPrimary:hover { background-color: var(--creative-brand-hover); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(#elementor-mcp-root, #elementor-element-manager-wrap) :is(.MuiButton-outlined, .MuiButton-text, .MuiIconButton-root):hover { background-color: #383838; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(#elementor-mcp-root, #elementor-element-manager-wrap) :is(.MuiButton-root, .MuiInputBase-root).Mui-disabled { color: #858585; border-color: #555; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(#elementor-mcp-root, #elementor-element-manager-wrap) .MuiButton-contained.Mui-disabled { background-color: #383838; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #elementor-element-manager-wrap .MuiSwitch-track { background-color: #858585; opacity: 1; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #elementor-element-manager-wrap .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track { background-color: var(--creative-brand-hover); opacity: 1; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #elementor-element-manager-wrap .MuiSwitch-thumb { background-color: #ededed; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #elementor-element-manager-wrap .MuiAlert-standardWarning { background-color: #392f1d; color: #ffe0a3; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #elementor-element-manager-wrap .MuiAlert-standardWarning :is(.MuiTypography-root, .MuiAlert-icon, .MuiSvgIcon-root) { color: #ffe0a3; }
+
+/* The free-edition Submissions, Fonts, Icons and Code screens share this shell. */
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark.e-has-sidebar-navigation .e-feature-promotion { --e-black: var(--creative-ink); color: var(--creative-ink); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark.e-has-sidebar-navigation .e-feature-promotion_data ul > li::before { filter: brightness(0) invert(.93); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark.e-has-sidebar-navigation .e-feature-promotion .go-pro { color: #fff; }
+
+/* System reports, including raw text/logs, and the account connection card. */
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #elementor-system-info :is(h1, h2, h3, .elementor-system-info-plugin-name) { color: var(--creative-ink); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #elementor-system-info .widefat {
+  background-color: var(--creative-surface);
+  color: var(--creative-ink);
+  border-color: var(--creative-border);
+}
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #elementor-system-info .widefat :is(th, td) { color: var(--creative-ink); border-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #elementor-system-info .widefat thead th { background-color: #353535; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #elementor-system-info :is(.elementor-system-info-field-recommendation, .elementor-system-info-plugin-properties) { color: var(--creative-muted); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #elementor-system-info :is(code, pre, textarea) { background-color: #242424; color: var(--creative-ink); border-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #elementor-system-info a:not(.button) { color: #8bc9f4; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #wpcontent .elementor-admin-page-license .elementor-license-box { background-color: var(--creative-surface); color: var(--creative-ink); border-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #wpcontent .elementor-admin-page-license .elementor-license-box :is(h3, p, .elementor-box-action) { color: var(--creative-ink); border-color: var(--creative-border); }

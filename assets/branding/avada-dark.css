@@ -1,0 +1,132 @@
+/* Avada admin only: preserve site previews, colour swatches and builder content. */
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(.avada-dashboard, .fusionredux-container) {
+  color: var(--creative-ink);
+  --wp-admin-theme-color: var(--creative-brand);
+}
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard :is(.avada-db-header-main, .avada-db-header-sticky, .avada-db-menu-sub, .avada-db-card, .avada-db-changelog, .avada-db-card-notice, .avada-db-sliders .wrap, .awb-role-manager-item-accordion, .awb-role-manager-item-title, .layoutbox, .layout-select) {
+  background-color: var(--creative-surface);
+  color: var(--creative-ink);
+  border-color: var(--creative-border);
+}
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard :is(h1, h2, h3, h4, h5, p, label, dt, dd, th, td, .description, .avada-db-menu-item-link, .avada-db-footer, .avada-db-footer-info, .avada-db-footer-info p) { color: var(--creative-ink); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard a:not(.button):not(.button-primary):not(.avada-db-menu-item-link) { color: #8bc9f4; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard :is(.avada-db-menu-item-link, a):hover { color: #b8dce8; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard :is(.avada-db-menu-item-link.avada-db-active, .avada-db-menu-item-link.avada-db-active i) { color: #8bc9f4; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard .avada-db-menu-item-link.avada-db-active::after { background-color: #8bc9f4; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard .avada-db-menu-sub a:hover { background-color: #383838; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard .avada-db-logo-image img { filter: brightness(0) invert(.93); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard :is(.avada-db-logo-version, .avada-db-card-heading-badge, .theme-name, .theme-actions, .avada-db-setup-step, .awb-import-options, .awb-import-options-group) { background-color: #353535; color: var(--creative-ink); border-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard .avada-db-menu-sticky-label > span { opacity: 1; color: var(--creative-muted); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard .avada-db-unregistered { color: #ff9c96; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard :is(.avada-db-notice, .notice-error) { border-left-color: #ef8d89; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard :is(.avada-db-footer, .avada-db-footer-info, .avada-db-card-notice, hr) { border-color: var(--creative-border); }
+
+/* Buttons, segmented choices and native fields on dashboard/settings screens. */
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(.avada-dashboard, .fusionredux-container) :is(.button, .page-title-action, .ui-buttonset .ui-button, .cb-enable, .cb-disable) {
+  background-color: #353535;
+  background-image: none;
+  color: var(--creative-ink);
+  border-color: #666;
+  text-shadow: none;
+}
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(.avada-dashboard, .fusionredux-container) :is(.button, .page-title-action, .ui-buttonset .ui-button):hover { background-color: #414141; color: #fff; border-color: #858585; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(.avada-dashboard, .fusionredux-container) :is(.button-primary, .ui-buttonset .ui-state-active, .cb-enable.selected) {
+  background-color: var(--creative-brand) !important;
+  background-image: none !important;
+  color: #fff !important;
+  border-color: var(--creative-brand);
+}
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(.avada-dashboard, .fusionredux-container) .button-primary:hover { background-color: var(--creative-brand-hover) !important; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(.avada-dashboard, .fusionredux-container) .cb-disable.selected { background: #555 !important; color: #fff !important; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(.avada-dashboard, .fusionredux-container) :is(input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=range]):not([type=color]), textarea, select) {
+  background-color: #242424;
+  color: var(--creative-ink);
+  border-color: #666;
+  box-shadow: none;
+  color-scheme: dark;
+}
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(.avada-dashboard, .fusionredux-container) select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23ededed' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 8px center; background-size: 16px; padding-inline-end: 30px;
+}
+body.rtl.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(.avada-dashboard, .fusionredux-container) select { background-position: left 8px center; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(.avada-dashboard, .fusionredux-container) :is(input, textarea)::placeholder { color: #ababab; opacity: 1; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(.avada-dashboard, .fusionredux-container) :is(a, button, input, select, textarea):focus-visible { outline: 2px solid #b8dce8; outline-offset: 2px; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark :is(.avada-dashboard, .fusionredux-container) :is(.button:disabled, .button.disabled) { background-color: #383838 !important; color: #858585 !important; border-color: #555; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard .avada-db-reg-input-wrapper { background-color: #242424; border-color: #666; color: var(--creative-ink); }
+
+/* Global Options (FusionRedux) has its own white shell and sticky action bars. */
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper { background: #232323; border-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper :is(.fusionredux-main, .fusionredux-group-tab, .fusionredux-section-field, .fusionredux-section-desc) { background-color: var(--creative-canvas); color: var(--creative-ink); border-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper :is(#info_bar, #fusionredux-footer, #fusionredux-intro-text, .sticky-footer-fixed) { background: var(--creative-surface); color: var(--creative-ink); border-color: var(--creative-border); box-shadow: none; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper :is(.fusionredux_field_th, .fusionredux-field-container, .fusionredux-main h2, .fusionredux-main h3, .fusionredux-main label, .fusionredux-main .description) { color: var(--creative-ink); border-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper .fusionredux-sidebar { background: #232323; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper .fusionredux-sidebar .fusionredux-group-menu li a { background: #232323; color: var(--creative-ink); border-color: var(--creative-border); text-shadow: none; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper .fusionredux-sidebar .fusionredux-group-menu li:is(.active, .activeChild) > a { background: #353535; color: #fff; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper .fusionredux-sidebar .fusionredux-group-menu li a:hover { background: #3d3d3d; color: #fff; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper .input-append .add-on { background: #353535; color: var(--creative-ink); border-color: #666; text-shadow: none; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper .form-table > tbody > tr > :is(th, td) { border-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper :is(.select2-choice, .select2-choices, .select2-selection) { background: #242424; color: var(--creative-ink); border-color: #666; box-shadow: none; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper :is(.select2-chosen, .select2-selection__rendered, .select2-arrow) { color: var(--creative-ink); background-color: transparent; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark:has(.fusionredux-container) :is(.select2-drop, .select2-dropdown, .select2-search, .select2-results) { background: #2b2b2b; color: #ededed; border-color: #666; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark:has(.fusionredux-container) :is(.select2-results .select2-highlighted, .select2-results__option--highlighted) { background: #414141; color: #fff; }
+
+/* Content lists, layout tiles, builder settings and system reports. */
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard :is(.widefat, .wp-list-table, .layoutbox, .layout-select, .fusion-builder-option, .fusion-builder-option-title, .awb-role-manager-item-title) { background-color: var(--creative-surface); color: var(--creative-ink); border-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard :is(.widefat, .wp-list-table) :is(th, td) { color: var(--creative-ink); border-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard :is(.widefat thead th, .widefat tfoot th, .widefat tr:nth-child(2n) td, .widefat tr:nth-child(2n) th) { background-color: #353535; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard :is(.fusion-builder-option .description, .avada-db-card-notice p, .avada-db-status .description) { color: var(--creative-muted); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard :is(code, pre) { background-color: #242424; color: var(--creative-ink); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard :is(.error, .avada-db-status .error, .avada-db-unregistered) { color: #ff9c96; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard :is(.updated, .avada-db-status .yes) { color: #a4dfb5; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard.avada-db-sliders .wrap { background: var(--creative-canvas); }
+
+/* Avada's own dialogs live outside the dashboard root. */
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark:has(.avada-dashboard) :is(.awb-admin-modal-inner, .avada-demo-dialog, .avada-demo-dialog .ui-dialog-titlebar, .awb-import-options, .avada-admin-toggle-content) { background-color: #2b2b2b; color: #ededed; border-color: #404040; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark:has(.avada-dashboard) .awb-admin-modal-corner-close { background-color: #353535; color: #ededed; }
+@media (min-width: 783px) {
+  body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard .avada-db-header-sticky { top: 56px; }
+}
+/* Avada injects ID-scoped option styles after its base CSS. */
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper :is(input[type=text], input[type=number], input[type=search], input[type=email], input[type=url], input[type=password], textarea, select) { background-color: #242424; color: var(--creative-ink); border-color: #666; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper .fusionredux-main :is(h2, h3) { background-color: #353535; color: var(--creative-ink); border-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper :is(.button, .ui-button, .add-on, .wp-color-result-text) { background-color: #353535; background-image: none; color: var(--creative-ink); border-color: #666; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper :is(.button-primary, .ui-state-active) { background-color: var(--creative-brand); color: #fff; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard a.avada-db-get-started-button { color: #fff; background-color: var(--creative-brand); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard a.avada-db-get-started-button:hover { background-color: var(--creative-brand-hover); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard :is(.avada-db-footer-top, .layoutbox-prompt) { border-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .avada-dashboard .layoutbox-prompt { background-color: var(--creative-surface); color: var(--creative-ink); }
+
+/* Avada Page Options inside the classic post editor. */
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #pyre_page_options :is(.inside, .pyre_metabox, .pyre_metabox_tab) { background: var(--creative-surface); color: var(--creative-ink); border-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #pyre_page_options .pyre_metabox_tabs { background: #232323; border-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #pyre_page_options .pyre_metabox_tabs li a { background: #232323; color: var(--creative-ink); border-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #pyre_page_options .pyre_metabox_tabs li:is(.active, :hover) a { background: #353535; color: #fff; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #pyre_page_options :is(.pyre_metabox_field, .pyre_desc, label) { color: var(--creative-ink); border-color: var(--creative-border); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #pyre_page_options .pyre_desc p { color: var(--creative-muted); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #pyre_page_options .pyre_field :is(input[type=text], input[type=number], textarea, select, .select2-selection) { background-color: #242424; color: var(--creative-ink); border-color: #666; color-scheme: dark; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #pyre_page_options :is(.select2-selection__rendered, .select2-selection__arrow) { color: var(--creative-ink); }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #pyre_page_options .ui-button { background: #353535; color: var(--creative-ink); border-color: #666; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #pyre_page_options .ui-button.ui-state-active { background: var(--creative-brand); color: #fff; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark:has(#pyre_page_options) :is(.select2-dropdown, .select2-results__options, .select2-search__field) { background: #2b2b2b; color: #ededed; border-color: #666; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark:has(#pyre_page_options) .select2-results__option--highlighted { background: #414141; color: #fff; }
+/* Generated option CSS uses multiple IDs and important declarations. Keep these
+   overrides limited to control chrome, never colour swatches or page previews. */
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper #info_bar,
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper #fusionredux-footer { background: var(--creative-surface) !important; color: var(--creative-ink); border-color: var(--creative-border) !important; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper .fusionredux-main :is(.button:not(.button-primary):not(.awb-color-result), .add-on, .ui-buttonset .ui-button:not(.ui-state-active)) { background: #353535 !important; color: #ededed !important; border-color: #666 !important; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper .fusionredux-main .ui-buttonset .ui-state-active { background: var(--creative-brand) !important; color: #fff !important; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper .fusionredux-main input:not([type=submit]):not([type=button]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=hidden]) { background-color: #242424 !important; color: #ededed !important; border-color: #666 !important; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper .fusionredux-main :is(.form-table th, .form-table td, .fusionredux-group-tab) { border-color: var(--creative-border) !important; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark #pyre_page_options .pyre_field :is(.select2-selection__rendered, .select2-selection__arrow) { color: #ededed !important; }
+
+/* Custom palette and typography controls are not native inputs. */
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper .fusionredux-main .form-table tr { border-color: var(--creative-border) !important; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper :is(.awb-palette-title .label, .awb-palette-title .actions, .awb-set-title .label, .awb-set-title .actions, .fusion-select-preview, .fusiona-arrow-down, #info_bar .fusiona-help-outlined) { color: #ededed !important; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper :is(.awb-global-label, .fusion-select-preview-wrap, .fusion-select-dropdown, .fusion-select-options, .awb-global) { background-color: #353535 !important; color: #ededed !important; border-color: #666 !important; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper .fusion-select-label:hover { background: #414141; color: #fff; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper :is(.cb-enable, .cb-disable) { background: #353535 !important; color: #ededed !important; border-color: #666 !important; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper :is(.cb-enable, .cb-disable) span { color: inherit !important; }
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper :is(.cb-enable, .cb-disable).selected { background: var(--creative-brand) !important; color: #fff !important; }
+/* Show the configured font colour on a neutral preview canvas. */
+body.wp-admin.mozzy-admin-theme.mozzy-toolbar-profile-dark .fusionredux-container #fusionredux-form-wrapper .typography-preview { background: #fff; padding: 12px; border-radius: 3px; }

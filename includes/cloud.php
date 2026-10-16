@@ -14,11 +14,22 @@ function mozzy_assistance_cloud_api($action, $payload)
 }
 
 add_action('admin_init', function () {
+    // Saving a page (including Elementor AJAX) must never wait for Geckada.
+    if (wp_doing_ajax() || ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') return;
     if (! current_user_can('mozzy_access_owner') || ! mozzy_assistance_is_enabled() || get_transient('mozzy_cloud_source_reported')) return;
+    if (! wp_next_scheduled('mozzy_assistance_cloud_report_source')) {
+        wp_schedule_single_event(time() + 1, 'mozzy_assistance_cloud_report_source');
+    }
+});
+
+function mozzy_assistance_cloud_report_source()
+{
+    if (! mozzy_assistance_is_enabled() || get_transient('mozzy_cloud_source_reported')) return;
     $settings = mozzy_assistance_backup_settings();
     try { mozzy_assistance_cloud_api('backup-sources', ['google_drive'=>['folder_id'=>$settings['google_folder_id'] ?: null, 'folder_name'=>$settings['google_folder_name'] ?: null]]); set_transient('mozzy_cloud_source_reported', true, HOUR_IN_SECONDS); }
     catch (Throwable $error) { set_transient('mozzy_cloud_source_reported', true, 5 * MINUTE_IN_SECONDS); }
-});
+}
+add_action('mozzy_assistance_cloud_report_source', 'mozzy_assistance_cloud_report_source');
 
 add_action('admin_post_mozzy_assistance_cloud_select', function () {
     if (! mozzy_assistance_access_allowed('owner')) wp_die('Owner administrator access is required.');

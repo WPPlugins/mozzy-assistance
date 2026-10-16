@@ -20,7 +20,14 @@ add_action('admin_init', function () {
 
 function mozzy_assistance_branding_bypass()
 {
-    // phpcs:disable WordPress.Security.NonceVerification.Recommended -- This read-only flag changes styling for the current request only.
+    // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only request flags change styling only; Elementor validates its own requests.
+    // Elementor owns its editor shell, preview iframe and AJAX responses. Do not
+    // inject admin/toolbar styles, TinyMCE overrides or session UI into them.
+    $action = $_REQUEST['action'] ?? '';
+    if (is_string($action) && ($action === 'elementor' || strpos($action, 'elementor_') === 0)) return true;
+    $preview = $_GET['elementor-preview'] ?? null;
+    if ((is_string($preview) || is_int($preview)) && ctype_digit((string) $preview) && (int) $preview > 0) return true;
+
     return is_admin() && mozzy_assistance_access_allowed('branding') && isset($_GET['mozzy_admin_theme'])
         && is_string($_GET['mozzy_admin_theme']) && sanitize_text_field(wp_unslash($_GET['mozzy_admin_theme'])) === 'off';
     // phpcs:enable WordPress.Security.NonceVerification.Recommended
@@ -935,6 +942,9 @@ add_action('admin_enqueue_scripts', function ($hook_suffix) {
     wp_enqueue_script('mozzy-assistance-branding-reveal', $base.'reveal.js', [], MOZZY_ASSISTANCE_VERSION, false);
     if ($settings['mode'] === 'dark') {
         wp_enqueue_style('mozzy-assistance-branding-dark', $base.'dark.css', ['mozzy-assistance-branding'], MOZZY_ASSISTANCE_VERSION);
+        if (defined('AVADA_VERSION') || defined('FUSION_BUILDER_VERSION')) {
+            wp_enqueue_style('mozzy-assistance-branding-avada-dark', $base.'avada-dark.css', ['mozzy-assistance-branding-dark'], MOZZY_ASSISTANCE_VERSION);
+        }
     }
     if ($settings['icon_style'] !== 'wordpress') wp_enqueue_style('mozzy-assistance-branding-sidebar-icons', $base.'sidebar-icons.css', [$settings['mode'] === 'dark' ? 'mozzy-assistance-branding-dark' : 'mozzy-assistance-branding'], MOZZY_ASSISTANCE_VERSION);
     if ($settings['icon_style'] !== 'wordpress') {
