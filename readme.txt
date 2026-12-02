@@ -4,7 +4,7 @@ Tags: monitoring, backup, google drive, health check, wordpress maintenance
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.2.246
+Stable tag: 3.2.247
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -211,6 +211,9 @@ original files/database and backup set first. This plugin is not a bare-metal
 installer and restoration does not delete unrelated files absent from the backup.
 
 == Changelog ==
+
+= 3.2.247 =
+* Hide the Edit Profile label in the front-end account menu when Geckada branding is enabled.
 
 = 3.2.246 =
 * Add scoped Avada dark styling for dashboard cards, menus, Global Options, Page Options, builder settings, content lists and system reports.

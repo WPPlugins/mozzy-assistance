@@ -3,7 +3,7 @@
  * Plugin Name: Geckada
  * Plugin URI: https://geckada.au/
  * Description: Monitor, back up and maintain WordPress websites with Geckada.
- * Version: 3.2.246
+ * Version: 3.2.247
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Geckada
@@ -14,7 +14,7 @@
  */
 defined('ABSPATH') || exit;
 
-define('MOZZY_ASSISTANCE_VERSION', '3.2.246');
+define('MOZZY_ASSISTANCE_VERSION', '3.2.247');
 define('MOZZY_ASSISTANCE_PLANS', 'W3sic2x1ZyI6ImZyZWUiLCJuYW1lIjoiRnJlZSIsIm1vbnRobHlfcHJpY2VfY2VudHMiOjAsIndvcmtzcGFjZV9saW1pdCI6MSwicHJvamVjdF9saW1pdCI6MTB9LHsic2x1ZyI6InN0dWRpbyIsIm5hbWUiOiJQcm8iLCJtb250aGx5X3ByaWNlX2NlbnRzIjo3MDAsIndvcmtzcGFjZV9saW1pdCI6NSwicHJvamVjdF9saW1pdCI6MjB9LHsic2x1ZyI6ImFnZW5jeSIsIm5hbWUiOiJBZ2VuY3kiLCJtb250aGx5X3ByaWNlX2NlbnRzIjoxMjAwLCJ3b3Jrc3BhY2VfbGltaXQiOjE1LCJwcm9qZWN0X2xpbWl0IjpudWxsfV0=');
 define('MOZZY_ASSISTANCE_ENDPOINT', 'https://geckada.au/api/v1/assistance/events');
 define('MOZZY_ASSISTANCE_CONNECT_URL', 'https://geckada.au/connect/wordpress');

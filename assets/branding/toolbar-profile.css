@@ -9,6 +9,10 @@ body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar).mozzy-toolbar-pr
   --mozzy-profile-hover-ink: var(--creative-ink);
 }
 
+body.mozzy-frontend-admin-bar #wpadminbar #wp-admin-bar-user-info .edit-profile {
+  display: none;
+}
+
 @media (min-width: 783px) {
   body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar #wp-admin-bar-top-secondary > #wp-admin-bar-my-account {
     margin: 0 8px 0 4px;
@@ -117,6 +121,14 @@ body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar).mozzy-toolbar-pr
     align-self: start;
     color: var(--creative-muted);
     font-size: 12px;
+  }
+
+  body.mozzy-frontend-admin-bar #wpadminbar #wp-admin-bar-user-info > .ab-item:not(:has(.username)) .avatar {
+    grid-row: 1;
+  }
+
+  body.mozzy-frontend-admin-bar #wpadminbar #wp-admin-bar-user-info .display-name:not(.edit-profile) {
+    align-self: center;
   }
 
   body:is(.wp-admin.mozzy-admin-theme, .mozzy-frontend-admin-bar) #wpadminbar #wp-admin-bar-logout {
